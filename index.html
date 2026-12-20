@@ -572,10 +572,10 @@ function showMe(){
  const r=$('#roleT');if(!r)return;
  r.hidden=!ME;r.textContent=ME?(ROLE_NAME[ME.role]||ME.role)+' · '+(isCoord()?(WHO||'name needed'):ME.name):'';
  r.title=isCoord()?'Coordinator code. Records show the name typed when this portal was opened.':ME?'Signed in with your personal code. Your name goes on everything you do.':'';
- $('#signOut').hidden=!TOKEN;
+ const so=$('#signOut');if(so)so.hidden=!TOKEN;
 }
 async function signOut(){const t=TOKEN,w=WHO;await flushLog();TOKEN=null;ME=null;ls.del('rr_token');if(t)await rpc('rr_logout',{p_token:t,p_who:w}).catch(()=>{});go(RR_PAGE.root+'#sign-in')}
-$('#signOut').addEventListener('click',signOut);
+if($('#signOut'))$('#signOut').addEventListener('click',signOut);
 
 // coordinators type their name every time a portal is opened (kept only in this page; not remembered)
 let nameWait=null;
@@ -677,9 +677,10 @@ function logViewer(el,fixed={},opts={}){
 }
 
 /* ---------- light / dark ---------- */
+// (R&R Analytics keeps its own theme button, so there is nothing to wire there)
 function setTheme(t,keep){document.documentElement.dataset.theme=t;$('#thLight').setAttribute('aria-pressed',String(t==='light'));$('#thDark').setAttribute('aria-pressed',String(t==='dark'));if(keep)ls.set('od_theme',t)}
-setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
-$('#thLight').addEventListener('click',()=>setTheme('light',true));$('#thDark').addEventListener('click',()=>setTheme('dark',true));
+if($('#thLight')){setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+$('#thLight').addEventListener('click',()=>setTheme('light',true));$('#thDark').addEventListener('click',()=>setTheme('dark',true))}
 
 /* ===== hub: sign-in, portal tiles, change my code ===== */
 const TILES=[

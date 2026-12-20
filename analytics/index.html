@@ -1320,7 +1320,7 @@ html.lenis,html.lenis body{height:auto}
       <h3>Saved data from a previous fest found in this browser</h3>
       <p class="hint" id="legacyDataDetail"></p>
       <p class="hint">
-        It is <strong>not</strong> being used &mdash; Riviera&#39;27 keeps its own separate storage, so none of it can reach
+        It is <strong>not</strong> being used &mdash; this version keeps its own separate storage, so none of it can reach
         your reports. It is only still here in case you need it. Clearing it is permanent and affects this browser only;
         your uploaded files are untouched either way.
       </p>
@@ -7277,7 +7277,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       });
       card.hidden = true;
       showBanner(
-        `Cleared ${cleared} saved item(s) from the previous fest. Riviera'27's own saved data is untouched.`,
+        `Cleared ${cleared} saved item(s) from the previous fest. This version's own saved data is untouched.`,
         "success"
       );
     });
@@ -7768,5 +7768,346 @@ if (!reduce) {
 }
 
 </script>
+<!--rr-core-->
+<style>
+/* R&R core block for R&R Analytics: sign-in gate, home / role / sign-out in the top bar, shared-data notices */
+.rrgate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0a0418;color:#fff;text-align:center;font-family:var(--f-mono,monospace)}
+.rrgate[hidden]{display:none}
+.rrg1{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#00f5ff;margin:0 0 10px}
+.rrg2{font-size:15px;margin:0;max-width:420px;line-height:1.5}
+.rrtop{display:inline-flex;align-items:center;gap:8px}
+.rrtop a,.rrtop button,.rrtop .rrrole{font-family:var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;font-size:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.rrtop .rrrole{cursor:default;border-color:rgba(255,46,151,.55);color:#ff2e97}
+.rrtop a:hover,.rrtop button:hover{border-color:rgba(0,245,255,.55);box-shadow:0 0 18px -4px rgba(0,245,255,.55)}
+html[data-theme=light] .rrtop a,html[data-theme=light] .rrtop button,html[data-theme=light] .rrtop .rrrole{color:#1a0b3a;border-color:rgba(26,11,58,.25);background:rgba(26,11,58,.04)}
+html[data-theme=light] .rrtop .rrrole{color:#c2186b}
+@media (max-width:760px){.rrtop .rrrole{display:none}}
+.rrbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:92vw;padding:10px 14px;border-radius:14px;background:#160a33;color:#fff;border:1px solid rgba(0,245,255,.5);box-shadow:0 10px 40px -10px rgba(0,0,0,.7);font-size:14px}
+.rrbar[hidden]{display:none}
+.rrbar button{border-radius:10px;border:1px solid rgba(0,245,255,.6);background:rgba(0,245,255,.12);color:#fff;padding:6px 12px;cursor:pointer;font:inherit}
+.rrbar button.ghost{border-color:rgba(255,255,255,.25);background:transparent}
+.rrshared{margin:10px 0 0}
+.rrshared b{font-weight:600}
+.rr-mgr .rr-orgonly{display:none!important}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:9500;padding:10px 16px;border-radius:12px;background:#160a33;color:#fff;border:1px solid rgba(255,46,151,.55);transition:opacity .25s,transform .25s;font-size:14px;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+</style>
+<div class="rrgate" id="rrGate" role="status"><div><p class="rrg1">Registration and Reception · R&amp;R Analytics</p><p class="rrg2" id="rrGateT">Checking sign-in…</p><p class="rrg2" id="bDB"></p></div></div>
+<span class="rrtop" id="rrTop"><span class="rrrole" id="roleT" hidden></span><a id="homeBtn" href="../">Home</a><button type="button" id="signOut" hidden>Sign out</button></span>
+<div class="rrbar" id="rrBar" hidden><span id="rrBarT"></span><button type="button" id="rrBarGo">Reload now</button><button type="button" class="ghost" id="rrBarX">Later</button></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const RR_PAGE={id:'analytics',root:'../',roles:['organiser','manager']};
+
+/* ===== shared by every page: helpers, database calls, sign-in session, coordinator name, modal, log ===== */
+const SB_URL='https://hadlkbepvyeuvbnhbpei.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZGxrYmVwdnlldXZibmhicGVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTc1NjQsImV4cCI6MjExMjk3MzU2NH0.2l8xLDwjI6lTK-B9ijRma-774ugzpQO_4NBdJbODgRM';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const H=(el,html)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==html){el.innerHTML=html;el._h=html;fitAll(el)}};
+// shrink big numbers so every digit stays inside its box, however large the count gets
+function fitOne(b){if(!b.isConnected||!b.offsetParent)return;b.style.fontSize='';const box=b.parentElement;const cs=getComputedStyle(box);
+ const avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(avail>0))return;
+ let fs=parseFloat(getComputedStyle(b).fontSize);const min=14;let n=0;
+ while(b.scrollWidth>avail+0.5&&fs>min&&n++<40){fs=Math.max(min,fs*Math.min(0.97,avail/b.scrollWidth));b.style.fontSize=fs+'px'}}
+function fitAll(root){(root||document).querySelectorAll('.tile b, .big').forEach(fitOne)}
+let fitT=0;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(()=>fitAll(),60)};
+window.addEventListener('resize',refit);window.addEventListener('hashchange',()=>setTimeout(()=>fitAll(),30));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAll());
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const p2=n=>String(n).padStart(2,'0');
+const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${d.toLocaleString('en-IN',{month:'short'})} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const fmtX=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const ago=ts=>{if(!ts)return'never';const s=Math.round((Date.now()-ts)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+const nrm=s=>String(s??'').replace(/\s+/g,' ').trim();
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ROLE_NAME={organiser:'Organiser',manager:'Manager',coordinator:'Coordinator'};
+const PORTAL_NAME={hub:'Home',od:'EXPO OD',tg:'Thanksgiving',admin:'Admin',analytics:'R&R Analytics'};
+const go=url=>{if(window.__rrGo)return window.__rrGo(url);location.href=url};
+
+let toastT;
+function toast(msg,ms=3200){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function setConn(state,txt){const c=$('#conn');if(!c)return;c.className='conn '+state;$('#connT').textContent=txt}
+function dbBanner(msg){const b=$('#bDB');if(!b)return;b.textContent=msg||'';b.classList.toggle('show',!!msg)}
+
+/* ---------- session ---------- */
+// one stored session for every page on this site; personal codes carry the person's name, the coordinator code needs a typed name
+let sb=null,TOKEN=ls.get('rr_token'),ME=null,WHO='';
+const isOrg=()=>!!ME&&ME.role==='organiser';
+const isStaff=()=>!!ME&&(ME.role==='organiser'||ME.role==='manager');
+const isCoord=()=>!!ME&&ME.role==='coordinator';
+const actor=()=>ME?(isCoord()?WHO+' (coordinator)':ME.name):'';
+const signInUrl=why=>RR_PAGE.root+'#sign-in'+(RR_PAGE.id!=='hub'?'?next='+RR_PAGE.id:'')+(why?(RR_PAGE.id!=='hub'?'&':'?')+'why='+encodeURIComponent(why):'');
+
+/* ---------- database calls ---------- */
+class ApiError extends Error{constructor(m,code){super(m);this.code=code}}
+async function rpc(fn,args){
+ if(!sb)throw new ApiError('Not connected to the database yet.','offline');
+ let res;for(let i=0;i<3;i++){try{res=await sb.rpc(fn,args);break}catch(e){if(i===2)throw new ApiError('Network problem. Check the internet connection and try again.','network');await sleep(400*(i+1))}}
+ const {data,error}=res;
+ if(error){const raw=String(error.message||''),m=raw.replace(/^(AUTH|ROLE|ARCHIVED|NAME): /,'');
+  if(/^AUTH/.test(raw)){sessionEnded('Your session ended. Sign in again.');throw new ApiError(m,'auth')}
+  if(/^NAME/.test(raw)){askName(true);throw new ApiError(m,'name')}
+  if(error.code==='PGRST301'||/fetch/i.test(raw))throw new ApiError('Network problem. Check the internet connection and try again.','network');
+  throw new ApiError(m||'Database error',error.code)}
+ return data;
+}
+function sessionEnded(msg){TOKEN=null;ME=null;ls.del('rr_token');if(typeof onSignedOut==='function')onSignedOut(msg);else go(signInUrl(msg))}
+
+// a log entry written by the page (portal opened, download, a scan the page itself rejected …)
+let logQ=[],logT=0,logEd='';
+function rrLog(action,msg,o={}){if(!TOKEN)return;logQ.push({action,msg,...o});clearTimeout(logT);logT=setTimeout(flushLog,300)}
+async function flushLog(){const q=logQ.splice(0,50);if(!q.length)return;try{await rpc('rr_log',{p_token:TOKEN,p_portal:RR_PAGE.id,p_ed:(typeof logEdOf==='function'?logEdOf():'')||'',p_entries:q,p_who:WHO})}catch(e){}}
+
+function showMe(){
+ const r=$('#roleT');if(!r)return;
+ r.hidden=!ME;r.textContent=ME?(ROLE_NAME[ME.role]||ME.role)+' · '+(isCoord()?(WHO||'name needed'):ME.name):'';
+ r.title=isCoord()?'Coordinator code. Records show the name typed when this portal was opened.':ME?'Signed in with your personal code. Your name goes on everything you do.':'';
+ const so=$('#signOut');if(so)so.hidden=!TOKEN;
+}
+async function signOut(){const t=TOKEN,w=WHO;await flushLog();TOKEN=null;ME=null;ls.del('rr_token');if(t)await rpc('rr_logout',{p_token:t,p_who:w}).catch(()=>{});go(RR_PAGE.root+'#sign-in')}
+if($('#signOut'))$('#signOut').addEventListener('click',signOut);
+
+// coordinators type their name every time a portal is opened (kept only in this page; not remembered)
+let nameWait=null;
+function askName(again){
+ if(!isCoord())return Promise.resolve(WHO);
+ if(nameWait)return nameWait;
+ nameWait=new Promise(res=>{
+  const done=()=>{const v=nrm($('#gateName').value);if(v.length<2){$('#gateErr').textContent='Type your name (at least 2 letters).';return}
+   WHO=v.slice(0,40);closeModal();nameWait=null;showMe();res(WHO)};
+  openModal({title:again&&WHO?'Type your name again':'Who is at this counter?',cls:'neu',locked:true,
+   body:`<p style="margin-top:0">You signed in with the coordinator code. Type your name: it goes on every scan and record you make while this portal is open. You will be asked again next time you open a portal.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
+   buttons:[{label:'Sign out',cls:'ghost',onClick:()=>{closeModal();signOut()}},{label:'Continue',cls:'pri',onClick:done}]});
+  $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
+ });
+ return nameWait;
+}
+
+// start a portal page: check the session and role, ask a coordinator's name, log that the portal was opened
+async function boot({anon,ready}){
+ if(!window.supabase){setConn('off','Offline');dbBanner('Could not load the database library. Check the internet connection and reload.');return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+ if(TOKEN){const r=await rpc('rr_whoami',{p_token:TOKEN}).catch(e=>e.code==='network'?'net':null);
+  if(r==='net'){setConn('off','Offline');dbBanner('Cannot reach the database. Check the internet connection and reload.');return}
+  if(!r){TOKEN=null;ls.del('rr_token')}else ME=r}
+ if(!TOKEN){showMe();if(anon&&anon())return;go(signInUrl());return}
+ if(RR_PAGE.roles.length&&!RR_PAGE.roles.includes(ME.role)){go(RR_PAGE.root+'#home?denied='+RR_PAGE.id);return}
+ showMe();
+ if(isCoord()&&RR_PAGE.id!=='hub')await askName(false);
+ if(RR_PAGE.id!=='hub')rrLog('portal opened',PORTAL_NAME[RR_PAGE.id]+' opened');
+ await ready();
+}
+
+/* ---------- modal (popups ignore scanner input until they are answered) ---------- */
+let modalOn=false,mCancel=null,mBuf='',mLastChar=0,mLocked=false,modalHook=null;
+function openModal({title,cls,body,buttons,onCancel,locked}){
+ modalOn=true;mCancel=onCancel||null;mBuf='';mLocked=!!locked;
+ $('#mHd').className='hd '+(cls||'neu');$('#mHd').textContent=title;$('#mBd').innerHTML=body;
+ const ft=$('#mFt');ft.innerHTML='';
+ for(const b of buttons||[]){const el=document.createElement('button');el.textContent=b.label;if(b.cls)el.className=b.cls;el.addEventListener('click',()=>{if(Date.now()-mLastChar<350)return;b.onClick(el)});ft.appendChild(el)}
+ $('#modal').classList.add('on');setTimeout(()=>{const f=$('#mBd').querySelector('[data-autofocus]');(f||$('#dlg')).focus()},20);
+}
+function closeModal(){modalOn=false;mLocked=false;$('#modal').classList.remove('on');mCancel=null;if(modalHook)modalHook()}
+document.addEventListener('keydown',e=>{
+ if(!modalOn)return;
+ const inField=e.target&&e.target.closest&&e.target.closest('#mBd input,#mBd textarea,#mBd select');
+ if(e.key==='Escape'){e.preventDefault();if(mLocked)return;const c=mCancel;closeModal();if(c)c();return}
+ if(inField)return;
+ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){mBuf+=e.key;mLastChar=Date.now();e.preventDefault();return}
+ if(e.key==='Enter'){if(mBuf.length>=4){e.preventDefault();toast(`Scan ${mBuf.replace(/[^A-Za-z0-9]/g,'').toUpperCase()} ignored. Answer the popup first, then scan again.`,4500);mBuf='';return}mBuf='';if(Date.now()-mLastChar<350)e.preventDefault()}
+},true);
+
+/* ---------- spreadsheets ---------- */
+const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',exceljs:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'};
+const libP={};
+function loadLib(n){return libP[n]||(libP[n]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[n];s.onload=res;s.onerror=()=>{libP[n]=null;rej(new Error('Could not load the spreadsheet library. Check the connection and try again.'))};document.head.appendChild(s)}))}
+const slug=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`};
+function styleHead(ws){const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B0B0B'}};h.alignment={vertical:'middle'};h.height=22;ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columnCount}}}
+async function save(filename,wb){const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ if(window.__odSave)return window.__odSave({filename,data:blob});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
+
+/* ---------- activity log viewer (Admin, and the Log view inside each portal) ---------- */
+const LOG_CHIP={success:'ok',warning:'add',pending:'add',error:'bad',cancelled:'pend',removed:'bad',sync:'man',setup:'man'};
+// el: container; fixed: filters always applied (e.g. {portal:'tg'}); opts.full shows portal + role filters (Admin)
+function logViewer(el,fixed={},opts={}){
+ const st={rows:[],more:false,busy:false,f:{},facets:null};
+ el.innerHTML=`<div class="toolbar lgbar">
+  ${opts.full?`<select data-lf="portal" aria-label="Portal"><option value="">All portals</option>${Object.entries(PORTAL_NAME).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+  <select data-lf="role" aria-label="Role"><option value="">All roles</option><option value="organiser">Organiser</option><option value="manager">Manager</option><option value="coordinator">Coordinator</option><option value="none">No role (failed sign-in)</option></select>`:''}
+  <input data-lf="person" list="lgPeople" placeholder="Person" aria-label="Person"><datalist id="lgPeople"></datalist>
+  <select data-lf="action" aria-label="Action"><option value="">All actions</option></select>
+  <input data-lf="from" type="date" aria-label="From date"><input data-lf="to" type="date" aria-label="To date">
+  <input data-lf="q" placeholder="Search details, reg. no." aria-label="Search">
+  <button class="pri sm" data-lx>Download Excel</button></div>
+  <p class="small mute lgcount"></p><div class="scroll"><table class="stack lgtbl"><thead><tr><th>Time</th>${opts.full||!fixed.portal?'<th>Portal</th>':''}<th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+  <div class="rowbtn"><button class="ghost sm" data-lm hidden>Show older entries</button><span class="small lgmsg"></span></div>`;
+ const q=s=>el.querySelector(s);
+ const filt=()=>{const f={...fixed};for(const x of el.querySelectorAll('[data-lf]')){const v=x.value.trim();if(!v)continue;
+   if(x.dataset.lf==='from')f.from=new Date(v+'T00:00:00').getTime();else if(x.dataset.lf==='to')f.to=new Date(v+'T00:00:00').getTime()+86400000;else f[x.dataset.lf]=v}return f};
+ const row=l=>`<tr><td class="small mono">${esc(fmt(l.ts))}</td>${opts.full||!fixed.portal?`<td class="small">${esc(PORTAL_NAME[l.portal]||l.portal)}</td>`:''}<td>${esc(l.by||'—')}${l.role?`<div class="small mute">${esc(ROLE_NAME[l.role]||l.role)}</div>`:''}</td><td><span class="chip ${LOG_CHIP[l.result]||'pend'}">${esc(l.action||l.kind||'')}</span></td><td>${esc(l.msg||'')}${l.reg||l.club?`<div class="small mute">${esc([l.reg,l.club,l.event].filter(Boolean).join(' · '))}</div>`:''}</td></tr>`;
+ const draw=()=>{q('tbody').innerHTML=st.rows.map(row).join('')||`<tr><td colspan="5" class="mute">No log entries${Object.keys(filt()).length>Object.keys(fixed).length?' match these filters':''}.</td></tr>`;
+  q('.lgcount').textContent=`${st.rows.length} entr${st.rows.length===1?'y':'ies'} shown, newest first${isStaff()&&!isOrg()?'. Managers see manager and coordinator entries.':'.'}`;q('[data-lm]').hidden=!st.more};
+ async function load(older){if(st.busy)return;st.busy=true;
+  try{const f=filt();const before=older&&st.rows.length?st.rows[st.rows.length-1].id:null;const r=await rpc('rr_log_read',{p_token:TOKEN,p_f:f,p_before:before,p_limit:200});
+   st.rows=older?st.rows.concat(r):r;st.more=r.length===200;draw();
+   if(!st.facets){st.facets=await rpc('rr_log_facets',{p_token:TOKEN});q('[data-lf=action]').innerHTML='<option value="">All actions</option>'+st.facets.actions.map(a=>`<option>${esc(a)}</option>`).join('');q('#lgPeople').innerHTML=st.facets.people.map(p=>`<option value="${esc(p)}">`).join('')}
+  }catch(e){q('.lgmsg').textContent='Could not load the log: '+e.message}finally{st.busy=false}}
+ let t=0;el.addEventListener('input',e=>{if(e.target.dataset.lf){clearTimeout(t);t=setTimeout(()=>load(false),250)}});
+ q('[data-lm]').onclick=()=>load(true);
+ q('[data-lx]').onclick=async()=>{const msg=q('.lgmsg');msg.textContent='Building workbook…';
+  try{await loadLib('exceljs');const f=filt();let all=[],before=null;for(let i=0;i<40;i++){const r=await rpc('rr_log_read',{p_token:TOKEN,p_f:f,p_before:before,p_limit:5000});all=all.concat(r);if(r.length<5000)break;before=r[r.length-1].id}
+   const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Activity log');
+   ws.columns=[['S. No.','n',8],['Date & Time','ts',22],['Portal','portal',14],['Who','by',26],['Role','role',13],['Action','action',22],['Details','msg',70],['Reg. no.','reg',16],['Club','club',26],['Event','event',26],['Expo / meal','ed',16],['Record (JSON)','extra',40]].map(c=>({header:c[0],key:c[1],width:c[2]}));
+   all.forEach((l,i)=>ws.addRow({n:i+1,ts:fmtX(l.ts),portal:PORTAL_NAME[l.portal]||l.portal,by:l.by||'',role:ROLE_NAME[l.role]||l.role||'',action:l.action||l.kind||'',msg:l.msg||'',reg:l.reg||'',club:l.club||'',event:l.event||'',ed:l.ed||'',extra:l.extra?JSON.stringify(l.extra):''}));
+   styleHead(ws);await save(`RnR_Activity_Log${fixed.portal?'_'+slug(PORTAL_NAME[fixed.portal]):''}_${stamp()}.xlsx`,wb);
+   msg.textContent=`Downloaded ${all.length} entries.`;rrLog('download',`Activity log downloaded (${all.length} entries)`)}catch(e){msg.textContent='Download failed: '+(e.message||e)}};
+ return {load:()=>load(false)};
+}
+
+/* ---------- light / dark ---------- */
+// (R&R Analytics keeps its own theme button, so there is nothing to wire there)
+function setTheme(t,keep){document.documentElement.dataset.theme=t;$('#thLight').setAttribute('aria-pressed',String(t==='light'));$('#thDark').setAttribute('aria-pressed',String(t==='dark'));if(keep)ls.set('od_theme',t)}
+if($('#thLight')){setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
+$('#thLight').addEventListener('click',()=>setTheme('light',true));$('#thDark').addEventListener('click',()=>setTheme('dark',true))}
+
+/* ===== R&R Analytics joined to the R&R portal =====
+   The app itself (above this block in analytics/index.html) is unchanged: it still parses, joins and counts in the
+   browser and keeps its saved data in localStorage under the r27_* keys. This block:
+   - lets in only organisers and managers (shared sign-in, same session as every other portal);
+   - keeps those saved items in Supabase (an_save / an_load), so every signed-in laptop sees the same master sheets,
+     cancelled / merged / team-count events, count adjustments and Participant Details Sheet;
+   - keeps the registration files an organiser used for the last report, and builds the same report from them
+     when anyone opens the page;
+   - leaves uploads to organisers (managers use every other feature) and logs uploads, setting changes and downloads. */
+const AN_KEYS={ // localStorage key -> shared key, label for the log
+ r27_master_general:['set:master_general','Normal Events Master Sheet'],
+ r27_master_premium:['set:master_premium','Premium Events Master Sheet'],
+ r27_master_esports:['set:master_esports','Esports Master Sheet'],
+ r27_cancelled_events:['set:cancelled_events','Cancelled events'],
+ r27_team_count_events:['set:team_count_events','Team-count events'],
+ r27_event_merges:['set:event_merges','Merged events'],
+ r27_count_adjustments:['set:count_adjustments','Count adjustments'],
+ r27_college_map:['file:college_map','Participant Details Sheet'],
+};
+const AN_FILES={internalFileInput:['file:internal','Internal registrations file'],externalFileInput:['file:external','External registrations file']};
+const anEl=id=>document.getElementById(id);
+let anReady=false,anApplying=false,anSince=null,anAuto=false;
+const anFileAt={},anFileBy={};
+
+/* ---- every write the app makes to its saved data goes to the shared store too ---- */
+const anSet=Storage.prototype.setItem,anDel=Storage.prototype.removeItem;
+const anQ={};let anQT=0;
+Storage.prototype.setItem=function(k,v){anSet.call(this,k,v);if(this===localStorage&&AN_KEYS[k]&&anReady&&!anApplying)anQueue(k,String(v))};
+Storage.prototype.removeItem=function(k){anDel.call(this,k);if(this===localStorage&&AN_KEYS[k]&&anReady&&!anApplying)anQueue(k,null)};
+function anQueue(k,v){anQ[k]=v;clearTimeout(anQT);anQT=setTimeout(anFlush,400)}
+async function anFlush(){
+ for(const k of Object.keys(anQ)){const v=anQ[k];delete anQ[k];const [ck,label]=AN_KEYS[k];
+  try{await rpc('an_save',{p_token:TOKEN,p_k:ck,p_v:v,p_note:v===null?label+' cleared':(ck.startsWith('file:')||ck.startsWith('set:master')?label+' uploaded':label+' changed')});
+   toast(label+' saved for everyone.')}
+  catch(e){toast('Not saved for everyone: '+e.message,6000)}}
+}
+
+/* ---- registration files: kept as the organiser uploaded them ---- */
+function anB64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error('Could not read '+file.name));
+ r.onload=()=>{const s=String(r.result);res(s.slice(s.indexOf(',')+1))};r.readAsDataURL(file)})}
+function anFileOf(v){const bin=atob(v.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ return new File([u],v.name,{type:v.type||'',lastModified:v.lastModified||Date.now()})}
+// show a shared file in an input until someone picks a file of their own
+function anUseShared(id,file){const inp=anEl(id);if(!inp)return;Object.defineProperty(inp,'files',{configurable:true,get:()=>[file]});inp._rrShared=file}
+function anClearShared(inp){if(inp._rrShared){delete inp.files;inp._rrShared=null}}
+async function anUploadFiles(){
+ for(const [id,[ck,label]] of Object.entries(AN_FILES)){const inp=anEl(id);const f=inp&&inp.files&&inp.files[0];
+  if(!f||inp._rrShared)continue; // nothing new picked: the shared file stays
+  try{if(f.size>14e6)throw new Error(f.name+' is over 14 MB.');
+   const v={name:f.name,type:f.type,size:f.size,lastModified:f.lastModified,b64:await anB64(f)};
+   const at=await rpc('an_save',{p_token:TOKEN,p_k:ck,p_v:v,p_note:`${label} uploaded: ${f.name} (${Math.round(f.size/1024)} KB)`});
+   anFileAt[ck]=at;anFileBy[ck]=actor();anUseShared(id,f)}
+  catch(e){toast(label+' not saved for everyone: '+e.message,7000)}}
+ anStatus();
+}
+function anStatus(){
+ const box=anEl('rrShared');if(!box)return;
+ const line=(ck,label)=>anFileAt[ck]?`${label}: uploaded by <b>${esc(anFileBy[ck]||'')}</b>, ${esc(fmt(anFileAt[ck]))}`:`${label}: none uploaded yet`;
+ box.innerHTML=[line('file:internal','Internal'),line('file:external','External'),line('file:college_map','Participant Details')].join('<br>')
+  +(isOrg()?'<br>Files you upload here are kept for every organiser and manager. Pick only the file you want to replace; the others stay.':'<br>Only organisers upload files. The report below is built from their latest upload.');
+}
+
+/* ---- notice when someone else saves something ---- */
+function anNotice(by,what){anEl('rrBarT').textContent=`${by||'Someone'} updated ${what}. Reload to use it.`;anEl('rrBar').hidden=false}
+async function anPoll(){
+ try{const r=await rpc('an_load',{p_token:TOKEN,p_since:anSince});anSince=r.now;
+  for(const it of r.items){
+   const lk=Object.keys(AN_KEYS).find(k=>AN_KEYS[k][0]===it.k);
+   if(lk){const want=typeof it.v==='string'?it.v:JSON.stringify(it.v);if(want!==localStorage.getItem(lk)&&!(lk in anQ))anNotice(it.by,AN_KEYS[lk][1]);continue}
+   const f=Object.values(AN_FILES).find(x=>x[0]===it.k);
+   if(f&&(!anFileAt[it.k]||it.at>anFileAt[it.k]))anNotice(it.by,f[1].toLowerCase())}
+  for(const lk of Object.keys(AN_KEYS))if(localStorage.getItem(lk)!==null&&!r.keys.includes(AN_KEYS[lk][0])&&!(lk in anQ))anNotice('Someone','the saved '+AN_KEYS[lk][1].toLowerCase()+' (removed)');
+ }catch(e){}
+}
+
+/* ---- start ---- */
+function anReload(){if(window.__rrReload)return window.__rrReload();location.reload()}
+async function anStart(){
+ anEl('rrGateT').textContent='Loading shared data…';
+ const r=await rpc('an_load',{p_token:TOKEN,p_since:null});anSince=r.now;
+ const C={};for(const it of r.items)C[it.k]=it;
+ if(!r.keys.length&&isOrg()){ // first use: this browser's saved data becomes the shared copy
+  for(const [lk,[ck,label]] of Object.entries(AN_KEYS)){const v=localStorage.getItem(lk);if(v===null)continue;
+   await rpc('an_save',{p_token:TOKEN,p_k:ck,p_v:v,p_note:label+' copied from this browser (first use)'}).then(at=>{C[ck]={k:ck,at,by:actor()}}).catch(e=>toast(label+': '+e.message,6000))}
+ }else{ // the shared copy wins: bring this browser in line with it, then start the app again on it
+  let changed=false;anApplying=true;
+  for(const [lk,[ck]] of Object.entries(AN_KEYS)){const it=C[ck];const want=it?(typeof it.v==='string'?it.v:JSON.stringify(it.v)):null;
+   if(want!==localStorage.getItem(lk)){changed=true;if(want===null)anDel.call(localStorage,lk);else anSet.call(localStorage,lk,want)}}
+  anApplying=false;
+  if(changed&&!sessionStorage.getItem('rr_an_synced')){sessionStorage.setItem('rr_an_synced','1');anEl('rrGateT').textContent='Loading shared data…';anReload();return}
+ }
+ sessionStorage.removeItem('rr_an_synced');
+ for(const [ck,it] of Object.entries(C))if(ck.startsWith('file:')){anFileAt[ck]=it.at;anFileBy[ck]=it.by}
+ anRoleUI();anStatus();anReady=true;
+ anEl('rrGate').hidden=true;
+ // build the report from the shared registration files
+ let have=false;
+ for(const [id,[ck]] of Object.entries(AN_FILES))if(C[ck]&&C[ck].v&&C[ck].v.b64){anUseShared(id,anFileOf(C[ck].v));have=true}
+ if(have&&anEl('generateReportBtn')){anAuto=true;anEl('generateReportBtn').click();anAuto=false}
+ setInterval(anPoll,30000);
+}
+function anRoleUI(){
+ document.body.classList.toggle('rr-mgr',!isOrg());
+ for(const id of ['generalMasterReplaceBtn','premiumMasterReplaceBtn','esportsMasterReplaceBtn','generateReportBtn','legacyDataNotice'])if(anEl(id))anEl(id).classList.add('rr-orgonly');
+ document.querySelectorAll('.upload-box').forEach(b=>b.classList.add('rr-orgonly'));
+ const gb=anEl('generateReportBtn');
+ if(gb&&!anEl('rrShared')){const p=document.createElement('p');p.className='hint rrshared';p.id='rrShared';gb.parentElement.insertBefore(p,gb)}
+}
+
+// move Home / role / sign out into the app's own top bar
+{const t=document.querySelector('.topbar-right'),x=anEl('rrTop');if(t&&x)t.insertBefore(x,t.firstChild)}
+// a file picked by hand replaces the shared one in that box only
+for(const id of [...Object.keys(AN_FILES),'collegeMapInput'])if(anEl(id))anEl(id).addEventListener('change',e=>anClearShared(e.target),true);
+// organiser's Generate Report: once the app says the files were processed, keep the new ones for everyone
+if(anEl('generateReportBtn'))anEl('generateReportBtn').addEventListener('click',()=>{
+ if(anAuto||!isOrg())return;
+ const area=anEl('bannerArea');if(!area)return;
+ const mo=new MutationObserver(()=>{const t=area.textContent;
+  if(/Files processed successfully/.test(t)){mo.disconnect();anUploadFiles()}
+  else if(area.querySelector('.banner-error')){mo.disconnect()}});
+ mo.observe(area,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),120000);
+},true);
+// downloads go in the activity log
+{const ac=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&anReady)rrLog('download',this.download+' downloaded');return ac.call(this)}}
+if(window.XLSX&&XLSX.writeFile){const wf=XLSX.writeFile;XLSX.writeFile=function(wb,name,o){if(anReady)rrLog('download',name+' downloaded');return wf.call(this,wb,name,o)}}
+anEl('rrBarGo').addEventListener('click',anReload);anEl('rrBarX').addEventListener('click',()=>{anEl('rrBar').hidden=true});
+function onSignedOut(msg){go(signInUrl(msg))}
+
+boot({ready:()=>anStart().catch(e=>{anEl('rrGateT').textContent='Could not load the shared data: '+e.message+' Reload the page to try again.'})});
+
+}
+</script>
+<!--/rr-core-->
 </body>
 </html>

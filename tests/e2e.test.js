@@ -8,7 +8,7 @@ const { Pool } = require('pg');
 const ExcelJS = require('exceljs');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pool = new Pool({ host: process.env.PGHOST || 'localhost', port: +(process.env.PGPORT || 5432), user: process.env.PGUSER || 'postgres', password: process.env.PGPASSWORD, database: process.env.PGDATABASE || 'od_test', max: 20 });
-const PAGE = {}; for (const p of ['index.html', 'od/index.html', 'thanksgiving/index.html', 'admin/index.html']) PAGE[p] = fs.readFileSync(path.join(ROOT, p), 'utf8').replace('https://hadlkbepvyeuvbnhbpei.supabase.co', 'http://local.test');
+const PAGE = {}; for (const p of ['index.html', 'od/index.html', 'thanksgiving/index.html', 'admin/index.html', 'analytics/index.html']) PAGE[p] = fs.readFileSync(path.join(ROOT, p), 'utf8').replace('https://hadlkbepvyeuvbnhbpei.supabase.co', 'http://local.test');
 const LOCAL = { 'xlsx.full.min.js': path.join(__dirname, 'node_modules/xlsx/dist/xlsx.full.min.js'), 'exceljs.min.js': path.join(__dirname, 'node_modules/exceljs/dist/exceljs.min.js') };
 class RL extends ResourceLoader { fetch(url) { const f = Object.keys(LOCAL).find(k => url.endsWith(k)); return Promise.resolve(f ? fs.readFileSync(LOCAL[f]) : Buffer.from('')); } }
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -26,11 +26,15 @@ async function rpc(role, fn, args) {
 const bus = []; // broadcast between windows
 const saved = [];
 // open a built page; token = signed-in session in this window's storage; went = where the page tried to navigate to
-function open(page, hash, token) {
+function open(page, hash, token, store) {
   const dir = page.includes('/') ? page.split('/')[0] + '/' : '';
   const dom = new JSDOM(PAGE[page], { runScripts: 'dangerously', resources: new RL(), pretendToBeVisual: true, url: `https://rr.example/${dir}#${hash || ''}`,
     beforeParse(w) {
       if (token) w.localStorage.setItem('rr_token', token);
+      // jsdom shares localStorage between windows of one origin: a given store stands for another laptop's browser
+      if (store) { for (const k of Object.keys(w.localStorage)) if (/^r27_/.test(k)) w.localStorage.removeItem(k); for (const [k, v] of Object.entries(store)) w.localStorage.setItem(k, v); }
+      w.scrollTo = () => {};
+      w.__reloads = 0; w.__rrReload = () => { w.__reloads++; };
       const ch = { on(t, f, cb) { this.cb = cb; return this; }, subscribe() { bus.push(this); return this; }, send(m) { for (const o of bus) if (o !== this && o.cb) setTimeout(() => o.cb(m), 5); } };
       w.supabase = { createClient: () => ({ rpc: (fn, args) => rpc('anon', fn, args || {}), channel: () => Object.create(ch) }) };
       w.__odSave = async o => { saved.push(o); return true; };
@@ -232,7 +236,7 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   ok((await q("select count(*)::int n from odp.sessions where token=$1", [COO]))[0].n === 0 && (await lastLog()).action === 'sign-out', 'session deleted and sign-out logged');
 
   global.T = { ORG, ORG2, MGR, open, ok, $, txt, setv, btn, until, q, rpc, login, typeName, scan, sleep, key, navVis, lastLog, saved, blobBuf, ExcelJS };
-  for (const extra of ['e2e.admin.js', 'e2e.tg.js']) { const p = path.join(__dirname, extra); if (fs.existsSync(p)) await require(p)(global.T); }
+  for (const extra of ['e2e.admin.js', 'e2e.tg.js', 'e2e.an.js']) { const p = path.join(__dirname, extra); if (fs.existsSync(p)) await require(p)(global.T); }
 
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); await pool.end(); process.exit(fails ? 1 : 0);
 })().catch(async e => { console.error(e); process.exit(2); });

@@ -1,0 +1,21 @@
+/* R&R core block for R&R Analytics: sign-in gate, home / role / sign-out in the top bar, shared-data notices */
+.rrgate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0a0418;color:#fff;text-align:center;font-family:var(--f-mono,monospace)}
+.rrgate[hidden]{display:none}
+.rrg1{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#00f5ff;margin:0 0 10px}
+.rrg2{font-size:15px;margin:0;max-width:420px;line-height:1.5}
+.rrtop{display:inline-flex;align-items:center;gap:8px}
+.rrtop a,.rrtop button,.rrtop .rrrole{font-family:var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;font-size:11px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#fff;border-radius:12px;min-height:38px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.rrtop .rrrole{cursor:default;border-color:rgba(255,46,151,.55);color:#ff2e97}
+.rrtop a:hover,.rrtop button:hover{border-color:rgba(0,245,255,.55);box-shadow:0 0 18px -4px rgba(0,245,255,.55)}
+html[data-theme=light] .rrtop a,html[data-theme=light] .rrtop button,html[data-theme=light] .rrtop .rrrole{color:#1a0b3a;border-color:rgba(26,11,58,.25);background:rgba(26,11,58,.04)}
+html[data-theme=light] .rrtop .rrrole{color:#c2186b}
+@media (max-width:760px){.rrtop .rrrole{display:none}}
+.rrbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:92vw;padding:10px 14px;border-radius:14px;background:#160a33;color:#fff;border:1px solid rgba(0,245,255,.5);box-shadow:0 10px 40px -10px rgba(0,0,0,.7);font-size:14px}
+.rrbar[hidden]{display:none}
+.rrbar button{border-radius:10px;border:1px solid rgba(0,245,255,.6);background:rgba(0,245,255,.12);color:#fff;padding:6px 12px;cursor:pointer;font:inherit}
+.rrbar button.ghost{border-color:rgba(255,255,255,.25);background:transparent}
+.rrshared{margin:10px 0 0}
+.rrshared b{font-weight:600}
+.rr-mgr .rr-orgonly{display:none!important}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;pointer-events:none;z-index:9500;padding:10px 16px;border-radius:12px;background:#160a33;color:#fff;border:1px solid rgba(255,46,151,.55);transition:opacity .25s,transform .25s;font-size:14px;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}

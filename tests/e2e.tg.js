@@ -25,7 +25,8 @@ module.exports = async T => {
   ok(/1 reg\. no\. is on more than one sheet/.test(txt(O, '#tuPrev')) && /Vegetarian on one sheet and Non-Vegetarian on another/.test(txt(O, '#tuPrev')), 'two-sheet person and food conflict flagged');
   $(O, '#tuGo').click();
   ok(await until(() => /Done: 3 people/.test(txt(O, '#tuMsg'))), 'list uploaded: ' + txt(O, '#tuMsg'));
-  ok((await lastLog()).action === 'upload' && /SO-SM: 2 read, 0 skipped; POCs: 2 read, 2 skipped/.test((await lastLog()).msg), 'upload logged with per-sheet counts');
+  const upl = (await q("select msg from odp.log where portal='tg' and action='upload' order by id desc limit 1"))[0];
+  ok(upl && /SO-SM: 2 read, 0 skipped; POCs: 2 read, 2 skipped/.test(upl.msg), 'upload logged with per-sheet counts');
   const ct = await rpc('anon', 'tg_upload', { p_token: MGR, p_meal: 't1', p_people: [], p_meta: {}, p_who: '' });
   ok(ct.error && /only organisers/.test(ct.error.message), 'only organisers can upload the list');
   // coordinator scans
