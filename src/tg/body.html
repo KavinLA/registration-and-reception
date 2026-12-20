@@ -1,1 +1,69 @@
-<main class="wrap"></main>
+<div class="banner" id="bDB"></div>
+<div class="banner" id="bArch"></div>
+<div class="banner" id="bList"></div>
+<main class="wrap">
+<!--hero-->
+
+<section class="view" id="v-dashboard">
+ <div class="upbar" id="tdBar">
+  <div><b id="tdTitle">Thanksgiving list</b><div class="small" id="tdInfo"></div></div>
+  <button class="pri big-btn" id="tdUp" hidden>Upload the list</button>
+ </div>
+ <div class="tiles" id="tdTiles"></div>
+ <div class="prog"><div class="lab"><span>Served so far</span><span class="mono" id="tdPct"></span></div><div class="bar"><i id="tdBarI" style="width:0"></i></div></div>
+ <h3 style="margin-top:26px">By sheet</h3>
+ <div class="scroll"><table class="stack" id="tdSheets"><thead><tr><th>Sheet</th><th>Expected</th><th>Served</th><th>Veg served</th><th>Non-veg served</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="view" id="v-scan">
+ <div class="scanwrap">
+  <div>
+   <h2>Meal check</h2>
+   <p class="mute" id="tsMeal" style="margin:0 0 6px"></p>
+   <label for="tgIn">Scan the VIT ID card</label>
+   <input id="tgIn" class="scanin" placeholder="Waiting for database" autocomplete="off" spellcheck="false" disabled>
+   <div class="hint">One serving per person per meal. Scanner or keyboard; press Enter after typing by hand.</div>
+   <div class="result" id="tgRes"><div class="t">Ready</div><div class="d">Scan an ID card.</div></div>
+   <div class="rowbtn"><button class="ghost" id="facBtn" hidden>Add faculty by hand</button></div>
+   <ul class="recent" id="tgRecent"></ul>
+  </div>
+  <aside class="pane" id="tgPane"><p class="mute">Loading…</p></aside>
+ </div>
+</section>
+
+<section class="view" id="v-records">
+ <div class="toolbar" style="margin:0"><h2 style="flex:1 1 auto">Records</h2><button class="pri" id="trEx">Download Excel</button></div>
+ <div class="rtabs" role="tablist" id="trTabs">
+  <button role="tab" data-rt="served" aria-selected="true">Served</button>
+  <button role="tab" data-rt="waiting">Not served yet</button>
+ </div>
+ <div class="toolbar"><input id="trQ" placeholder="Search name, reg. no., position or sheet" aria-label="Search"><select id="trFood" aria-label="Food"><option value="">Veg and non-veg</option><option value="veg">Vegetarian</option><option value="nonveg">Non-Vegetarian</option></select><select id="trSheet" aria-label="Sheet"></select></div>
+ <p class="small mute" id="trCount"></p>
+ <div class="scroll"><table class="stack" id="trTbl"><thead></thead><tbody></tbody></table></div>
+ <p id="trMsg" class="small" style="margin-top:12px"></p>
+</section>
+
+<section class="view" id="v-log">
+ <h2>Thanksgiving log</h2>
+ <div id="tlBox"></div>
+</section>
+
+<section class="view" id="v-setup">
+ <h2 style="margin-bottom:14px">Settings</h2>
+ <div class="card">
+  <h3>Upload the Thanksgiving list</h3>
+  <p class="small mute" style="margin:0">One Excel workbook; every sheet is read (for example SO/SM, POCs, SC, faculty). On every sheet: column A = Name, B = Reg. no., C = Position, D = Vegetarian / Non-Vegetarian. Heading rows above the first reg. no. are skipped. Uploading again replaces the list for this meal; people already served stay served.</p>
+  <label for="tuFile">Workbook (.xlsx, .xls or .csv)</label>
+  <input type="file" id="tuFile" accept=".xlsx,.xls,.csv">
+  <div id="tuPrev"></div>
+  <p class="small" id="tuMsg"></p>
+  <p class="small" id="tuStatus"></p>
+ </div>
+ <div class="card">
+  <h3>Meal</h3>
+  <div class="toolbar" style="margin-top:4px"><div><label for="tmName">Current meal name</label><input id="tmName" maxlength="60"></div><button class="pri" id="tmSave">Save name</button></div>
+  <div class="scroll"><table class="stack" id="tmTbl"><thead><tr><th>Meal</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="rowbtn"><button class="ghost" id="tmNew">Start a new meal</button><span class="small mute">Counters start from zero for the new meal. Earlier meals stay read only and can still be viewed and downloaded.</span></div>
+ </div>
+</section>
+</main>

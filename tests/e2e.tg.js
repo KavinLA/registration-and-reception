@@ -1,0 +1,81 @@
+// Thanksgiving: empty state, multi-sheet upload, scanning, duplicates, not-in-list, faculty by hand, removal, meals, export
+module.exports = async T => {
+  const { ORG, open, ok, $, txt, setv, btn, until, q, rpc, login, typeName, scan, sleep, navVis, lastLog, saved, blobBuf, ExcelJS } = T;
+  const COO = await login('counter1'), MGR = await login('manager2');
+  const K = open('thanksgiving/index.html', '', COO);
+  await typeName(K, 'Mani');
+  ok(await until(() => txt(K, '#connT') === 'Database live'), 'TG: coordinator live');
+  ok(navVis(K) === 'scan', 'coordinator TG tabs: scanning only: ' + navVis(K));
+  ok(/Thanksgiving data is not here yet\. Contact an organiser or manager to get it uploaded\./.test(txt(K, '#bList')) && $(K, '#tgIn').disabled, 'no list: empty-state message, scanning off');
+  const O = open('thanksgiving/index.html', 'setup', ORG);
+  ok(await until(() => txt(O, '#connT') === 'Database live'), 'TG: organiser live');
+  ok(navVis(O) === 'dashboard,scan,records,log,setup', 'organiser TG tabs: ' + navVis(O));
+  // workbook with several sheets, heading rows, a reg. no. on two sheets, bad rows
+  const wb = new ExcelJS.Workbook();
+  const s1 = wb.addWorksheet('SO-SM'); s1.addRow(['Thanksgiving list 2026']); s1.addRow([]); s1.addRow(['Name', 'Reg. no.', 'Position', 'Veg / Non-veg']);
+  s1.addRow(['Kavin', '21BCE0001', 'SO', 'Vegetarian']); s1.addRow(['Aparna', '22bce0002', 'SM', ' non - Vegetarian ']);
+  const s2 = wb.addWorksheet('POCs'); s2.addRow(['Name', 'Reg. no.', 'Position', 'Food']);
+  s2.addRow(['Asha', '23BCE1234', 'POC', 'VEGETARIAN']); s2.addRow(['Kavin', '21BCE0001', 'POC', 'Non-Vegetarian']); s2.addRow(['Bala', '', 'POC', 'Vegetarian']); s2.addRow(['Chitra', '23BIT0001', 'POC', 'Maybe']);
+  const s3 = wb.addWorksheet('Faculty'); s3.addRow(['Name', 'Reg. no.', 'Position', 'Food']); s3.addRow(['Dr X', '', 'Professor', 'Vegetarian']);
+  const buf = await wb.xlsx.writeBuffer();
+  const f = new O.File([buf], 'Thanksgiving.xlsx'); Object.defineProperty($(O, '#tuFile'), 'files', { value: [f], configurable: true }); $(O, '#tuFile').dispatchEvent(new O.Event('change'));
+  ok(await until(() => $(O, '#tuGo')), 'workbook previewed: ' + txt(O, '#tuMsg'));
+  const sheetRows = [...O.document.querySelectorAll('#tuSheets tbody tr')].map(r => [...r.cells].map(c => c.textContent.trim()).join('|'));
+  ok(sheetRows.join(' / ') === 'SO-SM|2|0|3 / POCs|2|2|1 / Faculty no reg. no. found in column B|0|0|2', 'per-sheet counts (read, skipped, heading rows): ' + sheetRows.join(' / '));
+  ok(/1 reg\. no\. is on more than one sheet/.test(txt(O, '#tuPrev')) && /Vegetarian on one sheet and Non-Vegetarian on another/.test(txt(O, '#tuPrev')), 'two-sheet person and food conflict flagged');
+  $(O, '#tuGo').click();
+  ok(await until(() => /Done: 3 people/.test(txt(O, '#tuMsg'))), 'list uploaded: ' + txt(O, '#tuMsg'));
+  ok((await lastLog()).action === 'upload' && /SO-SM: 2 read, 0 skipped; POCs: 2 read, 2 skipped/.test((await lastLog()).msg), 'upload logged with per-sheet counts');
+  const ct = await rpc('anon', 'tg_upload', { p_token: MGR, p_meal: 't1', p_people: [], p_meta: {}, p_who: '' });
+  ok(ct.error && /only organisers/.test(ct.error.message), 'only organisers can upload the list');
+  // coordinator scans
+  ok(await until(() => !$(K, '#tgIn').disabled && !$(K, '#bList').classList.contains('show')), 'coordinator laptop gets the list');
+  K.location.hash = 'scan'; await sleep(50);
+  await scan(K, 'tg', '21bce0001'); await until(() => /VEG/.test(txt(K, '#tgRes')));
+  ok(/^VEG/.test(txt(K, '#tgRes')) && /Kavin/.test(txt(K, '#tgRes')) && /SO-SM, POCs/.test(txt(K, '#tgRes')) && $(K, '#tgRes').classList.contains('veg'), 'scan shows name, role, sheets and a big VEG: ' + txt(K, '#tgRes'));
+  await scan(K, 'tg', '22BCE0002'); await until(() => /NON-VEG/.test(txt(K, '#tgRes')));
+  ok(/NON-VEG/.test(txt(K, '#tgRes')) && /Aparna/.test(txt(K, '#tgRes')), 'non-veg shown big');
+  await sleep(2600); await scan(K, 'tg', '21BCE0001'); await until(() => /Already served/.test(txt(K, '#tgRes')));
+  ok(/Already served/.test(txt(K, '#tgRes')) && /scanned by Mani \(coordinator\)/.test(txt(K, '#tgRes')), 'second scan refused with who and when: ' + txt(K, '#tgRes'));
+  ok((await q("select count(*)::int n from odp.tg_served where reg='21BCE0001'"))[0].n === 1, 'served once');
+  await scan(K, 'tg', '99XYZ9999'); await until(() => $(K, '#modal').classList.contains('on'));
+  ok(/Not in the Thanksgiving list/.test(txt(K, '#mHd')) && /Ask an organiser or a manager/.test(txt(K, '#mBd')), 'not in list popup');
+  await sleep(400); btn(K, /OK/).click();
+  ok((await lastLog()).action === 'not in list' && (await lastLog()).by === 'Mani (coordinator)', 'not-in-list logged');
+  ok($(K, '#facBtn').hidden, 'coordinators cannot add faculty');
+  const cf = await rpc('anon', 'tg_manual', { p_token: COO, p_meal: 't1', p_desc: 'x', p_food: 'veg', p_who: 'Mani' });
+  ok(cf.error && /organisers and managers/.test(cf.error.message), 'database refuses faculty entry from coordinator');
+  // manager: faculty by hand, dashboard, removal, log
+  const M = open('thanksgiving/index.html', 'scan', MGR);
+  ok(await until(() => txt(M, '#connT') === 'Database live'), 'TG: manager live');
+  ok(navVis(M) === 'dashboard,scan,records,log', 'manager TG tabs: ' + navVis(M));
+  await until(() => !$(M, '#facBtn').hidden && !$(M, '#facBtn').disabled); $(M, '#facBtn').click(); await sleep(60);
+  setv(M, '#fcDesc', 'Dr. R. Kumar, Professor, SCOPE'); M.document.querySelector('input[name=fcFood][value=nonveg]').checked = true; await sleep(400); btn(M, /Save and serve/).click();
+  ok(await until(() => /NON-VEG/.test(txt(M, '#tgRes')) && /Dr\. R\. Kumar/.test(txt(M, '#tgRes'))), 'faculty added by hand and served');
+  ok((await lastLog()).action === 'manual add' && (await lastLog()).by === 'Febin', 'faculty entry logged with who added it');
+  M.location.hash = 'dashboard'; await sleep(150);
+  ok(await until(() => /2\/3Served from the list/.test(txt(M, '#tdTiles')) && /1Veg served/.test(txt(M, '#tdTiles')) && /2Non-veg served/.test(txt(M, '#tdTiles')) && /1Faculty added by hand/.test(txt(M, '#tdTiles'))), 'dashboard served vs expected, veg vs non-veg: ' + txt(M, '#tdTiles'));
+  M.location.hash = 'records'; await sleep(150);
+  ok(await until(() => M.document.querySelectorAll('#trTbl tbody tr').length === 3), 'records list 3 served');
+  setv(M, '#trQ', 'aparna'); await sleep(60); $(M, '#trTbl [data-rm]').click(); await sleep(50); setv(M, '#rmWhy', 'scanned wrong card'); await sleep(400); btn(M, /^Remove$/).click();
+  ok(await until(async () => (await q("select count(*)::int n from odp.tg_served where reg='22BCE0002'"))[0].n === 0), 'serving removed');
+  const rl = await lastLog(); ok(rl.action === 'removal' && /scanned wrong card/.test(rl.msg) && rl.extra.reg === '22BCE0002', 'removal logged with reason and record');
+  M.location.hash = 'log'; await sleep(100);
+  ok(await until(() => /Mani \(coordinator\)/.test(txt(M, '#tlBox')) && /Febin/.test(txt(M, '#tlBox'))) && !/Organiser/.test(txt(M, '#tlBox .lgtbl')), 'manager TG log: manager + coordinator entries only');
+  // export
+  M.location.hash = 'records'; await sleep(100); setv(M, '#trQ', '');
+  const n0 = saved.length; $(M, '#trEx').click(); await until(() => saved.length > n0, 10000);
+  const x = new ExcelJS.Workbook(); await x.xlsx.load(await blobBuf(M, saved[saved.length - 1].data));
+  ok(x.worksheets.map(s => s.name).join('|') === 'Served|Not Served Yet' && x.worksheets[0].rowCount === 3 && x.worksheets[1].rowCount === 3, 'Thanksgiving Excel: served + not served');
+  // new meal (copy list); earlier meal read only; coordinator follows
+  O.location.hash = 'setup'; await sleep(150); $(O, '#tmNew').click(); await sleep(60); setv(O, '#nmName', 'Dinner day 2'); await sleep(400); btn(O, /Start new meal/).click();
+  ok(await until(() => $(O, '#tmName').value === 'Dinner day 2'), 'new meal started');
+  ok(await until(() => /Dinner day 2/.test(txt(K, '#tsMeal')), 6000), 'coordinator laptop follows to the new meal');
+  await sleep(300); await scan(K, 'tg', '21BCE0001'); await until(() => /VEG/.test(txt(K, '#tgRes')));
+  ok(/^VEG/.test(txt(K, '#tgRes')), 'same person can be served again at the new meal');
+  const old = await rpc('anon', 'tg_scan', { p_token: COO, p_meal: 't1', p_reg: '23BCE1234', p_who: 'Mani' });
+  ok(old.error && /read only/.test(old.error.message), 'earlier meal is read only');
+  O.location.hash = 'setup'; await sleep(150); [...O.document.querySelectorAll('[data-view-meal]')].find(b => /View/.test(b.textContent)).click();
+  ok(await until(() => /Viewing Thanksgiving meal 1, read only/.test(txt(O, '#bArch'))), 'organiser can view the earlier meal');
+  O.location.hash = 'records'; await sleep(150); ok(await until(() => O.document.querySelectorAll('#trTbl tbody tr').length === 2) && !O.document.querySelector('#trTbl [data-rm]'), 'earlier meal records shown without Remove');
+};

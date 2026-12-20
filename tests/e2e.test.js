@@ -36,6 +36,7 @@ function open(page, hash, token) {
       w.__odSave = async o => { saved.push(o); return true; };
       w.__went = []; w.__rrGo = u => { w.__went.push(u); };
       w.HTMLElement.prototype.scrollIntoView = () => {};
+      w.Blob.prototype.arrayBuffer = function () { return new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsArrayBuffer(this); }); };
       w.Blob.prototype.text = function () { return new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(this); }); };
     } });
   return dom.window;
