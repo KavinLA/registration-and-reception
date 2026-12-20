@@ -1,5 +1,8 @@
 # R&R EXPO OD Portal
 
-OD issuing portal for R&R EXPO (Riviera 2027, VIT Vellore). Single static page; data is stored in Supabase.
+OD issuing portal for the R&R (Registration & Reception) committee's expos at Riviera'27, VIT Vellore.
 
-Live: https://kavinla.github.io/rr-expo-od-portal/
+- Live: https://kavinla.github.io/rr-expo-od-portal/
+- Student OD lookup: https://kavinla.github.io/rr-expo-od-portal/#od-lookup
+
+A single static page (`index.html`, built from `src/` with `python3 build.py`) talking to a Supabase database (`db/schema.sql`). Hosted on GitHub Pages from the `main` branch. See `CLAUDE.md` for how everything fits together, and `tests/` for the end-to-end test.

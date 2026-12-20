@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R&amp;R EXPO OD Portal</title>
+<script>try{var t=localStorage.getItem("od_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<meta name="description" content="An on-duty (OD) issuing desk for a university festival, reusable each year. Operators pick a club, scan student ID cards with a barcode scanner, and the page issues event POC and club volunteer ODs, blocks duplicates and asks before going over a club's allotted volunteer ODs. Organisers set the allotment and load POC data from a Google Sheet link, an Excel or CSV file or pasted cells, and can start a new expo each year. Includes a dashboard, registers, record removal, a student OD lookup and Excel exports. Similar to a check-in or attendance desk app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e9f5ef);--mute:light-dark(#5b6168,#9fb3a9);--line:light-dark(#e3e6e8,#1d3a2c);--card:light-dark(#f6f7f7,#0b2219);--em:#00a86b;--emd:light-dark(#007a4e,#38d39a);--pink:light-dark(#ffd6e0,#4a2330);--amb:#f0a020;--red:#d92d20;--grey:light-dark(#8a9096,#6f7f78);--blue:#2f6fde;--head:#0b0b0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}h2{font-size:clamp(24px,3vw,34px);font-weight:800}h3{font-size:18px;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--ink);background:var(--bg);border-radius:6px;padding:9px 16px;min-height:44px;font-weight:600}
+button.pri{background:var(--em);border-color:var(--em);color:#fff}button.warn{background:var(--amb);border-color:var(--amb);color:#111}button.dan{background:var(--red);border-color:var(--red);color:#fff}button.ghost{border-color:var(--line)}button.sm{min-height:34px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:6px;padding:10px 12px;min-height:44px;width:100%}
+input[type=checkbox],input[type=radio]{width:auto;min-height:0}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.chip.ok{background:var(--em);color:#fff}.chip.add{background:var(--amb);color:#111}.chip.bad{background:var(--red);color:#fff}.chip.pend{background:var(--grey);color:#fff}.chip.man{background:var(--blue);color:#fff}
+.mute{color:var(--mute)}.small{font-size:13px}.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--head);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 0 10px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:46px;height:46px;background:var(--em);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;border-radius:4px}
+.brand h1{font-size:clamp(22px,3vw,30px);font-weight:800}.brand p{margin:2px 0 0;font-size:13px;color:#b9c4bf}
+.op{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+.op input{width:180px;min-height:38px;padding:6px 10px;background:#1a1a1a;border-color:#333;color:#fff}
+.conn{font-size:13px;display:flex;align-items:center;gap:6px;color:#cfd8d3}.conn i{width:10px;height:10px;border-radius:50%;background:var(--grey);display:inline-block}.conn.on i{background:var(--em)}.conn.off i{background:var(--red)}.conn.warn i{background:var(--amb)}
+nav{display:flex;flex-wrap:wrap;gap:0 4px}
+nav a{flex:none;color:#d5ddd9;text-decoration:none;padding:10px 14px;font-weight:600;font-size:15px;border-bottom:4px solid transparent}
+nav a.on{color:#fff;border-color:var(--em)}nav a.scan{color:#fff}nav a[hidden]{display:none}
+.banner{padding:10px 18px;font-weight:600;font-size:14px;display:none}.banner.show{display:block}
+#bRO{background:var(--pink)}#bDB{background:var(--red);color:#fff}#bSheet{background:var(--amb);color:#111}#bArch{background:var(--blue);color:#fff}
+.banner a{color:inherit}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><img class="rlogo" src="riviera-logo.png" alt="Riviera 2027" width="148" height="48"><span class="bsep" aria-hidden="true"></span><div><p class="eyebrow tiny"><span class="ln"></span>R&amp;R · Registration &amp; Reception</p><h1 id="edTitle">R&amp;R EXPO OD Portal</h1></div></div>
+   <div class="op"><span class="conn" id="conn"><i></i><span id="connT">Connecting</span></span><span class="conn" id="sconn"><i></i><span id="sconnT">POC data: not loaded</span></span><input id="opName" placeholder="Counter / your name" aria-label="Counter or operator name" maxlength="40"><span class="conn" id="roleT" style="color:#fff"></span><span class="tsw" role="group" aria-label="Colour theme"><i></i><button id="thLight" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button id="thDark" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span><button id="fxBtn" type="button" aria-pressed="true">3D on</button><button class="sm ghost" id="signOut" hidden>Sign out</button></div>
+  </div>
+  <nav id="nav">
+   <a href="#dashboard" data-v="dashboard" data-admin>Dashboard</a>
+   <a href="#scan-poc" data-v="scan-poc" class="scan">POC scanning</a>
+   <a href="#scan-rep" data-v="scan-rep" class="scan">Volunteer scanning</a>
+   <a href="#records" data-v="records" data-admin>Records</a>
+   <a href="#setup" data-v="setup" data-admin>Settings</a>
+   <a href="#od-lookup" data-v="od-lookup" data-any>Student OD lookup</a>
+   <a href="#sign-in" data-v="sign-in" data-out>Sign in</a>
+  </nav>
+ </div>
+</header>
+<div class="banner" id="bDB"></div>
+<div class="banner" id="bArch"></div>
+<div class="banner" id="bSheet"></div>
+<div class="banner" id="bRO">This account can view the OD records but cannot issue or change them. Ask the page owner to share it with you as a Contributor.</div>
+
+<style>
+main{padding:22px 0 60px}.view{display:none}.view.on{display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin:18px 0}
+.tile{background:var(--bg);padding:14px 16px}.tile b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}.tile span{font-size:13px;color:var(--mute)}
+.upbar{display:flex;gap:14px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pink);border:2px solid var(--ink);border-radius:6px;padding:16px 20px}.upbar b{font-size:20px}.upbar.ok{background:var(--card)}.big-btn{min-height:54px;font-size:18px;padding:10px 24px}
+.tile.em{background:var(--em);color:#fff}.tile.em span{color:#e4fff3}.tile.pk{background:var(--pink)}.tile.pk span{color:inherit}.tile.bl{background:var(--blue);color:#fff}.tile.bl span{color:#e3ecff}
+.prog{margin:8px 0 18px}.prog .lab{display:flex;justify-content:space-between;font-weight:600;font-size:15px;gap:10px;flex-wrap:wrap}
+.bar{height:22px;background:var(--card);border:2px solid var(--ink);display:flex;margin-top:6px}.bar i{display:block;height:100%}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}.toolbar>*{flex:1 1 180px}.toolbar>button{flex:0 0 auto}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
+</style>
+<main class="wrap">
+<div class="hero" id="hero" aria-hidden="true"><div class="hero-tag"><span class="e1">Enter</span> <span class="e2">your</span> <span class="e3">Era</span></div><p class="hero-sub"><span class="ln"></span>R&amp;R EXPO · OD Portal<span class="ln r"></span></p></div>
+
+<section class="view" id="v-dashboard">
+ <div class="upbar">
+  <div><b id="upTitle">POC list</b><div class="small" id="upInfo">Not uploaded yet</div></div>
+  <button class="pri big-btn" id="upQuick">Upload POC Excel</button>
+ </div>
+ <div class="tiles" id="dashTiles"></div>
+ <div class="toolbar" style="margin-top:22px"><h3 style="flex:1 1 auto;align-self:center">Clubs</h3><input id="dashQ" placeholder="Search clubs" aria-label="Search clubs"></div>
+ <p class="small mute" style="margin:-6px 0 8px">Click a club to see its POCs and volunteers.</p>
+ <div class="scroll"><table class="stack" id="dashTbl"><thead><tr><th>Club</th><th>POC ODs</th><th>Volunteer ODs</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.scanwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.scanwrap{grid-template-columns:minmax(0,1fr)}}
+.cb{position:relative}.cb ul{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:2px solid var(--ink);border-radius:6px;max-height:300px;overflow:auto;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.cb.open ul{display:block}.cb li{padding:10px 12px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.cb li small{color:var(--mute)}.cb li[aria-selected=true]{background:var(--em);color:#fff}.cb li[aria-selected=true] small{color:#e4fff3}
+input.scanin{font-size:28px;font-weight:700;letter-spacing:.06em;min-height:70px;border:3px solid var(--ink);text-transform:uppercase}
+input.scanin:disabled{background:var(--card);border-color:var(--line)}
+.result{margin-top:16px;min-height:170px;padding:20px 22px;border:3px solid var(--ink);border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:6px;background:var(--card)}
+.result .t{font-size:clamp(24px,3.4vw,34px);font-weight:800;line-height:1.1}.result .d{font-size:17px}
+.result.ok{background:var(--em);border-color:var(--em);color:#fff}.result.add{background:var(--amb);border-color:var(--amb);color:#111}.result.bad{background:var(--red);border-color:var(--red);color:#fff}.result.man{background:var(--blue);border-color:var(--blue);color:#fff}
+.result button{align-self:flex-start;margin-top:6px;background:#fff;color:#111;border-color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:16px}.kv dt{opacity:.8}.kv dd{margin:0;font-weight:700}
+.recent{list-style:none;padding:0;margin:14px 0 0;font-size:14px}.recent li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pane{border:2px solid var(--ink);border-radius:6px;padding:18px}
+.big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.rowbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+</style>
+<section class="view" id="v-scan-poc">
+ <div class="scanwrap">
+  <div>
+   <h2>Event POC OD scanning</h2>
+   <label for="pocClubIn">1. Club</label>
+   <div class="cb" id="pocCb"><input id="pocClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
+   <label for="pocIn">2. Scan the POC's VIT ID card</label>
+   <input id="pocIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
+   <div class="hint">One OD per event, for its POC. Scanner or keyboard; press Enter after typing by hand.</div>
+   <div class="result" id="pocRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
+   <div class="rowbtn"><button class="ghost" id="manBtn">Add a POC manually</button></div>
+   <ul class="recent" id="pocRecent"></ul>
+  </div>
+  <aside class="pane" id="pocPane"><p class="mute">Select a club to see its POCs.</p></aside>
+ </div>
+</section>
+
+<section class="view" id="v-scan-rep">
+ <div class="scanwrap">
+  <div>
+   <h2>Club volunteer OD scanning</h2>
+   <label for="repClubIn">1. Club</label>
+   <div class="cb" id="repCb"><input id="repClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
+   <label for="repIn">2. Scan volunteer ID cards, one after another</label>
+   <input id="repIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
+   <div class="hint" id="repHint">Scans within the club's allotment are issued straight away. Any scan past it asks for confirmation.</div>
+   <div class="result" id="repRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
+   <ul class="recent" id="repRecent"></ul>
+  </div>
+  <aside class="pane" id="repPane"><p class="mute">Select a club to see its volunteer ODs.</p></aside>
+ </div>
+</section>
+
+<style>
+.rtabs{display:flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:6px;overflow:hidden;width:max-content;max-width:100%;margin:12px 0 4px}
+.rtabs button{border:0;border-radius:0;min-height:44px;background:var(--bg)}.rtabs button+button{border-left:2px solid var(--ink)}
+.rtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<section class="view" id="v-records">
+ <div class="toolbar" style="margin:0"><h2 style="flex:1 1 auto">Records</h2><button class="pri" id="exAll">Download Excel</button></div>
+ <div class="rtabs" role="tablist" id="rTabs">
+  <button role="tab" data-rt="poc" aria-selected="true">Event POC ODs</button>
+  <button role="tab" data-rt="manual">Manual POC ODs</button>
+  <button role="tab" data-rt="rep">Volunteer ODs</button>
+  <button role="tab" data-rt="log">Scan log</button>
+ </div>
+ <div class="toolbar"><input id="rcQ" placeholder="Search reg. no., name or event" aria-label="Search"><select id="rcClub" aria-label="Club"></select><select id="rcSt" aria-label="Status"></select></div>
+ <p class="small mute" id="rcCount"></p>
+ <div class="scroll"><table class="stack" id="rcTbl"><thead></thead><tbody></tbody></table></div>
+ <p id="exMsg" class="small" style="margin-top:12px"></p>
+</section>
+
+<section class="view" id="v-club-details">
+ <p style="margin:0 0 10px"><a href="#dashboard">← Back to dashboard</a></p>
+ <div class="cb" id="cdCb" style="max-width:520px"><input id="cdClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Club"><ul role="listbox"></ul></div>
+ <div id="cdBody" style="margin-top:18px"></div>
+</section>
+
+<style>
+.card{border:2px solid var(--ink);border-radius:6px;padding:18px 20px;margin:0 0 20px}
+.card h3{margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;width:max-content;max-width:100%;margin:10px 0}
+.seg label{margin:0;padding:10px 16px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg input{position:absolute;opacity:0}
+.maprow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 12px}
+textarea{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
+.num{max-width:160px}
+.ovr{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end}
+</style>
+<section class="view" id="v-setup">
+ <h2 style="margin-bottom:14px">Settings</h2>
+<div class="card">
+  <h3>Upload POC Excel</h3>
+    <div id="srcFile">
+   <label for="upFile">Upload the POC Excel file (.xlsx, .xls or .csv)</label>
+   <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
+   <p class="small mute">Needs club name, event name, POC name and POC registration number columns; mobile number and OD name / OD reg are optional. Upload a fresh file whenever the list changes: issued ODs are kept for every event that is still in the file, and counters get the new list within seconds.</p>
+  </div>
+  <div id="tabRow" hidden><label for="tabSel">Worksheet / tab</label><select id="tabSel"></select></div>
+  <div id="mapBox" hidden>
+   <h3 style="margin-top:20px">Which column is which</h3>
+   <p class="small mute" style="margin:0">Detected from the header row. Change any that look wrong. Optional columns can stay as "Not in data".</p>
+   <div class="maprow" id="mapRow"></div>
+   <div id="srcPrev"></div>
+  </div>
+  <p class="small" id="srcMsg"></p>
+  <p class="small" id="sdStatus"></p>
+  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Their POC can't be scanned until the Excel has the number. Use "Add a POC manually" at the counter meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary class="small" id="sdIgnT">Rows not used</summary><div class="scroll"><table class="stack" id="sdIgn"><thead><tr><th>Row</th><th>Reason</th><th>Club</th><th>Event</th></tr></thead><tbody></tbody></table></div></details>
+ </div>
+
+ <div class="card">
+  <h3>Club volunteer OD allotment</h3>
+  <p class="small mute" style="margin:0">n = the number of events a club has in the uploaded Excel (each event gets one POC OD). m = the number you type below. Volunteer scans within the allotment are issued straight away; any scan past it shows a popup and is issued only on Confirm.</p>
+  <div class="fopts" role="radiogroup" aria-label="Formula">
+   <label class="fopt"><input type="radio" name="rmode" value="fixed"><span><b>n + m</b><small>Every club gets m volunteer ODs, however many events it has.</small></span></label>
+   <label class="fopt"><input type="radio" name="rmode" value="perEvent"><span><b>n + (n × m)</b><small>m volunteer ODs for every event the club has.</small></span></label>
+  </div>
+  <label for="repLimit" id="mLabel">m</label>
+  <input id="repLimit" type="number" min="0" max="999" step="1" class="num" inputmode="numeric">
+  <p class="small" id="limPrev" style="margin:12px 0 6px"></p>
+  <details><summary class="small">See every club's allotment</summary><div class="scroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="stack" id="limTbl"><thead><tr><th>Club</th><th>Events (n)</th><th>POC ODs</th><th>Volunteer ODs</th><th>Total ODs</th></tr></thead><tbody></tbody></table></div></details>
+  <div class="rowbtn"><button class="pri" id="limSave">Save allotment</button><span class="small" id="limMsg"></span></div>
+ </div>
+
+<div class="card">
+  <h3>Codes</h3>
+  <p class="small mute" style="margin:0">Coordinator code: for the OD counters; it opens only POC scanning, club volunteer scanning and manual POC entry. Organiser code: everything else, including the dashboard, registers, exports, Setup and removing records. Changing a code signs out everyone using the old one.</p>
+  <div class="toolbar"><div><label for="pcCounter">New coordinator code (6+ characters)</label><input id="pcCounter" type="password" autocomplete="new-password"></div><div><label for="pcAdmin">New organiser code (8+ characters)</label><input id="pcAdmin" type="password" autocomplete="new-password"></div><button class="pri" id="pcSave">Save codes</button></div>
+  <p class="small" id="pcMsg"></p>
+ </div>
+
+<div class="card">
+  <h3>Expo</h3>
+  <div class="toolbar" style="margin-top:4px"><div><label for="edName">Current expo name (used in exports and the student lookup)</label><input id="edName" maxlength="60"></div><button class="pri" id="edSave">Save name</button></div>
+  <div class="scroll"><table class="stack" id="edTbl"><thead><tr><th>Expo</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Use this before each expo: counters start from zero for the new expo. Earlier expos are kept and can still be viewed and exported here.</span></div>
+ </div>
+
+<div class="card">
+  <h3>Student OD lookup</h3>
+  <p class="small" style="margin:0">Students open the link below; no code is needed. Typing a registration number shows the ODs recorded for it (club, event and time only, no phone numbers). Registers stay behind the passcode.</p>
+  <p class="mono" id="lkLink" style="word-break:break-all"></p>
+ </div>
+</section>
+
+<style>
+.lk{max-width:640px}
+.lk input{font-size:24px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;min-height:60px}
+.lkres{margin-top:18px}
+.lkres li{list-style:none;border:2px solid var(--line);border-radius:6px;padding:12px 14px;margin:8px 0}
+.lkres ul{padding:0;margin:0}
+</style>
+<section class="view" id="v-sign-in">
+ <div class="lk">
+  <h2>Sign in</h2>
+  <p class="mute">Enter the coordinator code, or the organiser code. Each laptop stays signed in for 30 days.</p>
+  <label for="siPass">Code</label>
+  <input id="siPass" type="password" autocomplete="current-password" style="font-size:20px;letter-spacing:.1em;text-transform:none">
+  <div class="rowbtn"><button class="pri" id="siGo">Sign in</button><a href="#od-lookup">Students: check your OD</a></div>
+  <p class="ferr" id="siErr"></p>
+ </div>
+</section>
+
+<section class="view" id="v-od-lookup">
+ <div class="lk">
+  <h2 id="lkTitle">Check your OD</h2>
+  <p class="mute" id="lkSub">Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.</p>
+  <label for="lkIn">Registration number</label>
+  <input id="lkIn" placeholder="e.g. 23BCE1234" autocomplete="off" spellcheck="false">
+  <div class="rowbtn"><button class="pri" id="lkGo">Check</button></div>
+  <div class="lkres" id="lkRes"></div>
+ </div>
+</section>
+</main>
+<footer class="rfoot" aria-hidden="true"><div class="wrap"><div class="frow"><span>R&amp;R EXPO · OD Portal</span><span>Riviera'27 · VIT Vellore</span></div><div class="fbig"><span class="o">R&amp;R</span> <span class="f">EXPO</span></div><p class="ftag">Enter your <b>Era</b></p></div></footer>
+
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.on{display:flex}
+.dlg{background:var(--bg);border:3px solid var(--ink);border-radius:8px;max-width:580px;width:100%;max-height:92vh;overflow:auto}
+.dlg .hd{padding:18px 22px;font-size:22px;font-weight:800;line-height:1.15}.dlg .hd.add{background:var(--amb);color:#111}.dlg .hd.bad{background:var(--red);color:#fff}.dlg .hd.neu{background:var(--pink)}.dlg .hd.man{background:var(--blue);color:#fff}
+.dlg .bd{padding:18px 22px}.dlg .ft{padding:0 22px 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dlg .ft button{flex:1 1 160px;min-height:52px;font-size:17px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;border-color:var(--line)}
+.ferr{color:var(--red);font-weight:600;font-size:14px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--head);color:#fff;padding:12px 18px;border-radius:6px;font-weight:600;z-index:60;display:none;max-width:92vw}
+.toast.on{display:block}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg" tabindex="-1"><div class="hd" id="mHd"></div><div class="bd" id="mBd"></div><div class="ft" id="mFt"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="dlClubs"></datalist><datalist id="dlEvents"></datalist>
+
