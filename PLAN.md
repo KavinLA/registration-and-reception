@@ -1,6 +1,6 @@
 # Plan: the R&R core portal
 
-Agreed with the owner (Kavin) on 20 Dec 2026. Already done: the analytics app is in `analytics/` with the OD look, and both live portals' headers read "Registration and Reception". Everything else below is still to build. Build it in Claude Code from this file; where something is marked OPEN, ask the owner first. Do not assume.
+Agreed with the owner (Kavin) on 20 Dec 2026. Status: steps 1 to 8 of section 10 are built and tested on branch `claude/charming-brahmagupta-2c8ccs` against a local database. Not live yet: the database migration, the organisers' codes and the push to `main` wait for the owner's go. Where something is still marked OPEN, ask the owner first. Do not assume.
 
 ## 1. What it is
 
@@ -37,7 +37,8 @@ Suggested structure (Claude Code may choose, but explain the choice to the owner
 - Codes are set and changed by organisers in Admin. Never write codes into files, commits or chat.
 - The current two codes (organiser + "counter/manager") are replaced by this scheme. Migrate the existing `admin_hash` / `counter_hash` settings to a proper people/codes table; keep bcrypt hashing, 30-day sessions and wrong-attempt rate limiting.
 - Organisers can switch off one person's code without affecting anyone else.
-- OPEN: can managers change their own code after first sign-in?
+- Decided (owner, 20 Dec 2026): managers can change their own code (hub, "Change my code"); organisers can see a manager's current code in Admin and change it. Once a code is changed the old one stops working and that person's sessions end.
+- Built: organiser codes are kept only as bcrypt hashes. Manager and coordinator codes also keep an encrypted copy so organisers can view them in Admin; viewing is logged. Minimum length 8 for organisers, 6 for others.
 
 ## 4. Who can do what
 
@@ -131,5 +132,4 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 
 ## OPEN questions (ask the owner)
 
-- Can managers change their own code?
 - Any new look changes after the Riviera logo is removed.
