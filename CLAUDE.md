@@ -1,13 +1,15 @@
 # R&R EXPO OD Portal
 
 On-duty (OD) issuing portal for the R&R (Registration & Reception) committee's expos at Riviera'27, VIT Vellore.
-Owner: L A Kavin (GitHub KavinLA). Live: https://kavinla.github.io/rr-expo-od-portal/ (student lookup: `#od-lookup`).
+Owner: L A Kavin (GitHub KavinLA). Repo: KavinLA/registration-and-reception (renamed from rr-expo-od-portal). Live: https://kavinla.github.io/registration-and-reception/ (student lookup: `#od-lookup`).
+
+**Next big piece of work: `PLAN.md`** - turning this into the common R&R core portal (sign-in, tiles for Analytics / EXPO OD / Thanksgiving / Admin, personal codes, append-only activity log, Riviera branding removed). Read it before starting, and ask the owner about anything marked OPEN.
 
 ## Working rules (from the owner)
 - **Host and publish only on GitHub Pages. Never use Netlify** for this or anything else built for this owner (free limits too low). The old site riviera-od-desk.netlify.app is frozen on an old version; do not deploy there.
 - **If anything is unclear, ask; do not assume.** Ask before big design or behaviour changes; small bug fixes are fine.
 - The Google Sheet "AUdit 1 Riviera'27" must never be edited. POC data now comes only from the organiser's Excel upload.
-- The header shows the Riviera'27 logo + "R&R EXPO OD Portal" (not "Riviera ... OD Desk"). Use "club volunteer", never "club representative", in anything visible.
+- The portal is becoming common to R&R (see PLAN.md): the Riviera'27 logo and Riviera wording are to be removed while keeping the same look. Use "club volunteer", never "club representative", in anything visible.
 - Never commit passcodes, Supabase service keys or other secrets. The anon key in `build.py` is public by design.
 
 ## How it is built
