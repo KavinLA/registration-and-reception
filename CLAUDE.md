@@ -20,6 +20,7 @@ Single static page. `python3 build.py` (repo root) joins `src/` into `index.html
 - `src/parse.js` - Excel/sheet row parsing shared by the client (and the legacy edge function).
 - `src/fx.js` - visuals only (ES module): three.js background (mirror-tile disco ball, light blades, sparkles, synthwave sun, wireframe mountains, grid floor), "3D on/off" toggle, Lenis smooth scroll, scroll reveal, floating decorations, mouse/click effects, heading gradients and eyebrow labels. Nothing in it is needed for the app to work.
 - `riviera-logo.png` - header logo.
+- `analytics/index.html` - the R&R Registration Analytics app (separate, self-contained page; not built by build.py). See PLAN.md section 8.
 
 **Publishing:** edit `src/`, run `python3 build.py`, commit `index.html` together with the `src/` changes, push to `main`. Pages redeploys in about a minute. Always commit the rebuilt `index.html`; the site serves it, not `src/`.
 

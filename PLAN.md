@@ -84,11 +84,12 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 - Not in the list: popup telling them to ask an organiser or manager (same as EXPO OD; confirm with the owner).
 - Meals work like expos: one meal now, plus a "Start a new meal" option for organisers; earlier meals stay read-only and viewable.
 - Dashboard (suggested, confirm with the owner): served vs expected, veg vs non-veg counts.
-- OPEN: the upload file format and its columns. The owner will send a sample file later; build the upload/column mapping once it arrives (reuse the OD upload's column-mapping approach).
+- Upload format (from the owner): ONE Excel workbook with several sheets, for example one for SO/SM (organisers and managers), one for POCs, one for SC (coordinators, if they are allowed), one for faculties (if any), and possibly more. Read EVERY sheet. On every sheet: column A = Name, B = Reg. no., C = Position, D = Veg / Non-veg. Scanning matches on the reg. no. (column B), across all sheets. Keep which sheet each person came from (show it on the scan result and in the records).
+- OPEN, ask the owner when the real file arrives: does each sheet have a header row in row 1? How is veg / non-veg written (Veg, Non-veg, V/NV...)? Faculty may not have a VIT reg. no.: what is in column B for them, and how are they verified? What if the same reg. no. appears on two sheets?
 
 ## 8. R&R Analytics portal (move in)
 
-- Use the original Registration Analytics app built for Gravitas (the standalone HTML app). It is not in this repo yet: the owner must add the file (for example to `analytics-source/`). Before committing it to this public repo, check it contains no embedded registration data, names, emails, phone numbers or revenue figures.
+- The app is now in this repo at `analytics/index.html` (live at .../registration-and-reception/analytics/). It is the owner's Registration Analytics app, restyled to the OD portal look: theme override CSS appended after its original stylesheet, a `<script type="module">` with the shared 3D/visual effects at the end, the credits page (names + reg. nos) removed, header wording changed to R&R. Its logic is untouched and it still runs fully in the browser (data stays on each device). The original two bundled libraries (SheetJS, ExcelJS) are inline in the file, which is why it is ~1.9 MB.
 - The Chrome-extension plan (auto-fetch from the VIT portal, Drive archive) is dropped for now.
 - Today the app stores uploads in one browser. In the hub, uploaded files and derived data must be stored centrally in Supabase so managers see what organisers uploaded. Registration exports contain personal data; keep it behind the codes (RLS on, access only through security-definer functions that check the session role), never in the repo.
 - Uploads are organiser-only (only organisers have VIT portal access); managers use every other feature.
@@ -120,12 +121,11 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 4. Move EXPO OD under the hub with the new permissions.
 5. Admin: codes + log.
 6. Thanksgiving portal (empty-state message first; upload once the sample file arrives).
-7. Analytics portal once the owner adds the app file.
+7. Analytics portal: join `analytics/index.html` into the hub (central data, roles, logging).
 8. Update the end-to-end tests for each step; keep `ALL PASSED`.
 
 ## OPEN questions (ask the owner)
 
 - Can managers change their own code?
-- Thanksgiving upload file format and columns.
-- The analytics app file (owner to add).
+- Thanksgiving file details listed in section 7 (header row, veg/non-veg spelling, faculty IDs, duplicates across sheets).
 - Any new look changes after the Riviera logo is removed.
