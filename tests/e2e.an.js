@@ -3,19 +3,18 @@ module.exports = async T => {
   const { ORG, open, ok, $, txt, until, q, rpc, login, sleep } = T;
   const COO = await login('counter1'), MGR = await login('manager2');
   const P = 'analytics/index.html';
-  const stores = w => { const o = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); o[k] = w.localStorage.getItem(k); } return o; };
   const fileIn = (w, id, name, text) => { const f = new w.File([text], name, { type: 'text/csv' }); const el = $(w, '#' + id); Object.defineProperty(el, 'files', { configurable: true, get: () => [f] }); };
 
   // who gets in
   const N = open(P, ''); await until(() => N.__went.length);
-  ok(N.__went.some(u => /#sign-in\?next=analytics/.test(u)), 'analytics: not signed in -> hub sign-in, back to analytics after');
+  ok(N.__went.some(u => /^#hub:sign-in\?next=analytics/.test(u)), 'analytics: not signed in -> hub sign-in, back to analytics after: ' + N.__went.join(' '));
   const C = open(P, '', COO); await until(() => C.__went.length);
-  ok(C.__went.some(u => /#home\?denied=analytics/.test(u)), 'analytics: coordinator sent home (organisers and managers only)');
+  ok(C.__went.some(u => /^#hub:home\?denied=analytics/.test(u)), 'analytics: coordinator sent home (organisers and managers only): ' + C.__went.join(' '));
 
   // organiser, first use: nothing shared yet
   const O = open(P, '', ORG);
-  ok(await until(() => $(O, '#rrGate').hidden, 20000), 'analytics: organiser let in');
-  ok(/Organiser · Kavin/.test(txt(O, '#roleT')) && $(O, '#homeBtn') && $(O, '.topbar-right #rrTop'), 'analytics: Home, role and sign out in the app top bar');
+  await until(() => $(O, '#anLoad') && $(O, '#anLoad').hidden, 20000); ok($(O, '#anLoad') && $(O, '#anLoad').hidden, 'analytics: organiser let in: ' + O.__went.join(' ') + ' page=' + O.document.body.dataset.page + ' ' + txt(O, '#anLoad'));
+  ok(/Organiser · Kavin/.test(txt(O, '#roleT')) && !$(O, '#homeBtn').hidden && !$(O, '#signOut').hidden && $(O, '#opx .downloads-control') && !$(O, '.topbar'), 'analytics: the same portal header (Home, role, sign out) with Downloads in the menu row');
   ok(!/Riviera/.test($(O, '#page-upload').textContent), 'analytics: no Riviera wording on the Uploads page');
   ok(/none uploaded yet/.test(txt(O, '#rrShared')), 'analytics: shared-file status shown');
   // a setting change goes to the shared store
@@ -33,10 +32,8 @@ module.exports = async T => {
   ok(await until(() => /uploaded by Kavin/.test(txt(O, '#rrShared'))), 'analytics: status names who uploaded');
 
   // manager on another laptop: the page brings in the shared data, then shows the same report
-  const M1 = open(P, '', MGR, {});
-  ok(await until(() => M1.__reloads === 1, 20000), 'analytics: manager laptop takes the shared data and restarts once');
-  const M = open(P, '', MGR, stores(M1)); delete M.__x;
-  ok(await until(() => $(M, '#rrGate').hidden, 20000) && M.__reloads === 0, 'analytics: second start needs no reload');
+  const M = open(P, '', MGR, {});
+  ok(await until(() => $(M, '#anLoad') && $(M, '#anLoad').hidden, 20000) && M.__reloads === 0, 'analytics: manager laptop takes the shared data before the app starts, no reload');
   ok(await until(() => !$(M, '#dashboardContent').hidden, 20000), 'analytics: manager sees the report built from the organiser\'s files');
   ok(/Code Sprint/.test($(M, '#page-eventreport').textContent) || /Code Sprint/.test($(M, '#page-dashboard').textContent), 'analytics: manager report has the uploaded events');
   ok(M.document.body.classList.contains('rr-mgr') && $(M, '.upload-box').classList.contains('rr-orgonly') && $(M, '#generalMasterReplaceBtn').classList.contains('rr-orgonly'), 'analytics: upload controls hidden from managers');

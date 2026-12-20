@@ -1,12 +1,12 @@
 /* ===== hub: sign-in, portal tiles, change my code ===== */
 const TILES=[
- {id:'analytics',href:'analytics/',name:'R&R Analytics',desc:'Registrations per event, paid counts, revenue with and without GST, and the daily report.',roles:['organiser','manager'],
+ {id:'analytics',href:'#analytics:',name:'R&R Analytics',desc:'Registrations per event, paid counts, revenue with and without GST, and the daily report.',roles:['organiser','manager'],
   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 40V22M18 40V10M28 40V26M38 40V16"/><path d="M4 40h40"/></svg>'},
- {id:'od',href:'od/',name:'EXPO OD',desc:'Scan event POCs and club volunteers, issue ODs, registers and exports.',roles:['organiser','manager','coordinator'],
+ {id:'od',href:'#od:',name:'EXPO OD',desc:'Scan event POCs and club volunteers, issue ODs, registers and exports.',roles:['organiser','manager','coordinator'],
   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M13 18v12M18 18v12M23 18v12M29 18v12M34 18v12"/></svg>'},
- {id:'tg',href:'thanksgiving/',name:'Thanksgiving',desc:'Meal verification: scan VIT IDs, see VEG / NON-VEG, one serving per person per meal.',roles:['organiser','manager','coordinator'],
+ {id:'tg',href:'#tg:',name:'Thanksgiving',desc:'Meal verification: scan VIT IDs, see VEG / NON-VEG, one serving per person per meal.',roles:['organiser','manager','coordinator'],
   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28h36a18 18 0 0 1-36 0z"/><path d="M24 10v6M16 13l2 5M32 13l-2 5"/></svg>'},
- {id:'admin',href:'admin/',name:'Admin',desc:'People and codes; the full activity log with filters and Excel download.',roles:['organiser'],
+ {id:'admin',href:'#admin:',name:'Admin',desc:'People and codes; the full activity log with filters and Excel download.',roles:['organiser'],
   icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="30" r="9"/><path d="M23 24l17-17M33 14l5 5M29 18l4 4"/></svg>'}];
 const VIEWS=['sign-in','home','my-code'];
 let view='sign-in';
@@ -14,7 +14,6 @@ function hashParts(){const [h,q]=location.hash.slice(1).split('?');return{h,p:ne
 function applyNav(){const inn=!!TOKEN;for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-staff')&&!isStaff())}
 function route(){
  const {h,p}=hashParts();
- if(h==='od-lookup'){go('od/#od-lookup');return}
  let v=VIEWS.includes(h)?h:(TOKEN?'home':'sign-in');
  if(!TOKEN)v='sign-in';else if(v==='sign-in')v='home';
  if(v==='my-code'&&!isStaff())v='home';
@@ -35,7 +34,7 @@ async function signIn(){
  const c=$('#siPass').value;if(!c){$('#siErr').textContent='Enter your code.';return}
  $('#siGo').disabled=true;$('#siErr').textContent='';
  try{const r=await rpc('rr_login',{p_code:c});if(r.error){$('#siErr').textContent=r.error;return}
-  TOKEN=r.token;ls.set('rr_token',TOKEN);ME={role:r.role,name:r.name};$('#siPass').value='';showMe();setConn('on','Signed in');
+  TOKEN=r.token;ls.set('rr_token',TOKEN);ME={role:r.role,name:r.name};meAt=Date.now();$('#siPass').value='';showMe();setConn('on','Signed in');
   const nx=hashParts().p.get('next'),t=TILES.find(x=>x.id===nx);
   if(t&&t.roles.includes(ME.role)){go(t.href);return}
   location.hash='home';route();

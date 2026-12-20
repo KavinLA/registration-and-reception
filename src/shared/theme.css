@@ -249,7 +249,7 @@ a{color:#00f5ff}
 /* ---------- footer: giant outlined wordmark like the site ---------- */
 .rfoot{margin-top:70px;padding:0 0 40px;overflow:hidden;border-top:1px solid var(--line)}
 .rfoot .frow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;font-family:var(--f-mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#00f5ff}
-.rfoot .fbig{font-family:var(--f-disp);font-weight:800;font-size:clamp(64px,15vw,210px);line-height:.95;letter-spacing:-.05em;white-space:nowrap;margin-top:8px}
+.rfoot .fbig{font-family:var(--f-disp);font-weight:800;font-size:clamp(48px,12vw,200px);line-height:.95;letter-spacing:-.05em;white-space:nowrap;margin-top:8px;width:max-content;max-width:none}
 .rfoot .fbig .o{color:transparent;-webkit-text-stroke:2px #b8ff00;filter:drop-shadow(0 0 12px rgba(184,255,0,.45))}
 .rfoot .fbig .f{color:#fff;text-shadow:0 0 30px rgba(0,245,255,.35)}
 :root[data-theme=light] .rfoot .fbig .f{color:#14062a;text-shadow:none}
@@ -281,6 +281,14 @@ html.lenis,html.lenis body{height:auto}
 .rv-on .rv.in.done{transition:opacity .3s,filter .3s}
 .rv-on .tile.rv.in,.rv-on .fopt.rv.in{transform:none}
 .tile b,.big{white-space:nowrap;display:block;max-width:100%;width:max-content}
+
+/* the menu row: the portal's own menu on the left, its extra badges (POC data, Downloads) on the right;
+   the top row above is the same in every portal */
+.navrow{display:flex;align-items:center;gap:8px 18px;border-top:1px solid rgba(255,255,255,.06);margin-top:12px}
+.navrow nav{flex:1;min-width:0;border-top:0!important;margin-top:0!important;row-gap:0!important}
+.opx{display:flex;gap:8px;align-items:center;flex:none}
+.opx:empty{display:none}
+@media (max-width:760px){.navrow{flex-wrap:wrap}.navrow nav{flex-basis:100%}.opx{padding-bottom:10px}}
 
 /* phones */
 @media (max-width:760px){

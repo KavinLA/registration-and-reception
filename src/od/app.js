@@ -88,7 +88,7 @@ function applyRole(){
  for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-staff')&&!isStaff())||(a.hasAttribute('data-org')&&!isOrg());
  if(inn&&!allowed(view))route();
  $('#sconn').style.display=inn?'':'none';
- $('#lkLink').textContent=location.origin+location.pathname.replace(/od\/(index\.html)?$/,'')+'#od-lookup';
+ $('#lkLink').textContent=location.origin+location.pathname.replace(/(od\/)?(index\.html)?$/,'')+'#od-lookup';
  $('#lkSub').textContent=isCoord()?'Type a registration number to see the ODs issued to that student in the live expo.':inn?'Type a registration number to see every OD issued to that student, expo by expo.':'Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.';
  $('#manBtn').hidden=!isStaff();
  if(lastLk&&$('#lkRes').innerHTML)drawLookup();

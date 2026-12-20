@@ -22,7 +22,8 @@ const nrm=s=>String(s??'').replace(/\s+/g,' ').trim();
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const ROLE_NAME={organiser:'Organiser',manager:'Manager',coordinator:'Coordinator'};
 const PORTAL_NAME={hub:'Home',od:'EXPO OD',tg:'Thanksgiving',admin:'Admin',analytics:'R&R Analytics'};
-const go=url=>{if(window.__rrGo)return window.__rrGo(url);location.href=url};
+// '#portal:view' switches portal inside this page (see shell.js); anything else is a normal link
+const go=url=>{if(url.startsWith('#')){if(location.hash===url)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=url.slice(1);return}if(window.__rrGo)return window.__rrGo(url);location.href=url};
 
 let toastT;
 function toast(msg,ms=3200){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -31,12 +32,14 @@ function dbBanner(msg){const b=$('#bDB');if(!b)return;b.textContent=msg||'';b.cl
 
 /* ---------- session ---------- */
 // one stored session for every page on this site; personal codes carry the person's name, the coordinator code needs a typed name
-let sb=null,TOKEN=ls.get('rr_token'),ME=null,WHO='';
+let sb=null,TOKEN=ls.get('rr_token'),ME=null,WHO='',meAt=0;
+// the portal on screen (set by shell.js) and the hooks its code offers the core
+let RR_PAGE={id:'hub',roles:[]},RR_HOOK={};
 const isOrg=()=>!!ME&&ME.role==='organiser';
 const isStaff=()=>!!ME&&(ME.role==='organiser'||ME.role==='manager');
 const isCoord=()=>!!ME&&ME.role==='coordinator';
 const actor=()=>ME?(isCoord()?WHO+' (coordinator)':ME.name):'';
-const signInUrl=why=>RR_PAGE.root+'#sign-in'+(RR_PAGE.id!=='hub'?'?next='+RR_PAGE.id:'')+(why?(RR_PAGE.id!=='hub'?'&':'?')+'why='+encodeURIComponent(why):'');
+const signInUrl=why=>'#hub:sign-in'+(RR_PAGE.id!=='hub'?'?next='+RR_PAGE.id:'')+(why?(RR_PAGE.id!=='hub'?'&':'?')+'why='+encodeURIComponent(why):'');
 
 /* ---------- database calls ---------- */
 class ApiError extends Error{constructor(m,code){super(m);this.code=code}}
@@ -51,12 +54,14 @@ async function rpc(fn,args){
   throw new ApiError(m||'Database error',error.code)}
  return data;
 }
-function sessionEnded(msg){TOKEN=null;ME=null;ls.del('rr_token');if(typeof onSignedOut==='function')onSignedOut(msg);else go(signInUrl(msg))}
+function sessionEnded(msg){TOKEN=null;ME=null;meAt=0;ls.del('rr_token');if(RR_HOOK.onSignedOut)RR_HOOK.onSignedOut(msg);else go(signInUrl(msg))}
 
 // a log entry written by the page (portal opened, download, a scan the page itself rejected …)
-let logQ=[],logT=0,logEd='';
-function rrLog(action,msg,o={}){if(!TOKEN)return;logQ.push({action,msg,...o});clearTimeout(logT);logT=setTimeout(flushLog,300)}
-async function flushLog(){const q=logQ.splice(0,50);if(!q.length)return;try{await rpc('rr_log',{p_token:TOKEN,p_portal:RR_PAGE.id,p_ed:(typeof logEdOf==='function'?logEdOf():'')||'',p_entries:q,p_who:WHO})}catch(e){}}
+// each entry remembers the portal (and expo / meal) it came from, so a switch of portal cannot mislabel it
+let logQ=[],logT=0;
+function rrLog(action,msg,o={}){if(!TOKEN)return;logQ.push({e:{action,msg,...o},portal:RR_PAGE.id,ed:(RR_HOOK.logEdOf?RR_HOOK.logEdOf():'')||''});clearTimeout(logT);logT=setTimeout(flushLog,300)}
+async function flushLog(){while(logQ.length){const f=logQ[0],q=[];while(logQ.length&&q.length<50&&logQ[0].portal===f.portal&&logQ[0].ed===f.ed)q.push(logQ.shift().e);
+ try{await rpc('rr_log',{p_token:TOKEN,p_portal:f.portal,p_ed:f.ed,p_entries:q,p_who:WHO})}catch(e){}}}
 
 function showMe(){
  const r=$('#roleT');if(!r)return;
@@ -64,7 +69,7 @@ function showMe(){
  r.title=isCoord()?'Coordinator code. Records show the name typed when this portal was opened.':ME?'Signed in with your personal code. Your name goes on everything you do.':'';
  const so=$('#signOut');if(so)so.hidden=!TOKEN;
 }
-async function signOut(){const t=TOKEN,w=WHO;await flushLog();TOKEN=null;ME=null;ls.del('rr_token');if(t)await rpc('rr_logout',{p_token:t,p_who:w}).catch(()=>{});go(RR_PAGE.root+'#sign-in')}
+async function signOut(){const t=TOKEN,w=WHO;await flushLog();TOKEN=null;ME=null;meAt=0;WHO='';ls.del('rr_token');if(t)await rpc('rr_logout',{p_token:t,p_who:w}).catch(()=>{});showMe();go('#hub:sign-in')}
 if($('#signOut'))$('#signOut').addEventListener('click',signOut);
 
 // coordinators type their name every time a portal is opened (kept only in this page; not remembered)
@@ -84,14 +89,15 @@ function askName(again){
 }
 
 // start a portal page: check the session and role, ask a coordinator's name, log that the portal was opened
+// (the session is checked again when it is older than a minute; switching portals inside the page is instant)
 async function boot({anon,ready}){
  if(!window.supabase){setConn('off','Offline');dbBanner('Could not load the database library. Check the internet connection and reload.');return}
- sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
- if(TOKEN){const r=await rpc('rr_whoami',{p_token:TOKEN}).catch(e=>e.code==='network'?'net':null);
+ if(!sb)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+ if(TOKEN&&!(ME&&Date.now()-meAt<60000)){const r=await rpc('rr_whoami',{p_token:TOKEN}).catch(e=>e.code==='network'?'net':null);
   if(r==='net'){setConn('off','Offline');dbBanner('Cannot reach the database. Check the internet connection and reload.');return}
-  if(!r){TOKEN=null;ls.del('rr_token')}else ME=r}
+  if(!r){TOKEN=null;ME=null;ls.del('rr_token')}else{ME=r;meAt=Date.now()}}
  if(!TOKEN){showMe();if(anon&&anon())return;go(signInUrl());return}
- if(RR_PAGE.roles.length&&!RR_PAGE.roles.includes(ME.role)){go(RR_PAGE.root+'#home?denied='+RR_PAGE.id);return}
+ if(RR_PAGE.roles.length&&!RR_PAGE.roles.includes(ME.role)){go('#hub:home?denied='+RR_PAGE.id);return}
  showMe();
  if(isCoord()&&RR_PAGE.id!=='hub')await askName(false);
  if(RR_PAGE.id!=='hub')rrLog('portal opened',PORTAL_NAME[RR_PAGE.id]+' opened');

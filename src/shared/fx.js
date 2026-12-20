@@ -334,14 +334,26 @@ if (!reduce) {
 
 
 // ---------- headings: section label above, last words in the neon gradient ----------
-const EYEBROW = ({
+const EYEBROWS = ({
   hub: { 'v-sign-in': 'R&R · Access', 'v-home': 'R&R · Portals', 'v-my-code': 'R&R · My code' },
   od: { 'v-dashboard': 'Dashboard · Live', 'v-scan-poc': 'Counter · Event POCs', 'v-scan-rep': 'Counter · Club volunteers', 'v-records': 'Records · Registers', 'v-club-details': 'Club · Details', 'v-setup': 'Organiser · Settings', 'v-od-lookup': 'Students · OD lookup' },
   tg: { 'v-dashboard': 'Dashboard · Live', 'v-scan': 'Counter · Meal check', 'v-records': 'Records · Served', 'v-log': 'Activity · Log', 'v-setup': 'Organiser · Settings' },
   admin: { 'v-people': 'Admin · Codes', 'v-log': 'Admin · Activity log' }
-})[document.body.dataset.page] || {};
+});
+const AN_EYEBROW = { upload: 'Organisers · Uploads', dashboard: 'Analytics · Live', eventreport: 'Reports · Event-wise', committees: 'Reports · Committees', clublookup: 'Clubs · Email lookup', participantmail: 'Mail · Participants', cancelledevents: 'Events · Cancelled', teamcountevents: 'Events · Team count', countadjustments: 'Events · Adjustments', mergedevents: 'Events · Merged', iitnit: 'Reports · IIT/NIT' };
+const escH = s => s.replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;');
 function dressHeadings() {
-  for (const [id, label] of Object.entries(EYEBROW)) {
+  if (document.body.dataset.page === 'analytics') {
+    document.querySelectorAll('#anRoot section.page').forEach(sec => {
+      const h = sec.querySelector('.page-heading h2'); if (!h) return;
+      if (!sec.querySelector('.page-heading .eyebrow')) { const lab = AN_EYEBROW[sec.dataset.page]; if (lab) { const p = document.createElement('p'); p.className = 'eyebrow'; p.innerHTML = '<span class="ln" aria-hidden="true"></span>'; p.appendChild(document.createTextNode(lab)); h.parentElement.insertBefore(p, h); } }
+      if (h.querySelector('.gw') || !h.textContent.trim()) return;
+      const w = h.textContent.trim().split(/\s+/);
+      h.innerHTML = w.length < 2 ? `<span class="gw">${escH(w[0])}</span>` : escH(w.slice(0, -1).join(' ')) + ' <span class="gw">' + escH(w[w.length - 1]) + '</span>';
+    });
+    return;
+  }
+  for (const [id, label] of Object.entries(EYEBROWS[document.body.dataset.page] || {})) {
     const v = document.getElementById(id); if (!v) continue;
     if (!v.querySelector(':scope > .eyebrow, :scope .eyebrow.vlab')) {
       const p = document.createElement('p'); p.className = 'eyebrow vlab'; p.innerHTML = '<span class="ln" aria-hidden="true"></span>'; p.appendChild(document.createTextNode(label));
@@ -358,7 +370,8 @@ function dressHeadings() {
   });
 }
 dressHeadings();
-let dhq = 0; new MutationObserver(() => { if (!dhq) dhq = requestAnimationFrame(() => { dhq = 0; dressHeadings(); }); }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true, characterData: true });
+let dhq = 0; new MutationObserver(() => { if (!dhq) dhq = requestAnimationFrame(() => { dhq = 0; dressHeadings(); }); }).observe(document.getElementById('rrBody') || document.body, { childList: true, subtree: true, characterData: true });
+addEventListener('rr-portal', () => setTimeout(dressHeadings, 0));
 
 // ---------- floating decorations (own drawings), hidden on the two scanning pages ----------
 const DECO = {
@@ -386,7 +399,7 @@ deco.innerHTML = SPOTS.map(([k, x, y, s, r0, r1, d, g], i) => `<i style="left:${
 document.body.prepend(deco);
 const listOf = k => (document.body.dataset[k] || '').split(/\s+/).filter(Boolean);
 const decoView = () => { const v = (location.hash || '').replace('#', '').split('?')[0]; const R = document.documentElement; R.classList.toggle('deco-off', listOf('quiet').includes(v)); R.classList.toggle('hero-sm', listOf('small').includes(v)); };
-decoView(); addEventListener('hashchange', decoView);
+decoView(); addEventListener('hashchange', decoView); addEventListener('rr-portal', () => setTimeout(decoView, 0));
 // gentle parallax: decorations drift a little as the page scrolls
 if (!reduce) { let dq = 0; addEventListener('scroll', () => { if (dq) return; dq = requestAnimationFrame(() => { dq = 0; deco.style.transform = `translate3d(0,${(-scrollY * 0.06).toFixed(1)}px,0)`; }); }, { passive: true }); }
 

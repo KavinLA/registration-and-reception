@@ -2,7 +2,7 @@
 module.exports = async T => {
   const { ORG, MGR, open, ok, $, txt, setv, btn, until, q, rpc, login, sleep, navVis, saved, blobBuf, ExcelJS } = T;
   const Mg = open('admin/index.html', 'people', MGR); await sleep(400);
-  ok(Mg.__went.some(u => /#home\?denied=admin/.test(u)), 'manager sent back to the tiles from Admin');
+  ok(Mg.__went.some(u => /^#hub:home\?denied=admin/.test(u)), 'manager sent back to the tiles from Admin: ' + Mg.__went.join(' '));
   const D = open('admin/index.html', 'people', ORG);
   ok(await until(() => /Aparna/.test(txt(D, '#ppTbl'))), 'Admin lists people');
   ok(navVis(D) === 'people,log', 'Admin tabs: ' + navVis(D));

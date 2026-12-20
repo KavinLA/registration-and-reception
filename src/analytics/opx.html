@@ -1,0 +1,26 @@
+<div class="downloads-control" id="downloadsControl">
+      <button class="downloads-toggle" id="downloadsToggleBtn" type="button" aria-expanded="false">
+        &#8681; Downloads <span class="caret">&#9660;</span>
+      </button>
+      <div class="downloads-panel" id="downloadsPanel">
+        <h4>Download Overall Report</h4>
+        <p class="hint">The full report &mdash; every column, for your own team's records.</p>
+        <label class="checkbox-row">
+          <input type="checkbox" id="overallRemoveFinishedCheckbox" />
+          <span>Remove finished events (as of Report Date)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="overallDetailedCheckbox" />
+          <span>Full event details instead of the standard columns (Event ID, POC, venue, slots, prize info, etc.)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="overallIncludeCancelledCheckbox" />
+          <span>Include cancelled events (unchecked = left out, see Cancelled Events)</span>
+        </label>
+        <div class="report-date-row">
+          <label for="reportDateInputDownloads">Report Date</label>
+          <input type="date" class="report-date-input" id="reportDateInputDownloads" />
+        </div>
+        <button class="btn btn-primary btn-block" id="downloadOverallReportBtn" type="button">&#8681; Download Overall Report</button>
+      </div>
+    </div>

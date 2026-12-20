@@ -1,0 +1,680 @@
+<div class="banner" id="bDB"></div>
+<main class="wrap"><!--hero--></main>
+<div id="anRoot">
+<div class="anload" id="anLoad"><span class="spin" aria-hidden="true"></span> <span id="anLoadT">Loading R&amp;R Analytics…</span></div>
+<div class="rrbar" id="rrBar" hidden><span id="rrBarT"></span><button type="button" id="rrBarGo">Reload now</button><button type="button" class="ghost" id="rrBarX">Later</button></div>
+<span hidden><button id="navToggleBtn" type="button"></button><span id="navBackdrop"></span><button id="themeToggleBtn" type="button"><span id="themeToggleIcon"></span></button></span>
+<main class="container">
+
+  <!-- ============ BANNERS (always visible, regardless of active page) ============ -->
+  <div id="bannerArea" class="banner-area" aria-live="polite"></div>
+
+  <!-- ============ PAGE: UPLOAD & MASTER DATA ============ -->
+  <section class="page active" id="page-upload" data-page="upload">
+    <div class="page-heading">
+      <h2>Uploads</h2>
+      <p>Load your master sheets once, then upload the Internal/External registration files every time you want a fresh report.</p>
+    </div>
+
+    <section class="card legacy-notice" id="legacyDataNotice" hidden>
+      <h3>Saved data from a previous fest found in this browser</h3>
+      <p class="hint" id="legacyDataDetail"></p>
+      <p class="hint">
+        It is <strong>not</strong> being used &mdash; this version keeps its own separate storage, so none of it can reach
+        your reports. It is only still here in case you need it. Clearing it is permanent and affects this browser only;
+        your uploaded files are untouched either way.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="legacyDataClearBtn" type="button">Clear the previous fest&#39;s saved data</button>
+        <button class="btn btn-secondary" id="legacyDataDismissBtn" type="button">Keep it, hide this notice</button>
+      </div>
+      <span class="save-status" id="legacyDataStatus"></span>
+    </section>
+
+    <section class="card collapsible" id="masterDataCard">
+      <button class="collapsible-toggle" type="button" data-target="masterDataBody">
+        <span class="chevron">&#9660;</span>
+        <span class="gear">&#9881;&#65039;</span>
+        Events Master Sheets
+      </button>
+      <div class="collapsible-body" id="masterDataBody">
+
+        <div class="subsection">
+          <h3>Master Sheets</h3>
+          <p class="hint">
+            These decide each event's Category and (for the first two) supply Total Allotted and Amount (Excl. GST):
+            anything found in the Esports Master Sheet is categorized <strong>Esports</strong>, anything else found in the
+            Premium Events Master Sheet is <strong>Premium</strong>, and everything else is <strong>Normal</strong>.
+            The Esports Master Sheet only needs to list event names &mdash; capacity/fee for those events (if known) still
+            comes from the other two sheets, and the Paid/Total figures always come from the Internal/External
+            registration files, same as every other event. Upload each one once &mdash; it stays in use automatically
+            on this device until you upload a replacement. Only the Internal/External registration files need to be
+            uploaded every time.
+          </p>
+          <div class="three-col">
+            <div class="master-upload-block">
+              <label for="generalMasterInput">Normal Events Master Sheet</label>
+              <div class="master-status" id="generalMasterStatus">No file loaded yet.</div>
+              <button type="button" class="btn btn-secondary" id="generalMasterReplaceBtn">Upload File</button>
+              <input type="file" id="generalMasterInput" accept=".xlsx,.xls,.csv" hidden />
+            </div>
+            <div class="master-upload-block">
+              <label for="premiumMasterInput">Premium Events Master Sheet</label>
+              <div class="master-status" id="premiumMasterStatus">No file loaded yet.</div>
+              <button type="button" class="btn btn-secondary" id="premiumMasterReplaceBtn">Upload File</button>
+              <input type="file" id="premiumMasterInput" accept=".xlsx,.xls,.csv" hidden />
+            </div>
+            <div class="master-upload-block">
+              <label for="esportsMasterInput">Esports Master Sheet</label>
+              <div class="master-status" id="esportsMasterStatus">No file loaded yet.</div>
+              <button type="button" class="btn btn-secondary" id="esportsMasterReplaceBtn">Upload File</button>
+              <input type="file" id="esportsMasterInput" accept=".xlsx,.xls,.csv" hidden />
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Upload Registration Files</h2>
+      <div class="three-col">
+        <div class="upload-box">
+          <h3>Internal Registrations</h3>
+          <input type="file" id="internalFileInput" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="upload-box">
+          <h3>External Registrations</h3>
+          <input type="file" id="externalFileInput" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="upload-box">
+          <h3>Participant Details Sheet</h3>
+          <input type="file" id="collegeMapInput" accept=".xlsx,.xls,.csv" />
+          <div id="collegeMapStatus" class="master-status">No file loaded yet.</div>
+        </div>
+      </div>
+      <p class="hint">
+        The <strong>Participant Details Sheet</strong> is the External User Details Report &mdash; one row per
+        participant profile with their GR No, name, email and college. Upload a fresh export alongside the
+        registration files each time: it supplies the colleges for the IIT/NIT Report and fills in participants'
+        email IDs in the External sheet of every Participant Mail download, including teammates who never
+        registered an event themselves. The last one you uploaded stays remembered on this device, so a report
+        still runs if you forget &mdash; the status above always tells you which file is in use.
+      </p>
+      <button class="btn btn-primary btn-block" id="generateReportBtn" type="button">Generate Report</button>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: DASHBOARD ============ -->
+  <section class="page" id="page-dashboard" data-page="dashboard">
+    <div class="page-heading">
+      <h2>Dashboard</h2>
+      <p>Internal, External and Overall registration numbers, plus a copy-paste summary block.</p>
+    </div>
+
+    <div id="dashboardEmptyState" class="empty-state">
+      No report generated yet. Go to <strong>Uploads</strong> and click Generate Report to see the dashboard.
+    </div>
+
+    <div id="dashboardContent" hidden>
+      <p class="hint" id="dashboardScopeNote" hidden></p>
+
+      <section class="card">
+        <h2>Internal Registrations</h2>
+        <div class="stat-grid" id="internalStats"></div>
+      </section>
+
+      <section class="card">
+        <h2>External Registrations</h2>
+        <div class="stat-grid" id="externalStats"></div>
+      </section>
+
+      <section class="card">
+        <h2>Overall</h2>
+        <div class="stat-grid" id="overallStats"></div>
+      </section>
+
+      <section class="card">
+        <h2>Copy Summary</h2>
+        <textarea id="summaryText" class="summary-box" readonly></textarea>
+        <button class="btn btn-secondary" id="copySummaryBtn" type="button">Copy to Clipboard</button>
+        <span class="save-status" id="copyStatus"></span>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PAGE: EVENT-WISE REPORT ============ -->
+  <section class="page" id="page-eventreport" data-page="eventreport">
+    <div class="page-heading">
+      <h2>Event-wise Report</h2>
+      <p>Every event, Internal + External side by side, sortable and searchable.</p>
+    </div>
+
+    <div id="eventReportEmptyState" class="empty-state">
+      No report generated yet. Go to <strong>Uploads</strong> and click Generate Report to see the event-wise table.
+    </div>
+
+    <div id="eventReportContent" hidden>
+      <section class="card">
+        <h3>Search Event</h3>
+        <div class="search-row">
+          <input type="text" id="searchEventInput" placeholder="Enter event name..." />
+          <button class="btn btn-primary" id="searchEventBtn" type="button">Search</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Event-wise Report</h2>
+        <div class="table-scroll">
+          <table id="eventTable">
+            <thead>
+              <tr id="eventTableHeaderRow"></tr>
+            </thead>
+            <tbody id="eventTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PAGE: OTHER COMMITTEES REPORT ============ -->
+  <section class="page" id="page-committees" data-page="committees">
+    <div class="page-heading">
+      <h2>Other Committees Report</h2>
+      <p>A simplified, color-coded export for sharing outside your team, plus a ready-to-paste mail update matching the format already used for it.</p>
+    </div>
+
+    <div id="committeeEmptyState" class="empty-state">
+      No report generated yet. Go to <strong>Uploads</strong> and click Generate Report to see this page.
+    </div>
+
+    <div id="committeeContent" hidden>
+      <section class="card">
+        <h3>Report options</h3>
+        <label class="checkbox-row">
+          <input type="checkbox" id="committeeRemoveFinishedCheckbox" />
+          <span>Remove finished events (as of Report Date)</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="committeeIncludeCancelledCheckbox" />
+          <span>Include cancelled events (unchecked = left out, see Cancelled Events)</span>
+        </label>
+        <div class="report-date-row">
+          <label for="reportDateInputCommittee">Report Date</label>
+          <input type="date" class="report-date-input" id="reportDateInputCommittee" />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="downloadCommitteeReportBtn" type="button">&#8681; Download Report for Other Committees</button>
+          <button class="btn btn-secondary" id="copyCommitteeMailBtn" type="button">Copy Mail</button>
+        </div>
+        <p class="hint" style="margin-top: 0.9rem;">A common Subject line plus the "PFA updated until &hellip;" body your team already sends &mdash; the date uses the Report Date above. No sign-off included, since that's already part of your email signature.</p>
+
+        <label for="committeeMailSubject">Subject</label>
+        <div class="subject-row">
+          <input type="text" id="committeeMailSubject" readonly />
+          <button class="btn btn-secondary" id="copyCommitteeSubjectBtn" type="button">Copy Subject</button>
+        </div>
+        <span class="save-status" id="committeeSubjectCopyStatus"></span>
+
+        <label for="committeeMailText" style="margin-top: 0.8rem;">Body</label>
+        <textarea id="committeeMailText" class="summary-box" readonly rows="3" placeholder="Click Copy Mail to preview and copy the email text here."></textarea>
+        <span class="save-status" id="committeeMailCopyStatus"></span>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PAGE: CLUB EMAIL LOOKUP ============ -->
+  <section class="page" id="page-clublookup" data-page="clublookup">
+    <div class="page-heading">
+      <h2>Club / Committee Email &mdash; Registration Status</h2>
+      <p>Type a club or association name to get every event it's hosting, formatted as a ready-to-send email update.</p>
+    </div>
+
+    <div id="clubLookupEmptyState" class="empty-state">
+      No report generated yet. Go to <strong>Uploads</strong> and click Generate Report before looking up a club's events.
+    </div>
+
+    <div id="clubLookupContent" hidden>
+      <section class="card">
+        <p class="hint">Start typing for suggestions from your uploaded master sheets. Search by club/association on the left, or a single event name on the right &mdash; either way you'll get a copy-paste-ready email below.</p>
+        <div class="two-col">
+          <div class="search-row">
+            <input type="text" id="clubLookupInput" list="clubNamesDatalist" placeholder="Enter club/association name (e.g. Cubing)..." autocomplete="off" />
+            <datalist id="clubNamesDatalist"></datalist>
+            <button class="btn btn-primary" id="clubLookupBtn" type="button">Find Events</button>
+          </div>
+          <div class="search-row">
+            <input type="text" id="eventLookupInput" list="eventNamesDatalist" placeholder="Or search a single event name..." autocomplete="off" />
+            <datalist id="eventNamesDatalist"></datalist>
+            <button class="btn btn-primary" id="eventLookupBtn" type="button">Find Event</button>
+          </div>
+        </div>
+
+        <div id="clubEventsChecklistWrap" hidden>
+          <label class="checkbox-row select-all-row">
+            <input type="checkbox" id="clubSelectAllCheckbox" checked />
+            <span><strong>Select all</strong></span>
+          </label>
+          <div id="clubEventsChecklist" class="club-events-checklist"></div>
+        </div>
+
+        <textarea id="clubLookupText" class="summary-box" readonly rows="14" style="margin-top: 0.75rem;" placeholder="The email-ready text will appear here."></textarea>
+        <button class="btn btn-secondary" id="clubLookupCopyBtn" type="button">Copy to Clipboard</button>
+        <span class="save-status" id="clubLookupCopyStatus"></span>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ PAGE: PARTICIPANT MAIL ============ -->
+  <section class="page" id="page-participantmail" data-page="participantmail">
+    <div class="page-heading">
+      <h2>Participant Mail</h2>
+      <p>Find one event and get a participant-level Excel (Internal + External, on separate sheets) plus a ready mail draft for sending it out.</p>
+    </div>
+
+    <div id="pmEmptyState" class="empty-state">
+      No report generated yet. Go to <strong>Uploads</strong> and click Generate Report before looking up an event.
+    </div>
+
+    <div id="pmContent" hidden>
+      <section class="card">
+        <h3>Find Event</h3>
+        <div class="search-row">
+          <input type="text" id="pmEventInput" list="pmEventNamesDatalist" placeholder="Enter event name..." autocomplete="off" />
+          <datalist id="pmEventNamesDatalist"></datalist>
+          <button class="btn btn-primary" id="pmFindBtn" type="button">Find Event</button>
+        </div>
+        <div id="pmMatchList" class="pm-match-list" hidden></div>
+      </section>
+
+      <div id="pmResultWrap" hidden>
+        <section class="card">
+          <h3>Selected event: <span id="pmSelectedEventName"></span></h3>
+          <p class="hint">
+            Internal sheet: Name, Reg No, Team Name, Team Reg Nos. External sheet: GR No, Name, Email ID,
+            Team GR Nos. Any column not found in your uploaded registration files is left blank rather than guessed.
+          </p>
+          <label class="checkbox-row">
+            <input type="checkbox" id="pmIncludeUnpaidCheckbox" />
+            <span>Include unpaid registrations (unchecked = paid registrations only)</span>
+          </label>
+          <button class="btn btn-secondary" id="pmDownloadBtn" type="button">&#8681; Download Participant Excel</button>
+        </section>
+
+        <section class="card">
+          <h3>Mail</h3>
+          <p class="hint">Runs entirely in your browser, so it can't attach the file for you &mdash; download the Excel above, then copy this text into your reply and attach the file yourself.</p>
+          <textarea id="pmMailText" class="summary-box" readonly rows="6"></textarea>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="pmCopyMailBtn" type="button">Copy Mail</button>
+            <button class="btn btn-secondary" id="pmOpenMailBtn" type="button">Open in Email App</button>
+          </div>
+          <span class="save-status" id="pmCopyStatus"></span>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAGE: CANCELLED EVENTS ============ -->
+  <section class="page" id="page-cancelledevents" data-page="cancelledevents">
+    <div class="page-heading">
+      <h2>Cancelled Events</h2>
+      <p>Mark an event as cancelled here and it's automatically left out of the Overall Report, Other Committees Report, Participant Mail, and Club Email Lookup &mdash; no need to remember to exclude it by hand every time.</p>
+    </div>
+
+    <section class="card">
+      <h3>Mark an event as cancelled</h3>
+      <div class="search-row">
+        <input type="text" id="ceEventInput" list="ceEventNamesDatalist" placeholder="Enter event name..." autocomplete="off" />
+        <datalist id="ceEventNamesDatalist"></datalist>
+        <button class="btn btn-primary" id="ceAddBtn" type="button">Mark as Cancelled</button>
+      </div>
+      <div id="ceMatchList" class="pm-match-list" hidden></div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
+        marked, an event no longer shows up in this search (it's already on the list below), so it can't be
+        added twice.
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>Currently cancelled (<span id="ceCount">0</span>)</h3>
+      <div id="ceEmptyListState" class="empty-state">No events marked as cancelled yet.</div>
+      <div id="ceListWrap" hidden class="table-scroll">
+        <table>
+          <thead><tr><th>Event Name</th><th>Marked Cancelled</th><th></th></tr></thead>
+          <tbody id="ceListBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Reports that include cancelled events</h3>
+      <p class="hint">
+        Every download elsewhere in the app leaves cancelled events out by default (each has its own
+        "Include cancelled events" checkbox if you need one back for a specific download). Use the shortcuts
+        below when you want the full picture &mdash; cancelled events included &mdash; without hunting for that
+        checkbox on the original page.
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="ceDownloadOverallBtn" type="button">&#8681; Download Overall Report (incl. cancelled)</button>
+        <button class="btn btn-secondary" id="ceDownloadCommitteeBtn" type="button">&#8681; Download Other Committees Report (incl. cancelled)</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: TEAM-COUNT EVENTS ============ -->
+  <section class="page" id="page-teamcountevents" data-page="teamcountevents">
+    <div class="page-heading">
+      <h2>Team-Count Events</h2>
+      <p>For a team event, one registration is one team &mdash; but the registration files record the whole
+        team's headcount, so a 5-team event with 5 members each counts as 25. Add an event here and every count
+        for it becomes the number of <strong>teams</strong> instead, for Internal and External alike, on screen
+        and in every download.</p>
+    </div>
+
+    <section class="card">
+      <h3>Count an event by teams</h3>
+      <div class="search-row">
+        <input type="text" id="tcEventInput" list="tcEventNamesDatalist" placeholder="Enter event name..." autocomplete="off" />
+        <datalist id="tcEventNamesDatalist"></datalist>
+        <button class="btn btn-primary" id="tcAddBtn" type="button">Count by Teams</button>
+      </div>
+      <div id="tcMatchList" class="pm-match-list" hidden></div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
+        added, an event no longer shows up in this search (it's already on the list below), so it can't be
+        added twice.
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>Currently counted by teams (<span id="tcCount">0</span>)</h3>
+      <div id="tcEmptyListState" class="empty-state">No events are being counted by teams yet.</div>
+      <div id="tcListWrap" hidden class="table-scroll">
+        <table>
+          <thead><tr><th>Event Name</th><th>Teams (Int / Ext)</th><th>Added</th><th></th></tr></thead>
+          <tbody id="tcListBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Affects Total Regs, Paid, Free and Pending everywhere &mdash; the Dashboard, the Event-wise Report, the
+        Other Committees Report, the Club/Event Email Lookup, and every downloaded file. <strong>Revenue is
+        never affected</strong> (it stays real money), and Participant Mail still lists every individual
+        person, since that's a mailing list rather than a count.
+      </p>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: COUNT ADJUSTMENTS ============ -->
+  <section class="page" id="page-countadjustments" data-page="countadjustments">
+    <div class="page-heading">
+      <h2>Count Adjustments</h2>
+      <p>For an event whose real registration count needs a manual correction &mdash; e.g. registration closed
+        and the final count is a fixed number, or the real count should always run a few higher or lower than
+        what the files show. Add an event here as either a <strong>fixed</strong> total (always exactly this
+        number) or an <strong>offset</strong> (real count plus/minus N), and it applies to that event's combined
+        <strong>Total</strong> everywhere on screen and in every download.</p>
+    </div>
+
+    <section class="card">
+      <h3>Add a Count Adjustment</h3>
+      <div class="search-row">
+        <input type="text" id="caEventInput" list="caEventNamesDatalist" placeholder="Enter event name..." autocomplete="off" />
+        <datalist id="caEventNamesDatalist"></datalist>
+        <select id="caModeSelect">
+          <option value="fixed">Fixed count</option>
+          <option value="offset">+/- offset</option>
+        </select>
+        <input type="number" id="caValueInput" placeholder="e.g. 9" style="max-width: 7rem;" />
+        <button class="btn btn-primary" id="caAddBtn" type="button">Add Adjustment</button>
+      </div>
+      <div id="caMatchList" class="pm-match-list" hidden></div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
+        added, an event no longer shows up in this search (it's already on the list below) &mdash; remove it
+        there first if you need to change its value.
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>Current adjustments (<span id="caCount">0</span>)</h3>
+      <div id="caEmptyListState" class="empty-state">No manual Count Adjustments yet.</div>
+      <div id="caListWrap" hidden class="table-scroll">
+        <table>
+          <thead><tr><th>Event Name</th><th>Adjustment</th><th>Real (Int / Ext)</th><th>Adjusted Total</th><th>Added</th><th></th></tr></thead>
+          <tbody id="caListBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Affects only the combined <strong>Total Regs / Total Paid</strong> &mdash; on the Dashboard, the
+        Event-wise Report, the Other Committees Report, the Club/Event Email Lookup, and every downloaded file.
+        The <strong>Internal and External columns always keep showing the real, unadjusted numbers</strong> (there's
+        no way to know which source a manual correction belongs to), so for an adjusted event Internal + External
+        may legitimately not equal Total &mdash; every download that shows both explains this in its own footnote.
+        <strong>Revenue is never affected</strong> and Participant Mail still lists every individual person.
+      </p>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: MERGED EVENTS ============ -->
+  <section class="page" id="page-mergedevents" data-page="mergedevents">
+    <div class="page-heading">
+      <h2>Merged Events</h2>
+      <p>When an event gets renamed, the master sheet and the registration files disagree for a while &mdash; so
+        the same event shows up twice: one row with all the registrations and no capacity, another with the
+        capacity and zero registrations. Merge the two names here and they're treated as
+        <strong>one event everywhere</strong>, with their registrations added together under the name you keep.</p>
+    </div>
+
+    <section class="card">
+      <h3>Merge two names into one event</h3>
+      <div class="search-row">
+        <input type="text" id="meFromInput" list="meEventNamesDatalist" placeholder="Other name (the one to fold in)..." autocomplete="off" />
+        <datalist id="meEventNamesDatalist"></datalist>
+        <input type="text" id="meKeepInput" list="meEventNamesDatalist" placeholder="Name to keep..." autocomplete="off" />
+        <button class="btn btn-primary" id="meAddBtn" type="button">Merge</button>
+      </div>
+      <div id="meMatchList" class="pm-match-list" hidden></div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        Both boxes autocomplete from every event in your master sheets plus every event with registrations.
+        The <strong>name to keep</strong> is the one the merged event is reported under everywhere; the other
+        name stops appearing on its own. Merging an event that's already part of a merge just adds it to that
+        same group.
+      </p>
+      <div id="meSuggestionsWrap" hidden>
+        <h4 style="margin-bottom: 0.4rem;">Possible renames spotted in your current data</h4>
+        <p class="hint" style="margin-top: 0;">
+          Each of these is an event with registrations but no master-sheet entry, sitting next to a similarly-named
+          master event with no registrations &mdash; the usual signature of a rename. Nothing is merged until you say so.
+        </p>
+        <div id="meSuggestions" class="pm-match-list"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Currently merged (<span id="meCount">0</span>)</h3>
+      <div id="meEmptyListState" class="empty-state">No events merged yet.</div>
+      <div id="meListWrap" hidden class="table-scroll">
+        <table>
+          <thead><tr><th>Name kept</th><th>Merged in</th><th>Total Regs (combined)</th><th>Merged on</th><th></th></tr></thead>
+          <tbody id="meListBody"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top: 0.8rem;">
+        A merged event counts as one event everywhere &mdash; the Dashboard, the Event-wise Report, the Other
+        Committees Report, the Club/Event Email Lookup, Participant Mail (one combined participant list) and every
+        download &mdash; and it picks up its capacity, fee, category and dates from whichever name the master sheet
+        knows. Cancelling, team-counting or adjusting the count of a merged event applies to the whole group.
+        Unmerging puts the names back to standing on their own.
+      </p>
+    </section>
+  </section>
+
+  <!-- ============ PAGE: IIT/NIT REPORT ============ -->
+  <section class="page" id="page-iitnit" data-page="iitnit">
+    <div class="page-heading">
+      <h2>IIT/NIT Report</h2>
+      <p>Pulls every registrant and every profile from an IIT or an NIT (matched via the Participant Details Sheet you upload on the Uploads page) into one Excel of 8 sheets &mdash; IITs and NITs kept separate, each split by Paid 1 Event / Paid 2+ Events / Unpaid / Profile Only (created a profile but never registered).</p>
+    </div>
+
+    <section class="card">
+      <h3>Participant Details Sheet</h3>
+      <p class="hint">
+        This report matches students to their college using the <strong>Participant Details Sheet</strong>,
+        which is now uploaded on the <strong>Uploads</strong> page alongside the Internal/External registration
+        files &mdash; there's nothing to upload here any more.
+      </p>
+      <div id="collegeMapStatusIitnit" class="master-status">No file loaded yet.</div>
+    </section>
+
+    <div id="iitnitEmptyState" class="empty-state">
+      Go to the <strong>Uploads</strong> page, choose the Internal/External registration files and the
+      Participant Details Sheet, and click Generate Report &mdash; then come back here.
+    </div>
+
+    <div id="iitnitContent" hidden>
+      <section class="card">
+        <h3>Generate</h3>
+        <label class="checkbox-row">
+          <input type="checkbox" id="iitnitIncludeCancelledCheckbox" />
+          <span>Include cancelled events (unchecked = left out, see Cancelled Events)</span>
+        </label>
+        <button class="btn btn-primary btn-block" id="iitnitGenerateBtn" type="button">Generate IIT/NIT Report</button>
+      </section>
+
+      <div id="iitnitResultWrap" hidden>
+        <section class="card">
+          <h3 id="iitnitSummary"></h3>
+          <p class="hint" id="iitnitCaveats"></p>
+          <button class="btn btn-secondary" id="iitnitDownloadBtn" type="button">&#8681; Download IIT/NIT Report (.xlsx)</button>
+        </section>
+
+        <section class="card config-warning" id="iitnitConfigWarning" hidden>
+          <h3>Before you send these: some wording is still unconfirmed</h3>
+          <p class="hint" id="iitnitConfigWarningDetail"></p>
+          <p class="hint">
+            The drafts below are complete and correct in structure, and the report itself is unaffected &mdash; but every
+            unconfirmed item appears in them as a visible <strong>[TO BE CONFIRMED]</strong> line rather than as last
+            fest&#39;s wording. Fill them in once, in <code>EVENT_CONFIG</code> at the top of this file&#39;s script, and this
+            notice disappears.
+          </p>
+        </section>
+
+        <section class="card">
+          <h3>Mail Subject</h3>
+          <p class="hint">One common subject line, used for all 8 mail drafts below.</p>
+          <input type="text" id="iitnitMailSubject" class="summary-box" readonly />
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="iitnitCopySubjectBtn" type="button">Copy Subject</button>
+          </div>
+          <span class="save-status" id="iitnitCopySubjectStatus"></span>
+        </section>
+
+        <section class="card collapsible" id="iitMailDraftsCard">
+          <button class="collapsible-toggle" type="button" data-target="iitMailDraftsBody">
+            <span class="chevron">&#9660;</span>
+            IIT Mail Drafts
+          </button>
+          <div class="collapsible-body" id="iitMailDraftsBody">
+          <p class="hint">
+            One draft per IIT sheet above, with the IIT Google Form link. Wording is fixed to the format
+            supplied for this &mdash; edit anything event-specific before sending, since these don't fill in
+            per-recipient details automatically.
+          </p>
+
+          <div class="subsection">
+            <h4>IIT Unpaid sheet &mdash; registered, payment pending</h4>
+            <textarea id="iitnitMailIitUnpaid" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyIitUnpaidBtn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyIitUnpaidStatus"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>IIT Paid - 1 Event sheet &mdash; can add another</h4>
+            <textarea id="iitnitMailIitPaid1" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyIitPaid1Btn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyIitPaid1Status"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>IIT Paid - 2+ Events sheet</h4>
+            <textarea id="iitnitMailIitPaid2" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyIitPaid2Btn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyIitPaid2Status"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>IIT Profile Only sheet &mdash; profile created, not registered</h4>
+            <textarea id="iitnitMailIitProfile" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyIitProfileBtn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyIitProfileStatus"></span>
+          </div>
+          </div>
+        </section>
+
+        <section class="card collapsible" id="nitMailDraftsCard">
+          <button class="collapsible-toggle" type="button" data-target="nitMailDraftsBody">
+            <span class="chevron">&#9660;</span>
+            NIT Mail Drafts
+          </button>
+          <div class="collapsible-body" id="nitMailDraftsBody">
+          <p class="hint">
+            One draft per NIT sheet above, with the NIT Google Form link and NIT-specific wording. Edit
+            anything event-specific before sending, since these don't fill in per-recipient details
+            automatically.
+          </p>
+
+          <div class="subsection">
+            <h4>NIT Unpaid sheet &mdash; registered, payment pending</h4>
+            <textarea id="iitnitMailNitUnpaid" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyNitUnpaidBtn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyNitUnpaidStatus"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>NIT Paid - 1 Event sheet &mdash; can add another</h4>
+            <textarea id="iitnitMailNitPaid1" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyNitPaid1Btn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyNitPaid1Status"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>NIT Paid - 2+ Events sheet</h4>
+            <textarea id="iitnitMailNitPaid2" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyNitPaid2Btn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyNitPaid2Status"></span>
+          </div>
+
+          <div class="subsection">
+            <h4>NIT Profile Only sheet &mdash; profile created, not registered</h4>
+            <textarea id="iitnitMailNitProfile" class="summary-box prose" readonly rows="30"></textarea>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="iitnitCopyNitProfileBtn" type="button">Copy Mail</button>
+            </div>
+            <span class="save-status" id="iitnitCopyNitProfileStatus"></span>
+          </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+
+
+</main>
+</div>

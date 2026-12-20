@@ -8,7 +8,9 @@ const { Pool } = require('pg');
 const ExcelJS = require('exceljs');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const pool = new Pool({ host: process.env.PGHOST || 'localhost', port: +(process.env.PGPORT || 5432), user: process.env.PGUSER || 'postgres', password: process.env.PGPASSWORD, database: process.env.PGDATABASE || 'od_test', max: 20 });
-const PAGE = {}; for (const p of ['index.html', 'od/index.html', 'thanksgiving/index.html', 'admin/index.html', 'analytics/index.html']) PAGE[p] = fs.readFileSync(path.join(ROOT, p), 'utf8').replace('https://hadlkbepvyeuvbnhbpei.supabase.co', 'http://local.test');
+// one page holds every portal; the old folder names stand for '#<portal>:<view>'
+const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('https://hadlkbepvyeuvbnhbpei.supabase.co', 'http://local.test');
+const PORTAL_OF = { 'index.html': '', 'od/index.html': 'od', 'thanksgiving/index.html': 'tg', 'admin/index.html': 'admin', 'analytics/index.html': 'analytics' };
 const LOCAL = { 'xlsx.full.min.js': path.join(__dirname, 'node_modules/xlsx/dist/xlsx.full.min.js'), 'exceljs.min.js': path.join(__dirname, 'node_modules/exceljs/dist/exceljs.min.js') };
 class RL extends ResourceLoader { fetch(url) { const f = Object.keys(LOCAL).find(k => url.endsWith(k)); return Promise.resolve(f ? fs.readFileSync(LOCAL[f]) : Buffer.from('')); } }
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -25,10 +27,10 @@ async function rpc(role, fn, args) {
 }
 const bus = []; // broadcast between windows
 const saved = [];
-// open a built page; token = signed-in session in this window's storage; went = where the page tried to navigate to
+// open the page on a portal; token = signed-in session in this window's storage; __went = every address the page moved to
 function open(page, hash, token, store) {
-  const dir = page.includes('/') ? page.split('/')[0] + '/' : '';
-  const dom = new JSDOM(PAGE[page], { runScripts: 'dangerously', resources: new RL(), pretendToBeVisual: true, url: `https://rr.example/${dir}#${hash || ''}`,
+  const p = PORTAL_OF[page]; if (p === undefined) throw new Error('no page ' + page);
+  const dom = new JSDOM(HTML, { runScripts: 'dangerously', resources: new RL(), pretendToBeVisual: true, url: `https://rr.example/#${p ? p + ':' : ''}${hash || ''}`,
     beforeParse(w) {
       if (token) w.localStorage.setItem('rr_token', token);
       // jsdom shares localStorage between windows of one origin: a given store stands for another laptop's browser
@@ -38,7 +40,7 @@ function open(page, hash, token, store) {
       const ch = { on(t, f, cb) { this.cb = cb; return this; }, subscribe() { bus.push(this); return this; }, send(m) { for (const o of bus) if (o !== this && o.cb) setTimeout(() => o.cb(m), 5); } };
       w.supabase = { createClient: () => ({ rpc: (fn, args) => rpc('anon', fn, args || {}), channel: () => Object.create(ch) }) };
       w.__odSave = async o => { saved.push(o); return true; };
-      w.__went = []; w.__rrGo = u => { w.__went.push(u); };
+      w.__went = []; w.__rrGo = u => { w.__went.push(u); }; w.addEventListener('hashchange', () => w.__went.push(w.location.hash));
       w.HTMLElement.prototype.scrollIntoView = () => {};
       w.Blob.prototype.arrayBuffer = function () { return new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsArrayBuffer(this); }); };
       w.Blob.prototype.text = function () { return new Promise(r => { const fr = new w.FileReader(); fr.onload = () => r(fr.result); fr.readAsText(this); }); };
@@ -47,6 +49,8 @@ function open(page, hash, token, store) {
 }
 const $ = (w, s) => w.document.querySelector(s);
 const until = async (fn, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await sleep(40); } return false; };
+// what a person can read: page text without the scripts and the other portals' templates
+const seen = w => { const c = w.document.body.cloneNode(true); c.querySelectorAll('script,template,style').forEach(n => n.remove()); return c.textContent; };
 const txt = (w, s) => ($(w, s) ? $(w, s).textContent : '').replace(/\s+/g, ' ').trim();
 const key = (w, el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
 const setv = (w, id, v) => { const el = $(w, id); el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); };
@@ -68,7 +72,7 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   const Hb = open('index.html', '');
   await sleep(400);
   ok($(Hb, '#v-sign-in').classList.contains('on'), 'hub: not signed in -> sign in');
-  ok(!$(Hb, '.rlogo') && !/Riviera|Enter your Era/i.test(Hb.document.body.textContent) && txt(Hb, '#edTitle') === 'Registration and Reception', 'hub: no Riviera logo or wording; header reads Registration and Reception');
+  ok(!$(Hb, '.rlogo') && !/Riviera|Enter your Era/i.test(seen(Hb)) && txt(Hb, '#edTitle') === 'Registration and Reception', 'hub: no Riviera logo or wording; header reads Registration and Reception');
   setv(Hb, '#siPass', 'wrong'); $(Hb, '#siGo').click(); await until(() => /Wrong code/.test(txt(Hb, '#siErr')));
   ok(/Wrong code/.test(txt(Hb, '#siErr')), 'hub: wrong code rejected');
   ok((await lastLog()).action === 'sign-in failed', 'failed sign-in is logged');
@@ -82,7 +86,18 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   const Hc = open('index.html', 'home', COO); await until(() => tiles(Hc)); ok(tiles(Hc) === 'od,tg', 'coordinator sees EXPO OD and Thanksgiving: ' + tiles(Hc));
   ok(!navVis(Hc).includes('my-code') && navVis(Hm).includes('my-code'), 'My code only for managers/organisers');
   const Hn = open('index.html', 'sign-in?next=od'); await sleep(300); setv(Hn, '#siPass', 'counter1'); $(Hn, '#siGo').click();
-  ok(await until(() => Hn.__went.includes('od/')), 'sign-in with ?next=od goes straight to EXPO OD');
+  ok(await until(() => Hn.__went.includes('#od:') && Hn.document.body.dataset.page === 'od'), 'sign-in with ?next=od goes straight to EXPO OD: ' + Hn.__went.join(' '));
+  // one page: a tile switches portal in place, with the same header; leaving a portal stops its work
+  const Hs = open('index.html', 'home', MGR); await until(() => tiles(Hs));
+  const hdr = w => [...w.document.querySelectorAll('header .op > *')].map(e => e.id || e.className).join(',');
+  const hubHdr = hdr(Hs); let doms = 0; Hs.addEventListener('DOMContentLoaded', () => doms++);
+  Hs.document.querySelector('#hoTiles .ptile[data-tile=tg]').click(); await until(() => Hs.document.body.dataset.page === 'tg' && $(Hs, '#v-dashboard'));
+  ok(Hs.document.body.dataset.page === 'tg' && txt(Hs, '#rrLab') === 'R&R · Thanksgiving Portal' && txt(Hs, '#rrFootBig') === 'THANKS' && !$(Hs, '#homeBtn').hidden, 'tile opens Thanksgiving in the same page');
+  ok(hdr(Hs) === hubHdr, 'the header row is the same in every portal: ' + hdr(Hs));
+  Hs.location.hash = 'od:records'; await until(() => Hs.document.body.dataset.page === 'od' && $(Hs, '#v-records'));
+  ok(Hs.location.hash === '#records' && !$(Hs, '#v-log') && $(Hs, '#opx #sconn'), "'#od:records' opens EXPO OD records; Thanksgiving is gone; the POC badge sits in the menu row");
+  $(Hs, '#homeBtn').click(); await until(() => Hs.document.body.dataset.page === 'hub');
+  ok(Hs.location.hash === '#home' && tiles(Hs) === 'analytics,od,tg' && doms === 0, 'Home goes back to the tiles without loading a page');
   // manager changes own code; organiser sees it
   Hm.location.hash = 'my-code'; await sleep(100);
   setv(Hm, '#mcOld', 'manager1'); setv(Hm, '#mcNew', 'organiser2'); setv(Hm, '#mcNew2', 'organiser2'); $(Hm, '#mcGo').click();
@@ -97,8 +112,8 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   const A = open('od/index.html', 'dashboard', ORG);
   ok(await until(() => txt(A, '#connT') === 'Database live'), 'OD: organiser live');
   ok(navVis(A) === 'dashboard,scan-poc,scan-rep,records,setup,od-lookup', 'organiser OD tabs: ' + navVis(A));
-  ok(!$(A, '#homeBtn').hidden && $(A, '#homeBtn').getAttribute('href') === '../', 'OD has a Home button back to the tiles');
-  ok(!/Riviera'27|Enter your Era/.test(A.document.body.textContent) && !$(A, '#pcCounter'), 'OD: no Riviera wording, no old passcode card');
+  ok(!$(A, '#homeBtn').hidden && $(A, '#homeBtn').getAttribute('href') === '#hub:home', 'OD has a Home button back to the tiles');
+  ok(!/Riviera'27|Enter your Era/.test(seen(A)) && !$(A, '#pcCounter'), 'OD: no Riviera wording, no old passcode card');
   ok(await until(async () => (await q("select count(*)::int n from odp.log where action='portal opened' and by='Kavin'"))[0].n >= 1), 'portal opened is logged');
   A.location.hash = 'setup'; await sleep(150);
   const f = new A.File([csvOf(SHEET)], 'POC list.csv', { type: 'text/csv' });
@@ -176,7 +191,7 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   ok($(C, '#v-od-lookup').classList.contains('on') && !C.__went.length, 'student lookup opens without sign-in');
   setv(C, '#lkIn', '21bce0001'); $(C, '#lkGo').click();
   ok(await until(() => /1 OD recorded/.test(txt(C, '#lkRes'))), 'student lookup: ' + txt(C, '#lkRes').slice(0, 80));
-  const H2 = open('index.html', 'od-lookup'); await sleep(200); ok(H2.__went.includes('od/#od-lookup'), 'old link …/#od-lookup goes to the lookup');
+  const H2 = open('index.html', 'od-lookup'); await sleep(300); ok(H2.document.body.dataset.page === 'od' && $(H2, '#v-od-lookup').classList.contains('on'), 'old link …/#od-lookup opens the lookup');
   const anonRead = await rpc('anon', 'od_state', { p_token: 'nope', p_ed: 'r27', p_since: 0 });
   ok(anonRead.error && /AUTH/.test(anonRead.error.message), 'registers need a sign-in session');
 
@@ -232,7 +247,7 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
 
   // sign out
   $(B, '#signOut').click(); await sleep(150);
-  ok(B.__went.some(u => /#sign-in/.test(u)) && !B.localStorage.getItem('rr_token'), 'sign out goes to hub sign-in');
+  ok(B.__went.some(u => /^#hub:sign-in/.test(u)) && !B.localStorage.getItem('rr_token'), 'sign out goes to hub sign-in: ' + B.__went.join(' '));
   ok((await q("select count(*)::int n from odp.sessions where token=$1", [COO]))[0].n === 0 && (await lastLog()).action === 'sign-out', 'session deleted and sign-out logged');
 
   global.T = { ORG, ORG2, MGR, open, ok, $, txt, setv, btn, until, q, rpc, login, typeName, scan, sleep, key, navVis, lastLog, saved, blobBuf, ExcelJS };

@@ -1,7 +1,7 @@
 # R&R Portal
 
 Common portal of the R&R (Registration and Reception) committee, VIT Vellore: one sign-in, then tiles for R&R Analytics, EXPO OD (on-duty records for the expos), Thanksgiving (meal verification) and Admin.
-Owner: L A Kavin (GitHub KavinLA). Repo: KavinLA/registration-and-reception (renamed from rr-expo-od-portal). Live: https://kavinla.github.io/registration-and-reception/ (student lookup: `od/#od-lookup`; the old `#od-lookup` link redirects).
+Owner: L A Kavin (GitHub KavinLA). Repo: KavinLA/registration-and-reception (renamed from rr-expo-od-portal). Live: https://kavinla.github.io/registration-and-reception/ (student lookup: `#od-lookup`; the old `od/#od-lookup` link redirects).
 
 `PLAN.md` holds the plan and the owner's decisions for the core portal. Read it before larger changes, and ask the owner about anything marked OPEN.
 
@@ -13,14 +13,13 @@ Owner: L A Kavin (GitHub KavinLA). Repo: KavinLA/registration-and-reception (ren
 - Never commit passcodes, Supabase service keys or other secrets. The anon key in `build.py` is public by design.
 
 ## How it is built
-Static pages on GitHub Pages. `python3 build.py` (repo root) builds them from `src/`:
-- `index.html` (hub: sign-in, portal tiles, change my code) from `src/hub/`.
-- `od/index.html` (EXPO OD) from `src/od/` (`app.js`, `parse.js` for Excel rows).
-- `thanksgiving/index.html` from `src/tg/`.
-- `admin/index.html` (people and codes, full activity log) from `src/admin/`.
-- Each page folder has `nav.html`, `body.html` and `app.js`. Every page also gets `src/shared/`: `top.html` (header: "Registration and Reception" with the portal name as the small label, R&R text mark, Home button), `base.css` + `theme.css` (look: deep purple, neon cyan/pink/lime/yellow/orange, Syne / Chakra Petch / Share Tech Mono, dark + light), `core.js` (Supabase calls, shared session, coordinator name prompt, modal, log viewer, Excel helpers), `end.html` (footer, modal, toast) and `fx.js` (visuals only: three.js background, 3D toggle, smooth scroll, effects).
-- `analytics/index.html` is the owner's R&R Analytics app (about 2 MB, SheetJS and ExcelJS inline). build.py rewrites only the block between its `<!--rr-core-->` markers, from `src/analytics/bridge.html`, `bridge.css` and `bridge.js` plus `core.js`. The app's own logic is not changed; the bridge gates it to organisers and managers, mirrors its `r27_*` localStorage items to Supabase (`an_save` / `an_load`), keeps the registration files an organiser used and rebuilds the same report on every laptop, hides uploads from managers and logs uploads, setting changes and downloads. If the shared copy differs from a browser's own, the page loads it and restarts once.
-- The page config `RR_PAGE` (id, root, allowed roles) is set by build.py; all pages share one session in localStorage (`rr_token`).
+One page on GitHub Pages. `python3 build.py` (repo root) builds `index.html` from `src/`; it holds every portal, and switching portal loads no new page.
+- Portals: hub (sign-in, portal tiles, change my code) from `src/hub/`; EXPO OD from `src/od/` (`app.js`, `parse.js` for Excel rows); Thanksgiving from `src/tg/`; Admin (people and codes, full activity log) from `src/admin/`; R&R Analytics from `src/analytics/`. Each folder has `nav.html`, `body.html`, the portal's code and, if it has one, `opx.html` (badges or buttons at the right end of the menu row: the OD POC-data badge, the Analytics Downloads menu). The `PORTALS` list in build.py sets each portal's title, small label, footer word and allowed roles.
+- Addresses: `#view` is a view in the portal on screen; `#portal:view` switches portal (`#od:setup`, `#tg:`, `#hub:sign-in?next=od`). `sign-in`, `home` and `my-code` mean the hub, `od-lookup` means EXPO OD. The portal on screen is remembered for the tab, so a reload comes back to it. `od/`, `thanksgiving/`, `admin/` and `analytics/` hold only small redirects so old links keep working.
+- `src/shared/`: `top.html` (one header for every portal: "Registration and Reception" with the portal name as the small label, R&R text mark, connection, role, Home, theme, 3D, sign out), `base.css` + `theme.css` (look: deep purple, neon cyan/pink/lime/yellow/orange, Syne / Chakra Petch / Share Tech Mono, dark + light), `core.js` (Supabase calls, shared session, coordinator name prompt, modal, log viewer, Excel helpers, `loadLib` for the spreadsheet libraries), `shell.js` (mounts one portal at a time, sizes the footer word to the page width), `end.html` (footer, modal, toast) and `fx.js` (visuals only: three.js background, 3D toggle, smooth scroll, effects).
+- Each portal's code runs inside `MOUNT.<id>(__S)`. build.py points its timers, window / document listeners, live channels and database calls at `__S`, so leaving a portal stops all of them. Code inside a portal can keep using `setTimeout`, `addEventListener`, `rpc` and `sb.channel` as before.
+- R&R Analytics (`src/analytics/`): `app.js` and `app.css` are the owner's app, unchanged in logic. build.py fences its CSS to `#anRoot` and drops its own top bar, drawer and footer, so it wears the shared header. `bridge.js` wraps it: SheetJS and ExcelJS load from the CDN only when Analytics opens; before the app starts it brings this browser's `r27_*` localStorage items in line with the shared copy in Supabase (`an_save` / `an_load`), keeps the registration files an organiser used and rebuilds the same report on every laptop, hides uploads from managers and logs uploads, setting changes and downloads.
+- All portals share one session in localStorage (`rr_token`).
 
 **Publishing:** edit `src/`, run `python3 build.py`, commit the built pages together with the `src/` changes, push to `main`. Pages redeploys in about a minute. Always commit the rebuilt pages; the site serves them, not `src/`.
 
@@ -33,12 +32,12 @@ Static pages on GitHub Pages. `python3 build.py` (repo root) builds them from `s
 - Activity log (`odp.log`) is append-only (triggers refuse update, delete and truncate). Every entry has portal, role, action and who. Organisers see everything; managers see manager and coordinator entries; coordinators see none. Read with `rr_log_read` / `rr_log_facets`.
 - An "edition" in the database is shown as an **expo** in the UI (each expo is a fresh batch; earlier expos stay read-only). Current expo: "Riviera'27 Expo 1" (id `r27`).
 - Volunteer allotment: one formula for all clubs, `editions.rep_mode`: `fixed` = n + m, `perEvent` = n + (n x m); n = events the club has in the uploaded Excel (including events with no reg. no.), m = `rep_limit`. Past the allotment the counter gets a popup and must Confirm (issued as Additional). One OD per event POC (`poc_od` primary key).
-- Student lookup (`od/#od-lookup`, no sign-in) shows every expo; coordinators signed in see only the live expo.
+- Student lookup (`#od-lookup`, no sign-in) shows every expo; coordinators signed in see only the live expo.
 - Thanksgiving: `tg_meals` (one list per meal), `tg_people` (from the organiser's multi-sheet workbook: reg. no. in column B, veg / non-veg), `tg_served` (one serving per person per meal; faculty added by hand get an id starting with `f`).
 - Legacy: `legacy/sheet-sync-edge-function/` is the old Google Sheets sync edge function. It is deployed but unused.
 
 ## Tests
-`tests/e2e.test.js` loads the built pages in jsdom, replaces the Supabase client with a thin shim over a **local** Postgres loaded from `db/schema.sql`, and drives several "laptops" through the hub, EXPO OD (organiser, manager, coordinator), Admin (`e2e.admin.js`), Thanksgiving (`e2e.tg.js`) and R&R Analytics (`e2e.an.js`).
+`tests/e2e.test.js` loads the built page in jsdom, replaces the Supabase client with a thin shim over a **local** Postgres loaded from `db/schema.sql`, and drives several "laptops" through the hub, EXPO OD (organiser, manager, coordinator), Admin (`e2e.admin.js`), Thanksgiving (`e2e.tg.js`) and R&R Analytics (`e2e.an.js`).
 ```
 cd tests && npm install
 PGHOST=localhost PGUSER=postgres ./reset-test-db.sh   # throwaway DB "od_test" with test-only codes; never point it at Supabase
@@ -47,4 +46,5 @@ PGHOST=localhost PGUSER=postgres node e2e.test.js     # expect "ALL PASSED"
 Rebuild the pages before running, and reset the test database before every run. Update the assertions when visible text changes.
 
 ## Known small items
-- R&R Analytics still uses its own fest settings (`EVENT_CONFIG` in `analytics/index.html`: event name "Riviera'27" in outgoing mail drafts, file prefix `Riviera27`). That is fest data, not the shell; change it when the next fest's details are confirmed.
+- `an_load` sends every shared registration file each time Analytics opens. bridge.js already keeps a copy in IndexedDB; a version of `an_load` that takes `p_have` (file times this browser holds) and answers `{cached:true}` for those would skip the download. Not applied: it needs a live database change.
+- R&R Analytics still uses its own fest settings (`EVENT_CONFIG` in `src/analytics/app.js`: event name "Riviera'27" in outgoing mail drafts, file prefix `Riviera27`). That is fest data, not the shell; change it when the next fest's details are confirmed.

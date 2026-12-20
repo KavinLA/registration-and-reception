@@ -95,6 +95,7 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 
 ## 8. R&R Analytics portal (move in)
 
+- Update (owner's choice, "One file, libraries lazy"): every portal, Analytics included, is now one `index.html`. Analytics lives in `src/analytics/` (`app.js`, `app.css`, `body.html`, `bridge.js`), wears the same header as the other portals, and loads SheetJS and ExcelJS from the CDN only when it opens. The notes below describe the earlier separate page.
 - The app is now in this repo at `analytics/index.html` (live at .../registration-and-reception/analytics/). It is the owner's Registration Analytics app, restyled to the OD portal look: theme override CSS appended after its original stylesheet, a `<script type="module">` with the shared 3D/visual effects at the end, the credits page (names + reg. nos) removed, header wording changed to R&R. Its logic is untouched and it still runs fully in the browser (data stays on each device). The original two bundled libraries (SheetJS, ExcelJS) are inline in the file, which is why it is ~1.9 MB.
 - The Chrome-extension plan (auto-fetch from the VIT portal, Drive archive) is dropped for now.
 - Today the app stores uploads in one browser. In the hub, uploaded files and derived data must be stored centrally in Supabase so managers see what organisers uploaded. Registration exports contain personal data; keep it behind the codes (RLS on, access only through security-definer functions that check the session role), never in the repo.
