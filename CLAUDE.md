@@ -9,7 +9,7 @@ Owner: L A Kavin (GitHub KavinLA). Repo: KavinLA/registration-and-reception (ren
 - **Host and publish only on GitHub Pages. Never use Netlify** for this or anything else built for this owner (free limits too low). The old site riviera-od-desk.netlify.app is frozen on an old version; do not deploy there.
 - **If anything is unclear, ask; do not assume.** Ask before big design or behaviour changes; small bug fixes are fine.
 - The Google Sheet "AUdit 1 Riviera'27" must never be edited. POC data now comes only from the organiser's Excel upload.
-- The portal is becoming common to R&R (see PLAN.md): the Riviera'27 logo and Riviera wording are to be removed while keeping the same look. Use "club volunteer", never "club representative", in anything visible.
+- The portal is becoming common to R&R (see PLAN.md): the Riviera'27 logo and Riviera wording are to be removed while keeping the same look. Every portal's header reads "Registration and Reception" with the portal name as the small label above it. Use "club volunteer", never "club representative", in anything visible.
 - Never commit passcodes, Supabase service keys or other secrets. The anon key in `build.py` is public by design.
 
 ## How it is built

@@ -84,7 +84,7 @@ async function signIn(w, pass) { w.location.hash = 'sign-in'; await sleep(50); s
   ok((await q("select count(*)::int n from odp.assign where ed='r27' and active"))[0].n === 5, '5 events in Postgres');
   A.location.hash='dashboard'; await sleep(200); ok(/POC list uploaded/.test(txt(A,'#upTitle')) && /0\/5Event POC ODs issued/.test(txt(A,'#dashTiles')), 'dashboard upload bar + tiles: '+txt(A,'#dashTiles'));
   ok(A.document.querySelectorAll('#nav a:not([hidden])').length === 6, 'organiser has 6 tabs');
-  ok(txt(A,'#edTitle')==='R&R EXPO OD Portal' && A.document.title==='R&R EXPO OD Portal' && !!A.document.querySelector('.brand .rlogo'), 'header is R&R EXPO OD Portal with the Riviera logo');
+  ok(txt(A,'#edTitle')==='Registration and Reception' && A.document.title==='Registration and Reception · EXPO OD Portal' && !!A.document.querySelector('.brand .rlogo'), 'header is R&R EXPO OD Portal with the Riviera logo');
   A.location.hash='setup'; await sleep(150);
   ok(A.document.querySelectorAll('input[name=rmode]').length===2 && !$(A,'#ovClub'), 'formula radios, no per-club override');
   const rf=w=>[...w.document.querySelectorAll('input[name=rmode]')];
@@ -176,7 +176,7 @@ async function signIn(w, pass) { w.location.hash = 'sign-in'; await sleep(50); s
   ok(await until(() => { B.location.hash = 'scan-poc'; return true; }), 'x2');
   // new edition from A; B follows
   A.location.hash = 'setup'; await sleep(150); $(A, '#edNew').click(); await sleep(60); setv(A, '#neName', 'Riviera 2028'); await sleep(400); btn(A, /Start new expo/).click();
-  ok(await until(() => $(A,'#edName').value==='Riviera 2028' && txt(A,'#edTitle')==='R&R EXPO OD Portal'), 'new edition on organiser laptop, header unchanged');
+  ok(await until(() => $(A,'#edName').value==='Riviera 2028' && txt(A,'#edTitle')==='Registration and Reception'), 'new edition on organiser laptop, header unchanged');
   ok(await until(() => !/Club A/.test(txt(B, '#v-scan-poc')), 6000), 'counter laptop follows to new edition: '+txt(B,'#v-scan-poc').slice(0,120));
   A.location.hash='dashboard'; await until(() => /0\/0Allotted volunteer ODs issued/.test(txt(A, '#dashTiles')), 4000);
   ok(/0\/0Allotted volunteer ODs issued/.test(txt(A, '#dashTiles')) && /Upload the POC list to start/.test(txt(A,'#upTitle')), 'new edition at zero, asks for upload: '+txt(A,'#dashTiles'));

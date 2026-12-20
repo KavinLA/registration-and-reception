@@ -9,6 +9,7 @@ One common portal for the R&R (Registration & Reception) committee. Not tied to 
 - Address: https://kavinla.github.io/registration-and-reception/ (this repo, renamed from `rr-expo-od-portal`). The old `.../rr-expo-od-portal/` links stop working.
 - Hosting: GitHub Pages only, never Netlify.
 - Backend: the existing Supabase project `riviera-od-desk` (ref `hadlkbepvyeuvbnhbpei`) for everything, including analytics and Thanksgiving.
+- Header text on every portal: "Registration and Reception" (owner, 20 Dec), with the portal's name as the small label (e.g. "R&R · EXPO OD Portal").
 - Look: keep the current neon look (fonts, colours, 3D disco-ball background, rings, buttons, motion) but remove the Riviera'27 logo, the "Enter your Era" tagline and other Riviera wording. Owner may send changes later.
 
 ## 2. Flow
@@ -88,8 +89,8 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 - Column D is written as "Vegetarian" or "Non-Vegetarian" (owner, 20 Dec). Show it on the scan result as a big VEG / NON-VEG; match case-insensitively and ignore extra spaces.
 - Faculty (no VIT reg. no.): they are not scanned. Staff add them by hand at the counter: a short description of who they are (name / designation / department as typed) plus Vegetarian or Non-Vegetarian. Each manual entry counts as served for that meal and is logged with who added it.
 - Same reg. no. on two sheets: should not happen; if it does, the person is served only once per meal (one record, keep both sheet names for reference).
-- OPEN: the owner wrote "Header should say Registration and Reception" when asked about a header row: confirm whether each sheet's row 1 is a title like "Registration and Reception" (and where the real column headers start), or whether this was about the portal's header text.
-- OPEN: who can add a faculty member by hand: organisers and managers only (like manual POC entry in EXPO OD), or coordinators too?
+- Header rows (decided): don't rely on a fixed layout. On each sheet, find the first row whose column B looks like a reg. no. and read from there; skip any title/heading rows above it (e.g. "Name | Reg. no. | ..."), blank rows and rows without a reg. no. Show the organiser a per-sheet count (people read, rows skipped) after upload so a wrong file is obvious.
+- Faculty manual entry (decided for now, owner can change): organisers and managers, like manual POC entry in EXPO OD; coordinators ask a manager.
 
 ## 8. R&R Analytics portal (move in)
 
@@ -131,5 +132,4 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 ## OPEN questions (ask the owner)
 
 - Can managers change their own code?
-- Thanksgiving: header-row question and who can add faculty by hand (section 7).
 - Any new look changes after the Riviera logo is removed.

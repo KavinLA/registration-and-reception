@@ -161,7 +161,7 @@ let locked=true;
 function unlock(){locked=false;syncScanInputs();maybeSheetPopup()}
 function edUI(){
  const nm=EDS.name||edName(ED)||(PUB&&PUB.name)||'';
- $('#edTitle').textContent='R&R EXPO OD Portal';document.title='R&R EXPO OD Portal'+(isArchived()&&nm?' · '+nm:'');
+ $('#edTitle').textContent='Registration and Reception';document.title='Registration and Reception · EXPO OD Portal'+(isArchived()&&nm?' · '+nm:'');
  $('#lkTitle').textContent='Check your OD';
  const b=$('#bArch');
  if(isArchived()){b.innerHTML=`Viewing the archived expo ${esc(nm)}, read only. <a href="#setup" id="backCur">Back to ${esc(edName(CFG.edition))}</a>`;b.classList.add('show');const x=$('#backCur');if(x)x.onclick=e=>{e.preventDefault();openEdition(null);location.hash='dashboard'}}
