@@ -1,6 +1,6 @@
 # Plan: the R&R core portal
 
-Agreed with the owner (Kavin) on 20 Dec 2026. Nothing below is built yet. Build it in Claude Code from this file; where something is marked OPEN, ask the owner first. Do not assume.
+Agreed with the owner (Kavin) on 20 Dec 2026. Already done: the analytics app is in `analytics/` with the OD look, and both live portals' headers read "Registration and Reception". Everything else below is still to build. Build it in Claude Code from this file; where something is marked OPEN, ask the owner first. Do not assume.
 
 ## 1. What it is
 
@@ -125,7 +125,7 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 3. Hub: sign-in, tiles, Home button, coordinator name prompt, branding changes.
 4. Move EXPO OD under the hub with the new permissions.
 5. Admin: codes + log.
-6. Thanksgiving portal (empty-state message first; upload once the sample file arrives).
+6. Thanksgiving portal: empty-state message, upload of the multi-sheet workbook, scanning, faculty manual entry, meals.
 7. Analytics portal: join `analytics/index.html` into the hub (central data, roles, logging).
 8. Update the end-to-end tests for each step; keep `ALL PASSED`.
 
