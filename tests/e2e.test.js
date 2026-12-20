@@ -198,21 +198,21 @@ const csvOf = rows => rows.map(r => r.map(x => '"' + (x || '') + '"').join(','))
   // removal: coordinator blocked, manager allowed (with reason, copy in log)
   const cr = await rpc('anon', 'od_remove', { p_token: COO, p_ed: 'r27', p_kind: 'rep', p_key: 'x_y', p_reason: 'x', p_by: 'Ravi' });
   ok(cr.error && /ROLE/.test(cr.error.message), 'coordinator blocked from removing at database level');
-  M.location.hash = 'records'; await sleep(200); M.document.querySelector('#rTabs [data-rt=rep]').click(); await sleep(50); setv(M, '#rcQ', '21bce0002'); await sleep(80);
+  M.location.hash = 'records'; await sleep(200); M.document.querySelector('#rTabs [data-rt=rep]').click(); await sleep(50); setv(M, '#rcQ', '21bce0002'); await sleep(250);
   ok(M.document.querySelectorAll('#rcTbl [data-rm]').length === 1, 'manager records search finds the rep OD');
   $(M, '#rcTbl [data-rm]').click(); await sleep(50); setv(M, '#rmWhy', 'wrong card'); await sleep(400); btn(M, /^Remove$/).click();
   ok(await until(async () => (await q("select count(*)::int n from odp.rep_od where reg='21BCE0002'"))[0].n === 0), 'removed in Postgres');
   const rl = await lastLog(); ok(rl.action === 'removal' && rl.by === 'Aparna' && rl.extra && rl.extra.reg === '21BCE0002', 'removal logged with reason and the removed record');
   ok(await until(() => { B.location.hash = 'scan-rep'; return !/21BCE0002/.test(txt(B, '#repPane')); }, 5000), 'removal reaches other laptop');
   // log visibility inside OD
-  setv(M, '#rcQ', ''); M.document.querySelector('#rTabs [data-rt=log]').click(); await sleep(100);
+  setv(M, '#rcQ', ''); await sleep(200); M.document.querySelector('#rTabs [data-rt=log]').click(); await sleep(100);
   ok(await until(() => /Aparna/.test(txt(M, '#rcTbl')) && /Ravi \(coordinator\)/.test(txt(M, '#rcTbl'))) && !/Organiser/.test(txt(M, '#rcTbl')), 'manager OD log: manager + coordinator entries, no organiser entries: ' + txt(M, '#rcTbl').slice(0, 600));
   A.location.hash = 'records'; await sleep(200); A.document.querySelector('#rTabs [data-rt=log]').click(); await sleep(100);
   ok(await until(() => /Kavin/.test(txt(A, '#rcTbl')) && /Aparna/.test(txt(A, '#rcTbl'))), 'organiser OD log shows everyone');
   const st = (await rpc('anon', 'od_state', { p_token: COO, p_ed: 'r27', p_since: 0 })).data; ok(st.logs.length === 0, 'coordinators get no log');
 
   // export (manager allowed, logged)
-  A.document.querySelector('#rTabs [data-rt=poc]').click(); setv(A, '#rcQ', ''); $(A, '#exAll').click(); await until(() => saved.length === 1, 10000);
+  A.document.querySelector('#rTabs [data-rt=poc]').click(); setv(A, '#rcQ', ''); await sleep(200); $(A, '#exAll').click(); await until(() => saved.length === 1, 10000);
   const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await blobBuf(A, saved[0].data));
   ok(wb.worksheets.map(s => s.name).join('|') === 'POC OD Register|Club Volunteer OD Register|Manual POC OD Register', 'export 3 sheets ' + saved[0].filename);
   ok(await until(async () => (await q("select count(*)::int n from odp.log where action='download'"))[0].n === 1), 'download logged');

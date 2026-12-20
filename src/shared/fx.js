@@ -6,6 +6,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const PRCAP = touch ? 1 : 1.25; // phones: lighter, still sharp enough for a background
 let on = ls.get('od_fx') !== 'off';
+const R0 = document.documentElement;
+try { if (sessionStorage.getItem('rr_glass') === 'lite') R0.classList.add('glass-lite'); } catch (e) {} // this tab already found the glass blur too slow
+const glassLite = () => { if (R0.classList.contains('glass-lite')) return; R0.classList.add('glass-lite'); try { sessionStorage.setItem('rr_glass', 'lite'); } catch (e) {} };
+// with the 3D background off, watch frames only while the page scrolls or the mouse moves: if this laptop keeps dropping frames, drop the blur for the tab
+// (with 3D on, the 3D watchdog below does the same after lowering the 3D quality)
+(() => {
+  let n = 0, bad = 0, last = 0, raf = 0, until = 0;
+  const tick = now => {
+    if (last) { const d = now - last; if (d < 250) { n++; if (d > 28) bad++; } }
+    last = now;
+    if (n >= 120) { if (bad > n * 0.4) glassLite(); n = bad = 0; }
+    if (now < until && !R0.classList.contains('glass-lite')) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
+  };
+  const wake = () => { if (on || document.hidden || R0.classList.contains('glass-lite')) return; until = performance.now() + 300; if (!raf) raf = requestAnimationFrame(tick); };
+  for (const ev of ['scroll', 'wheel', 'pointermove']) addEventListener(ev, wake, { passive: true });
+})();
 let scene3 = null, loading = null;
 
 function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn the 3D background off (saves battery on slow laptops)' : 'Turn the 3D background on'; }
@@ -159,12 +175,25 @@ async function build() {
   // where the ball sits: centred in the page's hero band (like the site), or small at top-right on scanning pages
   let spinVel = 0.3, tiltX = 0, tiltZ = 0, flash = 0;
   const ndc = new THREE.Vector3(), dir = new THREE.Vector3(), tgt = new THREE.Vector3(), fwd = new THREE.Vector3(); let tScale = 1, first = true, sunFade = 1;
+  // where the hero band and the header are: measured only when the page changes size or portal (and once a second),
+  // not every frame, so the ball never forces the browser to lay the page out mid-frame
+  let hbox = null, hdH = 0, hdSticky = true, boxDirty = true, boxAt = 0;
+  const dirty = () => { boxDirty = true; };
+  try { const ro = new ResizeObserver(dirty); ro.observe(document.body); const hd0 = document.querySelector('header'); if (hd0) ro.observe(hd0); } catch (e) {}
+  addEventListener('rr-portal', dirty); addEventListener('hashchange', dirty); addEventListener('resize', dirty);
+  function readBox(now) {
+    boxDirty = false; boxAt = now; const sy0 = window.scrollY || 0;
+    const hero = document.getElementById('hero'); const r = hero && hero.offsetParent ? hero.getBoundingClientRect() : null;
+    hbox = r ? { top: r.top + sy0, left: r.left, width: r.width, height: r.height } : null;
+    const hd = document.querySelector('header'); hdH = hd ? hd.offsetHeight : 0; hdSticky = hd ? getComputedStyle(hd).position === 'sticky' : true;
+  }
   function placeBall(t) {
-    const hero = document.getElementById('hero'); let sx, sy, sz;
-    const r = hero && hero.offsetParent ? hero.getBoundingClientRect() : null;
+    const now = performance.now(); if (boxDirty || now - boxAt > 1000) readBox(now);
+    const sY = window.scrollY || 0; let sx, sy, sz;
+    const r = hbox ? { left: hbox.left, width: hbox.width, height: hbox.height, top: hbox.top - sY, bottom: hbox.top - sY + hbox.height } : null;
     const W = innerWidth, Hh = innerHeight;
     if (r && r.height > 40) { sx = r.left + r.width / 2; sy = r.top + r.height * 0.42; sz = Math.min(r.height * 0.62, W * 0.34); }
-    else { const hd = document.querySelector('header'); const hb = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    else { const hb = hdSticky ? hdH : Math.max(0, hdH - sY);
       sz = Math.min(150, W * 0.2); sx = W - Math.max(sz * 0.75, Math.min(140, W * 0.12)); sy = hb + sz * 0.62 + 18; }
     // the scene is bright while the hero band is on screen, then quietens behind the content as you scroll
     const vis = r && r.height > 40 ? Math.min(1, Math.max(0, (r.bottom - 60) / r.height)) : 0;
@@ -211,7 +240,9 @@ async function build() {
     const dt = Math.min(raw, 50); t += dt / 1000;
     if (raw < 45) { // ignore hitches (tab switch, file upload, laptop waking up)
       avg += (raw - avg) * 0.05;
-      if (avg > 24) { fast = 0; if (++slow > 180 && pr > 0.75) { pr = Math.max(0.75, pr - 0.25); size(); slow = 0; avg = 16.7; } }
+      if (avg > 24) { fast = 0; if (++slow > 180) { slow = 0; avg = 16.7;
+          if (pr > 0.75) { pr = Math.max(0.75, pr - 0.25); size(); }
+          else glassLite(); } } // still slow at the lowest 3D quality: drop the glass blur too
       else if (avg < 18) { slow = 0; if (++fast > 600 && pr < maxPr) { pr = Math.min(maxPr, pr + 0.25); size(); fast = 0; } }
       else { slow = Math.max(0, slow - 1); }
     }
@@ -299,37 +330,48 @@ if (!reduce) {
   };
   document.head.appendChild(s);
 
-  // reveal: things below the fold start lowered and faded, then rise in as they scroll into view
-  const SEL = '.card,.pane,.upbar,.tiles .tile,.scroll:has(table),tbody tr,.lk,.recent li,.fopt';
-  const SKIP = el => el.closest('.modal,.cb,header,.result') || el.matches('.result');
+  // reveal: panels below the fold start lowered and faded, then rise in as they scroll into view.
+  // Only panels, never table rows or list items: lists with hundreds of rows re-render often, and measuring
+  // each row one by one froze the page for seconds. New nodes are gathered and measured once per frame,
+  // all reads first, then all writes, so the browser lays the page out once.
+  const SEL = '.card,.pane,.upbar,.tiles .tile,.scroll:has(table),.lk,.fopt,.ptile';
+  const SKIP = el => el.closest('.modal,.cb,header,.result');
   let batch = [], batchT = 0;
-  const flush = () => { batch.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    batch.forEach((el, i) => { el.style.transitionDelay = Math.min(i, 8) * 55 + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 1050 + Math.min(i, 8) * 55); });
-    batch = []; batchT = 0; };
+  const flush = () => {
+    batchT = 0; const list = batch.splice(0).filter(el => el.isConnected);
+    const at = new Map(list.map(el => { const r = el.getBoundingClientRect(); return [el, r.top * 4000 + r.left]; }));
+    list.sort((a, b) => at.get(a) - at.get(b));
+    list.forEach((el, i) => { const d = Math.min(i, 6) * 50; el.style.transitionDelay = d + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 750 + d); });
+  };
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       const el = e.target;
       if (e.isIntersecting) { if (!el.classList.contains('in')) { batch.push(el); if (!batchT) batchT = requestAnimationFrame(flush); } }
-      else if (e.boundingClientRect.top > innerHeight) { el.classList.remove('in', 'done'); } // went back below: rise again next time
+      else if (e.boundingClientRect.top > innerHeight) el.classList.remove('in', 'done'); // went back below: rise again next time
     }
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-  const seen = new WeakSet();
-  const scan = root => {
-    const list = root.matches && root.matches(SEL) ? [root] : [];
-    if (root.querySelectorAll) list.push(...root.querySelectorAll(SEL));
-    for (const el of list) {
-      if (seen.has(el) || SKIP(el)) continue; seen.add(el);
-      const r = el.getBoundingClientRect();
-      // anything already on screen (or hidden) just shows: no flicker when the data refreshes
-      if (r.height === 0 || r.top < innerHeight * 0.94) { el.classList.add('rv', 'in', 'now', 'done'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('now'))); }
-      else el.classList.add('rv');
-      io.observe(el);
+  const seen = new WeakSet(); let roots = [], scanT = 0;
+  const scanNow = () => {
+    scanT = 0; const found = [];
+    for (const root of roots.splice(0)) {
+      if (!root.isConnected) continue;
+      if (root.matches && root.matches(SEL)) found.push(root);
+      if (root.querySelectorAll && root.firstElementChild) found.push(...root.querySelectorAll(SEL));
     }
+    const fresh = found.filter(el => !seen.has(el) && !SKIP(el)); fresh.forEach(el => seen.add(el));
+    const H = innerHeight, tops = fresh.map(el => { const r = el.getBoundingClientRect(); return r.height === 0 || r.top < H * 0.94; }); // reads
+    fresh.forEach((el, i) => { // writes
+      // anything already on screen (or hidden) just shows: no flicker when the data refreshes
+      if (tops[i]) el.classList.add('rv', 'in', 'now', 'done'); else el.classList.add('rv');
+      io.observe(el);
+    });
+    if (fresh.length) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.remove('now'))));
   };
+  const scan = root => { roots.push(root); if (!scanT) scanT = requestAnimationFrame(scanNow); };
   document.documentElement.classList.add('rv-on');
   scan(document.body);
-  const drop = n => { if (n.nodeType !== 1) return; if (n.matches(SEL)) io.unobserve(n); if (n.querySelectorAll) n.querySelectorAll('.rv').forEach(x => io.unobserve(x)); };
-  new MutationObserver(ms => { for (const m of ms) { for (const n of m.removedNodes) drop(n); for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); } }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(ms => { for (const m of ms) { for (const n of m.removedNodes) if (n.nodeType === 1 && n.tagName !== 'TR' && n.tagName !== 'TD') { if (n.classList.contains('rv')) io.unobserve(n); if (n.firstElementChild) n.querySelectorAll('.rv').forEach(x => io.unobserve(x)); }
+    for (const n of m.addedNodes) if (n.nodeType === 1 && n.tagName !== 'TR' && n.tagName !== 'TD' && n.tagName !== 'LI' && n.tagName !== 'OPTION') scan(n); } }).observe(document.body, { childList: true, subtree: true });
 }
 
 
@@ -444,23 +486,29 @@ if (!reduce) {
       const f = el.classList.contains('rmark') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
     }, { passive: true });
 
-    // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close
-    const items = [...deco.querySelectorAll('i')].map((el, i) => ({ el, depth: 0.4 + (i % 4) * 0.35, x: 0, y: 0 }));
-    let px = -9999, py = -9999, dRaf = 0, dLast = 0;
+    // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close.
+    // Their resting spots come from their own left / top percentages, so nothing is measured per frame,
+    // and the loop stops once they settle.
+    const items = SPOTS.map(([, x, y, s0], i) => ({ el: deco.children[i], fx: x / 100, fy: y / 100, half: s0 / 2, depth: 0.4 + (i % 4) * 0.35, x: 0, y: 0 }));
+    let px = -9999, py = -9999, dRaf = 0, dLast = 0, vw = innerWidth, vh = innerHeight, small = innerWidth <= 760;
+    addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; small = innerWidth <= 760; }, { passive: true });
     const dLoop = now => {
-      dRaf = requestAnimationFrame(dLoop); if (document.documentElement.classList.contains('deco-off') || document.hidden) return;
+      dRaf = 0;
+      if (document.documentElement.classList.contains('deco-off') || document.hidden) { dLast = 0; return; }
       const dt = dLast ? Math.min(now - dLast, 50) : 16.7; dLast = now; const k = 1 - Math.pow(0.002, dt / 1000);
-      const cx = innerWidth / 2, cy = innerHeight / 2;
+      const cx = vw / 2, cy = vh / 2, par = -(window.scrollY || 0) * 0.06; let moving = false;
       for (const it of items) {
-        const r = it.el.getBoundingClientRect(); const ex = r.left + r.width / 2 - it.x, ey = r.top + r.height / 2 - it.y;
+        const half = small ? 17 : it.half, ex = it.fx * vw + half, ey = it.fy * vh + half + par;
         let tx = (px > -9000 ? (px - cx) : 0) * -0.025 * it.depth, ty = (py > -9000 ? (py - cy) : 0) * -0.025 * it.depth;
         const ddx = ex - px, ddy = ey - py, d = Math.hypot(ddx, ddy) || 1, push = 46 * Math.max(0, 1 - d / 220);
         tx += ddx / d * push; ty += ddy / d * push;
-        it.x += (tx - it.x) * k; it.y += (ty - it.y) * k;
-        it.el.style.translate = `${it.x.toFixed(1)}px ${it.y.toFixed(1)}px`;
+        const nx = it.x + (tx - it.x) * k, ny = it.y + (ty - it.y) * k;
+        if (Math.abs(nx - it.x) + Math.abs(ny - it.y) > 0.02) moving = true;
+        it.x = nx; it.y = ny; it.el.style.translate = `${nx.toFixed(1)}px ${ny.toFixed(1)}px`;
       }
+      if (moving) dRaf = requestAnimationFrame(dLoop); else dLast = 0;
     };
     addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!dRaf) dRaf = requestAnimationFrame(dLoop); }, { passive: true });
-    document.addEventListener('pointerleave', () => { px = py = -9999; });
+    document.addEventListener('pointerleave', () => { px = py = -9999; if (!dRaf) dRaf = requestAnimationFrame(dLoop); });
   }
 }

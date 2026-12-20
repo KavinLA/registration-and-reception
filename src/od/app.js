@@ -173,7 +173,8 @@ function rDash(){
  const rows=D.list.filter(c=>!q||lkey(c.name).includes(q));
  H('#dashTbl tbody',rows.map(c=>`<tr class="click" data-ck="${esc(c.ck)}"><td><b>${esc(c.name)}</b>${c.inSheet?'':' <span class="chip pend">not in Excel</span>'}</td><td class="mono">${c.pocIssued}/${c.assigns.length}${c.manIssued?` <span class="small mute">(${c.manIssued} manual)</span>`:''}</td><td class="mono">${esc(repText(c))}</td></tr>`).join('')||`<tr><td colspan="3" class="mute">${D.list.length?'No club matches that search.':'No clubs yet. Upload the POC Excel file above.'}</td></tr>`);
 }
-$('#dashQ').addEventListener('input',rDash);
+const soon=f=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(f,90)}}; // typing in a search box: redraw once the typing pauses
+$('#dashQ').addEventListener('input',soon(rDash));
 $('#dashTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ck]');if(!tr)return;pickClub('cd',D.clubs.get(tr.dataset.ck));location.hash='club-details'});
 $('#upQuick').addEventListener('click',()=>{location.hash='setup';$('#upFile').click()});
 
@@ -426,7 +427,7 @@ function rRecords(){
  H(body,html||`<tr><td colspan="8" class="mute">Nothing here yet.</td></tr>`);
 }
 $('#rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
-['#rcQ','#rcClub','#rcSt'].forEach(s=>$(s).addEventListener('input',rRecords));
+$('#rcQ').addEventListener('input',soon(rRecords));['#rcClub','#rcSt'].forEach(s=>$(s).addEventListener('input',rRecords));
 $('#rcTbl').addEventListener('click',e=>{
  const b=e.target.closest('[data-rm]');if(!b)return;const [kind,key]=b.dataset.rm.split('|');
  const x=allRecords().find(y=>y.kind===kind&&y.key===key);if(!x)return;const rec=x.rec;

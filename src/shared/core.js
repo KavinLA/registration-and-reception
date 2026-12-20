@@ -15,7 +15,8 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAll());
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const p2=n=>String(n).padStart(2,'0');
-const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${d.toLocaleString('en-IN',{month:'short'})} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const MON=Array.from({length:12},(_,m)=>new Date(2020,m,1).toLocaleString('en-IN',{month:'short'})); // made once: toLocaleString per row was slow on long lists
+const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const fmtX=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const ago=ts=>{if(!ts)return'never';const s=Math.round((Date.now()-ts)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
 const nrm=s=>String(s??'').replace(/\s+/g,' ').trim();

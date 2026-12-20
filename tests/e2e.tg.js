@@ -58,13 +58,13 @@ module.exports = async T => {
   ok(await until(() => /2\/3Served from the list/.test(txt(M, '#tdTiles')) && /1Veg served/.test(txt(M, '#tdTiles')) && /2Non-veg served/.test(txt(M, '#tdTiles')) && /1Faculty added by hand/.test(txt(M, '#tdTiles'))), 'dashboard served vs expected, veg vs non-veg: ' + txt(M, '#tdTiles'));
   M.location.hash = 'records'; await sleep(150);
   ok(await until(() => M.document.querySelectorAll('#trTbl tbody tr').length === 3), 'records list 3 served');
-  setv(M, '#trQ', 'aparna'); await sleep(60); $(M, '#trTbl [data-rm]').click(); await sleep(50); setv(M, '#rmWhy', 'scanned wrong card'); await sleep(400); btn(M, /^Remove$/).click();
+  setv(M, '#trQ', 'aparna'); await sleep(250); $(M, '#trTbl [data-rm]').click(); await sleep(50); setv(M, '#rmWhy', 'scanned wrong card'); await sleep(400); btn(M, /^Remove$/).click();
   ok(await until(async () => (await q("select count(*)::int n from odp.tg_served where reg='22BCE0002'"))[0].n === 0), 'serving removed');
   const rl = await lastLog(); ok(rl.action === 'removal' && /scanned wrong card/.test(rl.msg) && rl.extra.reg === '22BCE0002', 'removal logged with reason and record');
   M.location.hash = 'log'; await sleep(100);
   ok(await until(() => /Mani \(coordinator\)/.test(txt(M, '#tlBox')) && /Febin/.test(txt(M, '#tlBox'))) && !/Organiser/.test(txt(M, '#tlBox .lgtbl')), 'manager TG log: manager + coordinator entries only');
   // export
-  M.location.hash = 'records'; await sleep(100); setv(M, '#trQ', '');
+  M.location.hash = 'records'; await sleep(100); setv(M, '#trQ', ''); await sleep(200);
   const n0 = saved.length; $(M, '#trEx').click(); await until(() => saved.length > n0, 10000);
   const x = new ExcelJS.Workbook(); await x.xlsx.load(await blobBuf(M, saved[saved.length - 1].data));
   ok(x.worksheets.map(s => s.name).join('|') === 'Served|Not Served Yet' && x.worksheets[0].rowCount === 3 && x.worksheets[1].rowCount === 3, 'Thanksgiving Excel: served + not served');

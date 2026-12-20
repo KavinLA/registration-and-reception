@@ -196,7 +196,7 @@ nav a.on::after{transform:scaleX(1)}
 
 /* ---------- layout + surfaces ---------- */
 main.wrap{padding-top:44px;padding-bottom:20px}
-.view.on{animation:viewIn .7s var(--ease) both}
+.view.on{animation:viewIn .45s var(--ease) both}
 @keyframes viewIn{from{opacity:0;transform:translate3d(0,24px,0)}to{opacity:1;transform:none}}
 .pane,.card,.upbar,.lk,.scroll:has(table){background:var(--glass);border:1px solid var(--glass-edge);border-radius:var(--r);box-shadow:var(--shadow);position:relative}
 .card{padding:24px 26px}
@@ -291,13 +291,14 @@ input[type=file]::file-selector-button{border:0;border-radius:10px;padding:9px 1
 .chip.man{background:#ffea00;color:#06020f;box-shadow:0 0 14px -4px #ffea00}
 .chip.pend{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3)}
 :root[data-theme=light] .chip.pend{border-color:rgba(20,6,42,.3)}
+/* inside tables (hundreds of rows) the glow is dropped: painting that many blurred shadows made scrolling stutter */
+td .chip{box-shadow:none!important}
 
 /* ---------- tables: FAQ-style rows ---------- */
 table{border-collapse:collapse}
 th{font-family:var(--f-mono);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.24em;color:#00f5ff;border-bottom:1px solid rgba(0,245,255,.3);padding-top:14px}
 :root[data-theme=light] th{color:var(--cy)}
 td{border-bottom:1px solid var(--line)}
-tbody tr{transition:background .25s}
 tbody tr:hover td{background:var(--hover)}
 tr.click{cursor:pointer}
 tr.click:hover td{background:var(--hover2)!important}
@@ -376,11 +377,11 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
 .lenis.lenis-stopped{overflow:hidden}
-.rv-on .rv{opacity:0;transform:translate3d(0,48px,0) scale(.985);filter:blur(6px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1),filter .8s cubic-bezier(.16,1,.3,1)}
-.rv-on tr.rv{transform:translate3d(0,22px,0);filter:none}
-.rv-on .rv.in{opacity:1;transform:none;filter:none}
+/* rise into view: opacity and movement only (a blur filter here re-painted every panel each frame) */
+.rv-on .rv{opacity:0;transform:translate3d(0,36px,0);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.rv-on .rv.in{opacity:1;transform:none}
 .rv-on .rv.now{transition:none!important}
-.rv-on .rv.in.done{transition:opacity .3s,filter .3s}
+.rv-on .rv.in.done{transition:opacity .3s}
 .rv-on .tile.rv.in,.rv-on .fopt.rv.in{transform:none}
 .tile b,.big{white-space:nowrap;display:block;max-width:100%;width:max-content}
 
@@ -400,7 +401,7 @@ html.lenis,html.lenis body{height:auto}
  nav a{white-space:nowrap}
  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
 }
-@media (pointer:coarse){.rv-on .rv{filter:none!important;transform:translate3d(0,28px,0)}.rv-on tr.rv{transform:translate3d(0,14px,0)}.tile::before{animation:none}}
+@media (pointer:coarse){.rv-on .rv{transform:translate3d(0,24px,0)}.tile::before{animation:none}}
 @media (prefers-reduced-motion:reduce){.view.on,.result.pop,.modal.on .dlg,.tile::before,.deco i{animation:none!important}}
 
 /* ---------- hero band: the disco ball hangs here (drawn by the 3D background) ---------- */
@@ -452,6 +453,102 @@ html.fx-off .hero{height:auto;margin:0 0 26px}
 .pplist td.on{font-weight:700}
 .chip.veg{background:#b8ff00;color:#06020f}.chip.nonveg{background:#ff5400;color:#fff}
 .dlg .ft button.ghost{flex:0 1 140px}
+
+/* ===================================================================
+   Glass: every panel behind text is frosted glass, like iOS, tinted to the portal's night purple.
+   The 3D scene, the light spots and the floating drawings show through, blurred.
+   Only the outer panels blur what is behind them; panels inside them are just see-through, which keeps
+   the blur cheap. html.glass-lite (slow laptops, or "reduce transparency" in the system) keeps the look
+   without the blur. */
+:root,:root[data-theme=dark]{
+ --gl:linear-gradient(150deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.025) 38%,rgba(131,56,236,.07) 100%),rgba(18,7,40,.42);
+ --gl-strong:linear-gradient(150deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.03) 40%,rgba(131,56,236,.08) 100%),rgba(16,6,36,.7);
+ --gl-in:rgba(255,255,255,.045);--gl-in2:rgba(255,255,255,.07);
+ --gl-edge:rgba(255,255,255,.14);
+ --gl-shine:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.025);
+ --gl-shadow:0 24px 60px -30px rgba(0,0,0,.85);
+ --gb:blur(18px) saturate(165%);--gb-strong:blur(26px) saturate(170%);
+ --glass:var(--gl);--glass-edge:var(--gl-edge);--surface:var(--gl-in);--btn:rgba(255,255,255,.05);--menu:linear-gradient(150deg,#22104a,#140830);--modalbg:rgba(16,6,36,.72);--scanbg:rgba(6,2,15,.55);--scanoff:rgba(255,255,255,.04)}
+:root[data-theme=light]{
+ --gl:linear-gradient(150deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.55) 45%,rgba(237,226,255,.5) 100%),rgba(255,255,255,.28);
+ --gl-strong:linear-gradient(150deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.72) 100%),rgba(255,255,255,.4);
+ --gl-in:rgba(255,255,255,.55);--gl-in2:rgba(255,255,255,.75);
+ --gl-edge:rgba(255,255,255,.9);
+ --gl-shine:inset 0 1px 0 #fff,0 0 0 1px rgba(20,6,42,.07);
+ --gl-shadow:0 20px 50px -28px rgba(40,10,90,.38);
+ --glass:var(--gl);--glass-edge:var(--gl-edge);--surface:var(--gl-in);--btn:rgba(255,255,255,.6);--menu:#fff;--modalbg:rgba(255,255,255,.8);--scanbg:rgba(255,255,255,.7);--scanoff:rgba(20,6,42,.04)}
+html.glass-lite,html.glass-lite[data-theme]{--gb:none;--gb-strong:none}
+html.glass-lite:not([data-theme=light]){--gl:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 40%),rgba(16,6,36,.9);--gl-strong:rgba(16,6,36,.96);--menu:#120527;--modalbg:#120527}
+html.glass-lite[data-theme=light]{--gl:linear-gradient(150deg,#fff,#f8f4ff);--gl-strong:#fff;--menu:#fff;--modalbg:#fff}
+@media (prefers-reduced-transparency:reduce){html,html[data-theme]{--gb:none;--gb-strong:none}}
+
+/* outer panels: frosted */
+.pane,.card,.upbar,.lk,.scroll:has(table),.result,.ptile,.tiles .tile,.toast,.hero-sub{
+ background:var(--gl);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);
+ box-shadow:var(--gl-shine),var(--gl-shadow)}
+.pane,.card,.lk,.scroll:has(table),.result{border:1px solid var(--gl-edge)}
+/* tables and the upload bar are tinted glass without the blur: they are tall or wide, the text covers them,
+   and blurring them cost the most frames while scrolling */
+.scroll:has(table),.upbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gl-strong)}
+/* neon-framed panels keep their frame and glow, on glass */
+.upbar{box-shadow:var(--gl-shine),0 0 0 1px rgba(255,234,0,.15),0 0 34px -10px rgba(255,234,0,.55)}
+.upbar.ok{box-shadow:var(--gl-shine),0 0 0 1px rgba(0,245,255,.15),0 0 34px -10px rgba(0,245,255,.55)}
+.ptile{box-shadow:var(--gl-shine),0 0 0 1px color-mix(in srgb,var(--c) 15%,transparent),0 0 34px -12px var(--c)}
+.ptile:hover{box-shadow:var(--gl-shine),0 0 0 1px color-mix(in srgb,var(--c) 25%,transparent),0 0 46px -8px var(--c)}
+/* dashboard rings: glass discs with the neon rim */
+.tiles .tile,.tiles .tile.em,.tiles .tile.pk,.tiles .tile.bl{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.14) 0%,rgba(255,255,255,.03) 46%,rgba(14,5,32,.32) 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 22px -4px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 26px -10px color-mix(in srgb,var(--c) 70%,transparent)}
+.tiles .tile:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 34px -2px color-mix(in srgb,var(--c) 80%,transparent),inset 0 0 30px -8px color-mix(in srgb,var(--c) 80%,transparent)}
+:root[data-theme=light] .tiles .tile{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.7) 55%,rgba(240,232,255,.55) 100%)}
+.tile::before{will-change:transform}
+/* the scan result keeps its solid colours when it answers; only the waiting state is glass */
+.result.ok,.result.add,.result.bad,.result.man,.result.veg,.result.nonveg{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* panels inside panels: see-through only (a blur inside a blur costs a lot and adds nothing) */
+.card .card,.card .pane,.pane .card,.card .scroll:has(table),.pane .scroll:has(table),.card .result,.pane .result,.card .lk,.pane .lk{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gl-in);box-shadow:var(--gl-shine)}
+.fopt,.lkres li{background:var(--gl-in);border-color:var(--gl-edge);box-shadow:var(--gl-shine)}
+.fopt:hover{background:var(--gl-in2)}
+.recent li{border-bottom-color:var(--line)}
+
+/* header: dark glass in both themes, the page slides under it */
+header{background:rgba(6,2,15,.6);-webkit-backdrop-filter:var(--gb-strong);backdrop-filter:var(--gb-strong);border-bottom:1px solid rgba(255,255,255,.1);box-shadow:inset 0 -1px 0 rgba(0,245,255,.12),0 10px 40px -20px rgba(0,0,0,.9)}
+:root[data-theme=light] header{background:rgba(14,5,36,.72)}
+html.glass-lite header{background:#06020f}
+html.glass-lite[data-theme=light] header{background:#0e0524}
+.conn,.tsw,#fxBtn,.homeb,#roleT{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.homeb{background:rgba(0,245,255,.08)}
+
+/* buttons and fields: clear glass, the neon edge when active */
+button{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+:root[data-theme=light] button{box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(20,6,42,.04)}
+button.pri{background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(14,5,32,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 25px rgba(0,245,255,.15)}
+:root[data-theme=light] button.pri{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,0)),#1a0b3a}
+button.ghost,button.dan,.rtabs button{background:transparent}
+.result button{background:rgba(6,2,15,.85)}
+input,select,textarea{background:var(--gl-in);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+:root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{box-shadow:inset 0 1px 2px rgba(20,6,42,.06)}
+input.scanin{background:var(--scanbg)}
+select option{background:#120527;color:#fff}
+:root[data-theme=light] select option{background:#fff;color:#14062a}
+.op input{background:rgba(255,255,255,.06)}
+
+/* menus, popups, toasts */
+.cb ul{background:var(--menu);box-shadow:var(--gl-shine),var(--shadow)}
+.modal{background:rgba(6,2,15,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html.glass-lite .modal{background:rgba(6,2,15,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=light] .modal{background:rgba(30,10,70,.28)}
+.dlg{background:var(--modalbg);-webkit-backdrop-filter:var(--gb-strong);backdrop-filter:var(--gb-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 60px -20px rgba(0,245,255,.5),0 30px 80px -30px rgba(0,0,0,.8)}
+.toast{background:var(--gl-strong);color:var(--ink);border:1px solid rgba(184,255,0,.7);-webkit-backdrop-filter:var(--gb-strong);backdrop-filter:var(--gb-strong)}
+.hero-sub{background:rgba(255,255,255,.05);border:1px solid rgba(0,245,255,.45)}
+:root[data-theme=light] .hero-sub{background:rgba(255,255,255,.6)}
+.banner{-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb)}
+th{background:transparent}
+/* an open dropdown sits above the frosted panels after it (each frosted panel is its own layer) */
+.cb.open{position:relative;z-index:40}
+.cb ul{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* light theme: the header stays deep night purple (a lighter glass turned grey over the light page) */
+:root[data-theme=light] header{background:linear-gradient(180deg,rgba(20,7,48,.93),rgba(14,5,36,.9))}
+:root[data-theme=light] nav a{color:rgba(255,255,255,.78)}
+:root[data-theme=light] nav a:hover,:root[data-theme=light] nav a.on{color:#00f5ff}
 
 html #anRoot{
   
@@ -1253,6 +1350,30 @@ html[data-theme="light"] #anRoot th{background:#f7f3ff;color:var(--primary)}
 .opx .downloads-panel .checkbox-row{display:flex;gap:8px;align-items:flex-start;margin:8px 0;text-transform:none;letter-spacing:0;font-size:13px}
 .opx .downloads-panel .report-date-row{display:flex;gap:8px;align-items:center;margin:10px 0}
 .opx .downloads-panel .btn-block{width:100%}
+
+/* glass, the same as the other portals: outer cards frosted, everything inside them see-through */
+#anRoot .card,#anRoot .upload-box,#anRoot .empty-state,#anRoot .config-warning{background:var(--gl);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);border-color:var(--gl-edge);box-shadow:var(--gl-shine),var(--gl-shadow)}
+#anRoot .upload-box{border-color:#ffea00;box-shadow:var(--gl-shine),0 0 0 1px rgba(255,234,0,.12),0 0 34px -12px rgba(255,234,0,.5)}
+#anRoot .card .card,#anRoot .card .empty-state,#anRoot .card .upload-box,#anRoot .card .config-warning{-webkit-backdrop-filter:none;backdrop-filter:none}
+#anRoot .upload-box{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gl-strong)}
+#anRoot .card .card,#anRoot .card .empty-state,#anRoot .card .config-warning{background:var(--gl-in)}
+#anRoot .summary-box,#anRoot .master-upload-block,#anRoot .table-scroll,#anRoot .pm-match-list{background:var(--gl-in);border-color:var(--gl-edge);box-shadow:var(--gl-shine)}
+#anRoot th{background:rgba(16,6,36,.86)}
+html[data-theme=light] #anRoot th{background:rgba(247,243,255,.92)}
+#anRoot tbody tr:hover{background:rgba(0,245,255,.05)}
+#anRoot .stat-card{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.13) 0%,rgba(255,255,255,.03) 50%,rgba(14,5,32,.3) 100%);-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb)}
+html[data-theme=light] #anRoot .stat-card{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.95),rgba(255,255,255,.65) 60%,rgba(240,232,255,.55))}
+#anRoot .card .stat-card{-webkit-backdrop-filter:none;backdrop-filter:none}
+#anRoot textarea,#anRoot input[type="text"],#anRoot input[type="date"],#anRoot input[type="number"],#anRoot input[type="time"],#anRoot select{background:var(--gl-in);border-color:var(--gl-edge)}
+html[data-theme=light] #anRoot textarea,html[data-theme=light] #anRoot input[type="text"],html[data-theme=light] #anRoot input[type="date"],html[data-theme=light] #anRoot input[type="number"],html[data-theme=light] #anRoot input[type="time"],html[data-theme=light] #anRoot select{background:var(--gl-in);border-color:rgba(20,6,42,.14)}
+#anRoot .btn-primary{background:linear-gradient(150deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(14,5,32,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px rgba(0,245,255,.15)}
+html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,0)),#1a0b3a}
+#anRoot .btn-secondary{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#anRoot .banner{-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb)}
+/* the Downloads menu hangs from the header, which is already frosted (a blur inside a blur cannot see the page), so it is near-solid dark glass */
+.opx .downloads-panel{background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%),rgba(16,6,36,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px -20px rgba(0,0,0,.8)}
+.opx .downloads-toggle{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.rrbar{background:var(--gl-strong);-webkit-backdrop-filter:var(--gb-strong);backdrop-filter:var(--gb-strong);color:var(--ink)}
 
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -2307,7 +2428,8 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAll());
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const p2=n=>String(n).padStart(2,'0');
-const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${d.toLocaleString('en-IN',{month:'short'})} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
+const MON=Array.from({length:12},(_,m)=>new Date(2020,m,1).toLocaleString('en-IN',{month:'short'})); // made once: toLocaleString per row was slow on long lists
+const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const fmtX=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const ago=ts=>{if(!ts)return'never';const s=Math.round((Date.now()-ts)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
 const nrm=s=>String(s??'').replace(/\s+/g,' ').trim();
@@ -2823,7 +2945,8 @@ function rDash(){
  const rows=D.list.filter(c=>!q||lkey(c.name).includes(q));
  H('#dashTbl tbody',rows.map(c=>`<tr class="click" data-ck="${esc(c.ck)}"><td><b>${esc(c.name)}</b>${c.inSheet?'':' <span class="chip pend">not in Excel</span>'}</td><td class="mono">${c.pocIssued}/${c.assigns.length}${c.manIssued?` <span class="small mute">(${c.manIssued} manual)</span>`:''}</td><td class="mono">${esc(repText(c))}</td></tr>`).join('')||`<tr><td colspan="3" class="mute">${D.list.length?'No club matches that search.':'No clubs yet. Upload the POC Excel file above.'}</td></tr>`);
 }
-$('#dashQ').addEventListener('input',rDash);
+const soon=f=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(f,90)}}; // typing in a search box: redraw once the typing pauses
+$('#dashQ').addEventListener('input',soon(rDash));
 $('#dashTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ck]');if(!tr)return;pickClub('cd',D.clubs.get(tr.dataset.ck));location.hash='club-details'});
 $('#upQuick').addEventListener('click',()=>{location.hash='setup';$('#upFile').click()});
 
@@ -3076,7 +3199,7 @@ function rRecords(){
  H(body,html||`<tr><td colspan="8" class="mute">Nothing here yet.</td></tr>`);
 }
 $('#rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
-['#rcQ','#rcClub','#rcSt'].forEach(s=>$(s).addEventListener('input',rRecords));
+$('#rcQ').addEventListener('input',soon(rRecords));['#rcClub','#rcSt'].forEach(s=>$(s).addEventListener('input',rRecords));
 $('#rcTbl').addEventListener('click',e=>{
  const b=e.target.closest('[data-rm]');if(!b)return;const [kind,key]=b.dataset.rm.split('|');
  const x=allRecords().find(y=>y.kind===kind&&y.key===key);if(!x)return;const rec=x.rec;
@@ -3282,6 +3405,7 @@ function nudge(){try{chan&&chan.send({type:'broadcast',event:'changed',payload:{
 
 /* ---------- data ---------- */
 function resetState(){S.people.clear();S.served.clear();S.listAt=null;since=0}
+let lastSig='';
 async function poll(){
  if(!TOKEN||!sb)return;if(polling){pollAgain=true;return}polling=true;clearTimeout(pollT);
  try{
@@ -3293,9 +3417,11 @@ async function poll(){
   if(st.people){S.people=new Map(st.people.map(p=>[p.reg,p]));S.listAt=INFO.listAt}
   for(const s of st.served)S.served.set(s.id,s);
   for(const k of st.tomb)S.served.delete(k);
+  // the records table can hold 1,500 rows: rebuild it only when something changed, not on every poll
+  const sig=JSON.stringify([MEAL,CUR,INFO,MEALS&&MEALS.length]);const changed=first||!!st.people||st.served.length>0||st.tomb.length>0||sig!==lastSig;lastSig=sig;
   since=st.now;lastOk=Date.now();setConn('on','Database live');dbBanner('');
   if(first){locked=false;mealUI()}
-  render();
+  if(changed||view!=='records')render();else listBanner();
  }catch(e){if(e.code!=='auth'){setConn('off','Reconnecting');if(Date.now()-lastOk>15000)dbBanner('Cannot reach the database right now ('+e.message+'). Scans are paused until it reconnects.')}}
  finally{polling=false;if(pollAgain){pollAgain=false;poll()}else pollT=setTimeout(poll,document.visibilityState==='visible'?2500:10000)}
 }
@@ -3423,7 +3549,8 @@ function rRecords(){
  $('#trCount').textContent=`${rows.length} ${RT==='served'?'served':'not served yet'}${rows.length>1500?' (first 1500 shown; the Excel download has all)':''}`;
 }
 $('#trTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
-['#trQ','#trFood','#trSheet'].forEach(s=>$(s).addEventListener('input',rRecords));
+const soon=f=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(f,90)}}; // typing in a search box: redraw once the typing pauses
+$('#trQ').addEventListener('input',soon(rRecords));['#trFood','#trSheet'].forEach(s=>$(s).addEventListener('input',rRecords));
 $('#trTbl').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const s=S.served.get(b.dataset.rm);if(!s)return;
  openModal({title:'Remove this serving?',cls:'bad',
   body:`<p style="margin-top:0">This removes the meal served to <b>${esc(s.name)}</b>${s.reg?` (<span class="mono">${esc(s.reg)}</span>)`:''} at ${esc(fmt(s.ts))}, ${esc(FOOD[s.food])}.${s.reg?' They can then be scanned again.':''} A copy stays in the log.</p><label for="rmWhy">Reason</label><input id="rmWhy" data-autofocus maxlength="140" placeholder="e.g. scanned the wrong card"><p class="ferr" id="rmErr"></p>`,
@@ -9000,6 +9127,22 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const PRCAP = touch ? 1 : 1.25; // phones: lighter, still sharp enough for a background
 let on = ls.get('od_fx') !== 'off';
+const R0 = document.documentElement;
+try { if (sessionStorage.getItem('rr_glass') === 'lite') R0.classList.add('glass-lite'); } catch (e) {} // this tab already found the glass blur too slow
+const glassLite = () => { if (R0.classList.contains('glass-lite')) return; R0.classList.add('glass-lite'); try { sessionStorage.setItem('rr_glass', 'lite'); } catch (e) {} };
+// with the 3D background off, watch frames only while the page scrolls or the mouse moves: if this laptop keeps dropping frames, drop the blur for the tab
+// (with 3D on, the 3D watchdog below does the same after lowering the 3D quality)
+(() => {
+  let n = 0, bad = 0, last = 0, raf = 0, until = 0;
+  const tick = now => {
+    if (last) { const d = now - last; if (d < 250) { n++; if (d > 28) bad++; } }
+    last = now;
+    if (n >= 120) { if (bad > n * 0.4) glassLite(); n = bad = 0; }
+    if (now < until && !R0.classList.contains('glass-lite')) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
+  };
+  const wake = () => { if (on || document.hidden || R0.classList.contains('glass-lite')) return; until = performance.now() + 300; if (!raf) raf = requestAnimationFrame(tick); };
+  for (const ev of ['scroll', 'wheel', 'pointermove']) addEventListener(ev, wake, { passive: true });
+})();
 let scene3 = null, loading = null;
 
 function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn the 3D background off (saves battery on slow laptops)' : 'Turn the 3D background on'; }
@@ -9153,12 +9296,25 @@ async function build() {
   // where the ball sits: centred in the page's hero band (like the site), or small at top-right on scanning pages
   let spinVel = 0.3, tiltX = 0, tiltZ = 0, flash = 0;
   const ndc = new THREE.Vector3(), dir = new THREE.Vector3(), tgt = new THREE.Vector3(), fwd = new THREE.Vector3(); let tScale = 1, first = true, sunFade = 1;
+  // where the hero band and the header are: measured only when the page changes size or portal (and once a second),
+  // not every frame, so the ball never forces the browser to lay the page out mid-frame
+  let hbox = null, hdH = 0, hdSticky = true, boxDirty = true, boxAt = 0;
+  const dirty = () => { boxDirty = true; };
+  try { const ro = new ResizeObserver(dirty); ro.observe(document.body); const hd0 = document.querySelector('header'); if (hd0) ro.observe(hd0); } catch (e) {}
+  addEventListener('rr-portal', dirty); addEventListener('hashchange', dirty); addEventListener('resize', dirty);
+  function readBox(now) {
+    boxDirty = false; boxAt = now; const sy0 = window.scrollY || 0;
+    const hero = document.getElementById('hero'); const r = hero && hero.offsetParent ? hero.getBoundingClientRect() : null;
+    hbox = r ? { top: r.top + sy0, left: r.left, width: r.width, height: r.height } : null;
+    const hd = document.querySelector('header'); hdH = hd ? hd.offsetHeight : 0; hdSticky = hd ? getComputedStyle(hd).position === 'sticky' : true;
+  }
   function placeBall(t) {
-    const hero = document.getElementById('hero'); let sx, sy, sz;
-    const r = hero && hero.offsetParent ? hero.getBoundingClientRect() : null;
+    const now = performance.now(); if (boxDirty || now - boxAt > 1000) readBox(now);
+    const sY = window.scrollY || 0; let sx, sy, sz;
+    const r = hbox ? { left: hbox.left, width: hbox.width, height: hbox.height, top: hbox.top - sY, bottom: hbox.top - sY + hbox.height } : null;
     const W = innerWidth, Hh = innerHeight;
     if (r && r.height > 40) { sx = r.left + r.width / 2; sy = r.top + r.height * 0.42; sz = Math.min(r.height * 0.62, W * 0.34); }
-    else { const hd = document.querySelector('header'); const hb = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+    else { const hb = hdSticky ? hdH : Math.max(0, hdH - sY);
       sz = Math.min(150, W * 0.2); sx = W - Math.max(sz * 0.75, Math.min(140, W * 0.12)); sy = hb + sz * 0.62 + 18; }
     // the scene is bright while the hero band is on screen, then quietens behind the content as you scroll
     const vis = r && r.height > 40 ? Math.min(1, Math.max(0, (r.bottom - 60) / r.height)) : 0;
@@ -9205,7 +9361,9 @@ async function build() {
     const dt = Math.min(raw, 50); t += dt / 1000;
     if (raw < 45) { // ignore hitches (tab switch, file upload, laptop waking up)
       avg += (raw - avg) * 0.05;
-      if (avg > 24) { fast = 0; if (++slow > 180 && pr > 0.75) { pr = Math.max(0.75, pr - 0.25); size(); slow = 0; avg = 16.7; } }
+      if (avg > 24) { fast = 0; if (++slow > 180) { slow = 0; avg = 16.7;
+          if (pr > 0.75) { pr = Math.max(0.75, pr - 0.25); size(); }
+          else glassLite(); } } // still slow at the lowest 3D quality: drop the glass blur too
       else if (avg < 18) { slow = 0; if (++fast > 600 && pr < maxPr) { pr = Math.min(maxPr, pr + 0.25); size(); fast = 0; } }
       else { slow = Math.max(0, slow - 1); }
     }
@@ -9293,37 +9451,48 @@ if (!reduce) {
   };
   document.head.appendChild(s);
 
-  // reveal: things below the fold start lowered and faded, then rise in as they scroll into view
-  const SEL = '.card,.pane,.upbar,.tiles .tile,.scroll:has(table),tbody tr,.lk,.recent li,.fopt';
-  const SKIP = el => el.closest('.modal,.cb,header,.result') || el.matches('.result');
+  // reveal: panels below the fold start lowered and faded, then rise in as they scroll into view.
+  // Only panels, never table rows or list items: lists with hundreds of rows re-render often, and measuring
+  // each row one by one froze the page for seconds. New nodes are gathered and measured once per frame,
+  // all reads first, then all writes, so the browser lays the page out once.
+  const SEL = '.card,.pane,.upbar,.tiles .tile,.scroll:has(table),.lk,.fopt,.ptile';
+  const SKIP = el => el.closest('.modal,.cb,header,.result');
   let batch = [], batchT = 0;
-  const flush = () => { batch.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
-    batch.forEach((el, i) => { el.style.transitionDelay = Math.min(i, 8) * 55 + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 1050 + Math.min(i, 8) * 55); });
-    batch = []; batchT = 0; };
+  const flush = () => {
+    batchT = 0; const list = batch.splice(0).filter(el => el.isConnected);
+    const at = new Map(list.map(el => { const r = el.getBoundingClientRect(); return [el, r.top * 4000 + r.left]; }));
+    list.sort((a, b) => at.get(a) - at.get(b));
+    list.forEach((el, i) => { const d = Math.min(i, 6) * 50; el.style.transitionDelay = d + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 750 + d); });
+  };
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       const el = e.target;
       if (e.isIntersecting) { if (!el.classList.contains('in')) { batch.push(el); if (!batchT) batchT = requestAnimationFrame(flush); } }
-      else if (e.boundingClientRect.top > innerHeight) { el.classList.remove('in', 'done'); } // went back below: rise again next time
+      else if (e.boundingClientRect.top > innerHeight) el.classList.remove('in', 'done'); // went back below: rise again next time
     }
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
-  const seen = new WeakSet();
-  const scan = root => {
-    const list = root.matches && root.matches(SEL) ? [root] : [];
-    if (root.querySelectorAll) list.push(...root.querySelectorAll(SEL));
-    for (const el of list) {
-      if (seen.has(el) || SKIP(el)) continue; seen.add(el);
-      const r = el.getBoundingClientRect();
-      // anything already on screen (or hidden) just shows: no flicker when the data refreshes
-      if (r.height === 0 || r.top < innerHeight * 0.94) { el.classList.add('rv', 'in', 'now', 'done'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('now'))); }
-      else el.classList.add('rv');
-      io.observe(el);
+  const seen = new WeakSet(); let roots = [], scanT = 0;
+  const scanNow = () => {
+    scanT = 0; const found = [];
+    for (const root of roots.splice(0)) {
+      if (!root.isConnected) continue;
+      if (root.matches && root.matches(SEL)) found.push(root);
+      if (root.querySelectorAll && root.firstElementChild) found.push(...root.querySelectorAll(SEL));
     }
+    const fresh = found.filter(el => !seen.has(el) && !SKIP(el)); fresh.forEach(el => seen.add(el));
+    const H = innerHeight, tops = fresh.map(el => { const r = el.getBoundingClientRect(); return r.height === 0 || r.top < H * 0.94; }); // reads
+    fresh.forEach((el, i) => { // writes
+      // anything already on screen (or hidden) just shows: no flicker when the data refreshes
+      if (tops[i]) el.classList.add('rv', 'in', 'now', 'done'); else el.classList.add('rv');
+      io.observe(el);
+    });
+    if (fresh.length) requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.remove('now'))));
   };
+  const scan = root => { roots.push(root); if (!scanT) scanT = requestAnimationFrame(scanNow); };
   document.documentElement.classList.add('rv-on');
   scan(document.body);
-  const drop = n => { if (n.nodeType !== 1) return; if (n.matches(SEL)) io.unobserve(n); if (n.querySelectorAll) n.querySelectorAll('.rv').forEach(x => io.unobserve(x)); };
-  new MutationObserver(ms => { for (const m of ms) { for (const n of m.removedNodes) drop(n); for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); } }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(ms => { for (const m of ms) { for (const n of m.removedNodes) if (n.nodeType === 1 && n.tagName !== 'TR' && n.tagName !== 'TD') { if (n.classList.contains('rv')) io.unobserve(n); if (n.firstElementChild) n.querySelectorAll('.rv').forEach(x => io.unobserve(x)); }
+    for (const n of m.addedNodes) if (n.nodeType === 1 && n.tagName !== 'TR' && n.tagName !== 'TD' && n.tagName !== 'LI' && n.tagName !== 'OPTION') scan(n); } }).observe(document.body, { childList: true, subtree: true });
 }
 
 
@@ -9438,24 +9607,30 @@ if (!reduce) {
       const f = el.classList.contains('rmark') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
     }, { passive: true });
 
-    // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close
-    const items = [...deco.querySelectorAll('i')].map((el, i) => ({ el, depth: 0.4 + (i % 4) * 0.35, x: 0, y: 0 }));
-    let px = -9999, py = -9999, dRaf = 0, dLast = 0;
+    // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close.
+    // Their resting spots come from their own left / top percentages, so nothing is measured per frame,
+    // and the loop stops once they settle.
+    const items = SPOTS.map(([, x, y, s0], i) => ({ el: deco.children[i], fx: x / 100, fy: y / 100, half: s0 / 2, depth: 0.4 + (i % 4) * 0.35, x: 0, y: 0 }));
+    let px = -9999, py = -9999, dRaf = 0, dLast = 0, vw = innerWidth, vh = innerHeight, small = innerWidth <= 760;
+    addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; small = innerWidth <= 760; }, { passive: true });
     const dLoop = now => {
-      dRaf = requestAnimationFrame(dLoop); if (document.documentElement.classList.contains('deco-off') || document.hidden) return;
+      dRaf = 0;
+      if (document.documentElement.classList.contains('deco-off') || document.hidden) { dLast = 0; return; }
       const dt = dLast ? Math.min(now - dLast, 50) : 16.7; dLast = now; const k = 1 - Math.pow(0.002, dt / 1000);
-      const cx = innerWidth / 2, cy = innerHeight / 2;
+      const cx = vw / 2, cy = vh / 2, par = -(window.scrollY || 0) * 0.06; let moving = false;
       for (const it of items) {
-        const r = it.el.getBoundingClientRect(); const ex = r.left + r.width / 2 - it.x, ey = r.top + r.height / 2 - it.y;
+        const half = small ? 17 : it.half, ex = it.fx * vw + half, ey = it.fy * vh + half + par;
         let tx = (px > -9000 ? (px - cx) : 0) * -0.025 * it.depth, ty = (py > -9000 ? (py - cy) : 0) * -0.025 * it.depth;
         const ddx = ex - px, ddy = ey - py, d = Math.hypot(ddx, ddy) || 1, push = 46 * Math.max(0, 1 - d / 220);
         tx += ddx / d * push; ty += ddy / d * push;
-        it.x += (tx - it.x) * k; it.y += (ty - it.y) * k;
-        it.el.style.translate = `${it.x.toFixed(1)}px ${it.y.toFixed(1)}px`;
+        const nx = it.x + (tx - it.x) * k, ny = it.y + (ty - it.y) * k;
+        if (Math.abs(nx - it.x) + Math.abs(ny - it.y) > 0.02) moving = true;
+        it.x = nx; it.y = ny; it.el.style.translate = `${nx.toFixed(1)}px ${ny.toFixed(1)}px`;
       }
+      if (moving) dRaf = requestAnimationFrame(dLoop); else dLast = 0;
     };
     addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (!dRaf) dRaf = requestAnimationFrame(dLoop); }, { passive: true });
-    document.addEventListener('pointerleave', () => { px = py = -9999; });
+    document.addEventListener('pointerleave', () => { px = py = -9999; if (!dRaf) dRaf = requestAnimationFrame(dLoop); });
   }
 }
 

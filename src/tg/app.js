@@ -16,6 +16,7 @@ function nudge(){try{chan&&chan.send({type:'broadcast',event:'changed',payload:{
 
 /* ---------- data ---------- */
 function resetState(){S.people.clear();S.served.clear();S.listAt=null;since=0}
+let lastSig='';
 async function poll(){
  if(!TOKEN||!sb)return;if(polling){pollAgain=true;return}polling=true;clearTimeout(pollT);
  try{
@@ -27,9 +28,11 @@ async function poll(){
   if(st.people){S.people=new Map(st.people.map(p=>[p.reg,p]));S.listAt=INFO.listAt}
   for(const s of st.served)S.served.set(s.id,s);
   for(const k of st.tomb)S.served.delete(k);
+  // the records table can hold 1,500 rows: rebuild it only when something changed, not on every poll
+  const sig=JSON.stringify([MEAL,CUR,INFO,MEALS&&MEALS.length]);const changed=first||!!st.people||st.served.length>0||st.tomb.length>0||sig!==lastSig;lastSig=sig;
   since=st.now;lastOk=Date.now();setConn('on','Database live');dbBanner('');
   if(first){locked=false;mealUI()}
-  render();
+  if(changed||view!=='records')render();else listBanner();
  }catch(e){if(e.code!=='auth'){setConn('off','Reconnecting');if(Date.now()-lastOk>15000)dbBanner('Cannot reach the database right now ('+e.message+'). Scans are paused until it reconnects.')}}
  finally{polling=false;if(pollAgain){pollAgain=false;poll()}else pollT=setTimeout(poll,document.visibilityState==='visible'?2500:10000)}
 }
@@ -157,7 +160,8 @@ function rRecords(){
  $('#trCount').textContent=`${rows.length} ${RT==='served'?'served':'not served yet'}${rows.length>1500?' (first 1500 shown; the Excel download has all)':''}`;
 }
 $('#trTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
-['#trQ','#trFood','#trSheet'].forEach(s=>$(s).addEventListener('input',rRecords));
+const soon=f=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(f,90)}}; // typing in a search box: redraw once the typing pauses
+$('#trQ').addEventListener('input',soon(rRecords));['#trFood','#trSheet'].forEach(s=>$(s).addEventListener('input',rRecords));
 $('#trTbl').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const s=S.served.get(b.dataset.rm);if(!s)return;
  openModal({title:'Remove this serving?',cls:'bad',
   body:`<p style="margin-top:0">This removes the meal served to <b>${esc(s.name)}</b>${s.reg?` (<span class="mono">${esc(s.reg)}</span>)`:''} at ${esc(fmt(s.ts))}, ${esc(FOOD[s.food])}.${s.reg?' They can then be scanned again.':''} A copy stays in the log.</p><label for="rmWhy">Reason</label><input id="rmWhy" data-autofocus maxlength="140" placeholder="e.g. scanned the wrong card"><p class="ferr" id="rmErr"></p>`,
