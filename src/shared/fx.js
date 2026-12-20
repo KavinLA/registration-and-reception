@@ -279,9 +279,9 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 document.addEventListener('pointerleave', () => { if (hovered) { const s = state(hovered); s.tx = s.ty = s.tz = 0; hovered = null; kick(); } });
 
-// ---------- Riviera-style scrolling: smooth inertia (Lenis) + content rising into view ----------
+// ---------- scrolling: smooth inertia (Lenis) + content rising into view ----------
 if (!reduce) {
-  // smooth wheel scrolling, same feel as the Riviera site (lerp 0.1)
+  // smooth wheel scrolling, a soft, inertial feel (lerp 0.1)
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';
   s.onload = () => {
@@ -333,8 +333,13 @@ if (!reduce) {
 }
 
 
-// ---------- Riviera-style headings: section label above, last words in the neon gradient ----------
-const EYEBROW = { 'v-dashboard': 'Dashboard · Live', 'v-scan-poc': 'Counter · Event POCs', 'v-scan-rep': 'Counter · Club volunteers', 'v-records': 'Records · Registers', 'v-club-details': 'Club · Details', 'v-setup': 'Organiser · Settings', 'v-sign-in': 'R&R EXPO · Access', 'v-od-lookup': 'Students · OD lookup' };
+// ---------- headings: section label above, last words in the neon gradient ----------
+const EYEBROW = ({
+  hub: { 'v-sign-in': 'R&R · Access', 'v-home': 'R&R · Portals', 'v-my-code': 'R&R · My code' },
+  od: { 'v-dashboard': 'Dashboard · Live', 'v-scan-poc': 'Counter · Event POCs', 'v-scan-rep': 'Counter · Club volunteers', 'v-records': 'Records · Registers', 'v-club-details': 'Club · Details', 'v-setup': 'Organiser · Settings', 'v-od-lookup': 'Students · OD lookup' },
+  tg: { 'v-dashboard': 'Dashboard · Live', 'v-scan': 'Counter · Meal check', 'v-records': 'Records · Served', 'v-log': 'Activity · Log', 'v-setup': 'Organiser · Settings' },
+  admin: { 'v-people': 'Admin · Codes', 'v-log': 'Admin · Activity log' }
+})[document.body.dataset.page] || {};
 function dressHeadings() {
   for (const [id, label] of Object.entries(EYEBROW)) {
     const v = document.getElementById(id); if (!v) continue;
@@ -379,13 +384,14 @@ const SPOTS = [
 const deco = document.createElement('div'); deco.className = 'deco'; deco.setAttribute('aria-hidden', 'true');
 deco.innerHTML = SPOTS.map(([k, x, y, s, r0, r1, d, g], i) => `<i style="left:${x}%;top:${y}%;--s:${s}px;--r0:${r0};--r1:${r1};--d:${d}s;--g:${g};animation-delay:-${(i * 1.3).toFixed(1)}s">${DECO[k]}</i>`).join('');
 document.body.prepend(deco);
-const decoView = () => { const v = (location.hash || '').replace('#', '').split('?')[0]; const R = document.documentElement; R.classList.toggle('deco-off', v === 'scan-poc' || v === 'scan-rep'); R.classList.toggle('hero-sm', ['records', 'setup', 'club-details'].includes(v)); };
+const listOf = k => (document.body.dataset[k] || '').split(/\s+/).filter(Boolean);
+const decoView = () => { const v = (location.hash || '').replace('#', '').split('?')[0]; const R = document.documentElement; R.classList.toggle('deco-off', listOf('quiet').includes(v)); R.classList.toggle('hero-sm', listOf('small').includes(v)); };
 decoView(); addEventListener('hashchange', decoView);
 // gentle parallax: decorations drift a little as the page scrolls
 if (!reduce) { let dq = 0; addEventListener('scroll', () => { if (dq) return; dq = requestAnimationFrame(() => { dq = 0; deco.style.transform = `translate3d(0,${(-scrollY * 0.06).toFixed(1)}px,0)`; }); }, { passive: true }); }
 
 
-// ---------- the page reacts to the mouse, like the Riviera site ----------
+// ---------- the page reacts to the mouse, like a club light show ----------
 if (!reduce) {
   // click anywhere: a neon ring bursts out with a few sparks (the disco ball also spins faster)
   const ZC = ['#00f5ff', '#ff007f', '#b8ff00', '#ffea00'];
@@ -404,7 +410,7 @@ if (!reduce) {
 
   if (!touch) {
     // magnetic buttons, menu links and logo: they lean toward the cursor and spring back
-    const MAG = 'button.pri,nav a,.rlogo,#fxBtn,#signOut,.rtabs button';
+    const MAG = 'button.pri,nav a,.rmark,#fxBtn,#signOut,.homeb,.rtabs button';
     const mags = new Map(); let magRaf = 0, magLast = 0, magEl = null;
     const magLoop = now => {
       const dt = magLast ? Math.min(now - magLast, 50) : 16.7; magLast = now; const k = 1 - Math.pow(0.0008, dt / 1000); let busy = false;
@@ -422,7 +428,7 @@ if (!reduce) {
       if (!el || el.disabled) return;
       magEl = el; let s = mags.get(el); if (!s) { s = { x: 0, y: 0, tx: 0, ty: 0 }; mags.set(el, s); }
       const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const f = el.classList.contains('rlogo') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
+      const f = el.classList.contains('rmark') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
     }, { passive: true });
 
     // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close

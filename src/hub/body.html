@@ -1,0 +1,35 @@
+<div class="banner" id="bDB"></div>
+<main class="wrap">
+<!--hero-->
+
+<section class="view" id="v-sign-in">
+ <div class="lk">
+  <h2>Sign in</h2>
+  <p class="mute">Enter your code. Organisers and managers have a personal code; coordinators use the coordinator code and type their name when they open a portal. Each laptop stays signed in for 30 days.</p>
+  <p class="ferr" id="siWhy"></p>
+  <label for="siPass">Code</label>
+  <input id="siPass" type="password" autocomplete="current-password" style="font-size:20px;letter-spacing:.1em;text-transform:none">
+  <div class="rowbtn"><button class="pri" id="siGo">Sign in</button><a href="od/#od-lookup">Students: check your OD</a></div>
+  <p class="ferr" id="siErr"></p>
+ </div>
+</section>
+
+<section class="view" id="v-home">
+ <h2>Choose a portal</h2>
+ <p class="mute" id="hoWho"></p>
+ <p class="ferr" id="hoDenied"></p>
+ <div class="ptiles" id="hoTiles"></div>
+</section>
+
+<section class="view" id="v-my-code">
+ <div class="lk">
+  <h2>Change my code</h2>
+  <p class="mute" id="mcNote"></p>
+  <label for="mcOld">Current code</label><input id="mcOld" type="password" autocomplete="current-password">
+  <label for="mcNew">New code (6 or more characters)</label><input id="mcNew" type="password" autocomplete="new-password">
+  <label for="mcNew2">New code again</label><input id="mcNew2" type="password" autocomplete="new-password">
+  <div class="rowbtn"><button class="pri" id="mcGo">Change my code</button><a href="#home">Back to the portals</a></div>
+  <p class="small" id="mcMsg"></p>
+ </div>
+</section>
+</main>

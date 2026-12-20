@@ -1,62 +1,18 @@
-/* ---------- config ---------- */
-const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__';
-const FN_URL=SB_URL+'/functions/v1/sheet';
-const $=s=>document.querySelector(s);
-const $$=s=>[...document.querySelectorAll(s)];
-const H=(el,html)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==html){el.innerHTML=html;el._h=html;fitAll(el)}};
-// shrink big numbers so every digit stays inside its box, however large the count gets
-function fitOne(b){if(!b.isConnected||!b.offsetParent)return;b.style.fontSize='';const box=b.parentElement;const cs=getComputedStyle(box);
- const avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(!(avail>0))return;
- let fs=parseFloat(getComputedStyle(b).fontSize);const min=14;let n=0;
- while(b.scrollWidth>avail+0.5&&fs>min&&n++<40){fs=Math.max(min,fs*Math.min(0.97,avail/b.scrollWidth));b.style.fontSize=fs+'px'}}
-function fitAll(root){(root||document).querySelectorAll('.tile b, .big').forEach(fitOne)}
-let fitT=0;const refit=()=>{clearTimeout(fitT);fitT=setTimeout(()=>fitAll(),60)};
-window.addEventListener('resize',refit);window.addEventListener('hashchange',()=>setTimeout(()=>fitAll(),30));
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAll());
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* ===== EXPO OD portal (helpers, sign-in, modal and log come from shared/core.js) ===== */
 const VIT=/^\d{2}[A-Z]{3,4}\d{4,5}$/;
 const manualId=(c,e,r)=>'m'+h53(lkey(c)+'|'+lkey(e)+'|'+r);
 const cleanReg=raw=>{const s=regOf(raw);const m=s.match(/\d{2}[A-Z]{3,4}\d{4,5}/);return m?m[0]:s};
-const p2=n=>String(n).padStart(2,'0');
-const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${d.toLocaleString('en-IN',{month:'short'})} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
-const fmtX=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
-const ago=ts=>{if(!ts)return'never';const s=Math.round((Date.now()-ts)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
-const opName=()=>norm($('#opName').value)||'Unnamed counter';
-const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-$('#opName').value=ls.get('od_op')||'';
-$('#opName').addEventListener('change',()=>ls.set('od_op',$('#opName').value));
-
-let sb=null,chan=null,TOKEN=ls.get('od_token'),readOnly=false;
-const ROLE={write:false,admin:false,known:false};
+let chan=null;
 let CFG=null,ED=null,EDS={},viewEd=null,PUB=null;
 const S={assign:new Map(),poc:new Map(),rep:new Map(),manual:new Map(),logs:[],sync:null,syncLoaded:false};
 let D={clubs:new Map(),list:[],byReg:new Map(),orphPoc:[],t:{},manByEk:new Map()};
 const isArchived=()=>!!(CFG&&ED&&ED!==CFG.edition);
 const edName=id=>((CFG&&CFG.editions||[]).find(e=>e.id===id)||{}).name||(PUB&&PUB.edition===id&&PUB.name)||id||'';
 
-let toastT;
-function toast(msg,ms=3200){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
-
-/* ---------- API ---------- */
-class ApiError extends Error{constructor(m,code){super(m);this.code=code}}
-async function rpc(fn,args){
- if(!sb)throw new ApiError('Not connected to the database yet.','offline');
- let res;for(let i=0;i<3;i++){try{res=await sb.rpc(fn,args);break}catch(e){if(i===2)throw new ApiError('Network problem. Check the internet connection and try again.','network');await sleep(400*(i+1))}}
- const {data,error}=res;
- if(error){const m=String(error.message||'').replace(/^(AUTH|ADMIN|ARCHIVED): /,'');
-  if(/^AUTH/.test(error.message||'')){signedOut('Your session ended. Sign in again.');throw new ApiError(m,'auth')}
-  if(error.code==='PGRST301'||/fetch/i.test(error.message||''))throw new ApiError('Network problem. Check the internet connection and try again.','network');
-  throw new ApiError(m||'Database error',error.code)}
- return data;
-}
-async function fn(body){const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({...body,token:TOKEN})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.error)throw new Error(j.error||('Sheet service error '+r.status));return j}
 function nudge(){try{chan&&chan.send({type:'broadcast',event:'changed',payload:{ed:ED}})}catch(e){}}
-function logEv(o){if(!TOKEN||!ED||isArchived())return;logQ.push({...o,by:opName()});clearTimeout(logT);logT=setTimeout(flushLog,400)}
-let logQ=[],logT=0;async function flushLog(){const q=logQ.splice(0,50);if(!q.length)return;try{await rpc('od_log',{p_token:TOKEN,p_ed:ED,p_entries:q});poll()}catch(e){}}
-
-function setConn(state,txt){$('#conn').className='conn '+state;$('#connT').textContent=txt}
-function dbBanner(msg){const b=$('#bDB');b.textContent=msg||'';b.classList.toggle('show',!!msg)}
+// scans the page rejects before calling the database still go in the log
+function logEv(o){if(!TOKEN||!ED||isArchived())return;rrLog(o.action||(o.result==='error'?'rejected':o.result),o.msg,o)}
+function logEdOf(){return ED}
 
 /* ---------- volunteer allotment ---------- */
 const defLimit=()=>Number.isFinite(+EDS.repLimit)&&EDS.repLimit!==''&&EDS.repLimit!=null?Math.max(0,Math.floor(+EDS.repLimit)):2;
@@ -107,7 +63,7 @@ async function poll(){
   const st=await rpc('od_state',{p_token:TOKEN,p_ed:want||ED||'',p_since:since});
   const first=since===0;
   const sig=JSON.stringify([st.assign,st.od,st.rep,st.tomb,st.edition,st.sync,st.config,st.logs.length&&st.logs[0]]);const changed=first||sig!==lastSig;lastSig=sig;
-  if(st.role){ROLE.admin=st.role==='admin';ROLE.write=true;ROLE.known=true;applyRole()}
+  if(st.role&&(!ME||st.role!==ME.role)){ME={role:st.role,name:st.name};showMe();applyRole()}
   CFG=st.config;
   if(!want&&CFG.edition&&ED&&CFG.edition!==ED){ED=CFG.edition;resetState();polling=false;edUI();return poll()}
   if(!ED||first){ED=st.ed}
@@ -127,35 +83,24 @@ async function poll(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
 
-async function start(){
- if(!window.supabase){setConn('off','Offline');dbBanner('Could not load the database library. Check the internet connection and reload.');return}
- sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
- try{chan=sb.channel('od-changes');chan.on('broadcast',{event:'changed'},()=>poll()).subscribe()}catch(e){}
- try{PUB=await rpc('od_public',{});edUI()}catch(e){}
- if(TOKEN){const r=await rpc('od_whoami',{p_token:TOKEN}).catch(()=>null);if(!r){TOKEN=null;ls.del('od_token')}else{ROLE.admin=r==='admin';ROLE.write=true}}
- ROLE.known=true;applyRole();
- if(TOKEN){setConn('warn','Connecting');route();poll()}else{setConn('warn','Not signed in');if(!['od-lookup','sign-in'].includes(location.hash.slice(1)))location.hash='sign-in';else route()}
-}
 function applyRole(){
  const inn=!!TOKEN;
- for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-admin')&&!ROLE.admin);
- $('#signOut').hidden=!inn;$('#roleT').textContent=inn?(ROLE.admin?'Organiser':'Coordinator'):'';if(inn&&!ROLE.admin&&ADMINV.includes(view))route();
- $('#sconn').style.display=inn?'':'none';$('#opName').style.display=inn?'':'none';
- $('#lkLink').textContent=location.origin+location.pathname+'#od-lookup';
- const co=inn&&!ROLE.admin;$('#lkSub').textContent=co?'Type a registration number to see the ODs issued to that student in the live expo.':inn?'Type a registration number to see every OD issued to that student, expo by expo.':'Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.';
+ for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-staff')&&!isStaff())||(a.hasAttribute('data-org')&&!isOrg());
+ if(inn&&!allowed(view))route();
+ $('#sconn').style.display=inn?'':'none';
+ $('#lkLink').textContent=location.origin+location.pathname.replace(/od\/(index\.html)?$/,'')+'#od-lookup';
+ $('#lkSub').textContent=isCoord()?'Type a registration number to see the ODs issued to that student in the live expo.':inn?'Type a registration number to see every OD issued to that student, expo by expo.':'Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.';
+ $('#manBtn').hidden=!isStaff();
  if(lastLk&&$('#lkRes').innerHTML)drawLookup();
 }
-function signedOut(msg){TOKEN=null;ls.del('od_token');ROLE.admin=false;ROLE.write=false;resetState();ED=null;CFG=null;locked=true;applyRole();syncScanInputs();setConn('warn','Not signed in');if(msg)$('#siErr').textContent=msg;location.hash='sign-in'}
-async function signIn(){
- const p=$('#siPass').value;if(!p){$('#siErr').textContent='Enter the passcode.';return}
- $('#siGo').disabled=true;$('#siErr').textContent='';
- try{const r=await rpc('od_login',{p_pass:p});if(r.error){$('#siErr').textContent=r.error;return}
-  TOKEN=r.token;ls.set('od_token',TOKEN);ROLE.admin=r.role==='admin';ROLE.write=true;$('#siPass').value='';applyRole();setConn('warn','Connecting');
-  location.hash=ROLE.admin?'dashboard':'scan-poc';route();poll();
- }catch(e){$('#siErr').textContent=e.message}finally{$('#siGo').disabled=false}
+function onSignedOut(msg){resetState();ED=null;CFG=null;locked=true;syncScanInputs();go(signInUrl(msg))}
+async function startOD(){
+ try{chan=sb.channel('od-changes');chan.on('broadcast',{event:'changed'},()=>poll()).subscribe()}catch(e){}
+ try{PUB=await rpc('od_public',{});edUI()}catch(e){}
+ applyRole();setConn('warn','Connecting');
+ if(!location.hash||location.hash==='#')location.hash=isStaff()?'dashboard':'scan-poc';
+ route();poll();
 }
-$('#siGo').addEventListener('click',signIn);$('#siPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();signIn()}});
-$('#signOut').addEventListener('click',async()=>{const t=TOKEN;signedOut('');if(t)rpc('od_logout',{p_token:t}).catch(()=>{})});
 
 let locked=true;
 function unlock(){locked=false;syncScanInputs();maybeSheetPopup()}
@@ -173,16 +118,18 @@ function openEdition(id){viewEd=id&&CFG&&id!==CFG.edition?id:null;ED=viewEd||(CF
  edUI();derive();render();poll()}
 
 /* ---------- routing ---------- */
-const VIEWS=['dashboard','scan-poc','scan-rep','records','club-details','setup','od-lookup','sign-in'];
-const ADMINV=['dashboard','records','club-details','setup'];
+const VIEWS=['dashboard','scan-poc','scan-rep','records','club-details','setup','od-lookup'];
+// coordinators: scanning screens and the lookup only; managers: everything except Settings
+const STAFFV=['dashboard','records','club-details'],ORGV=['setup'];
+const allowed=v=>!TOKEN?v==='od-lookup':ORGV.includes(v)?isOrg():STAFFV.includes(v)?isStaff():true;
 let view='dashboard';
-function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h=ROLE.admin?'dashboard':'scan-poc';
- if(ROLE.known&&!TOKEN&&!['od-lookup','sign-in'].includes(h))h='sign-in';
- if(ADMINV.includes(h)&&ROLE.known&&TOKEN&&!ROLE.admin)h='scan-poc';
+function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h=isStaff()?'dashboard':'scan-poc';
+ if(!TOKEN)h='od-lookup';
+ if(!allowed(h))h='scan-poc';
  view=h;for(const v of VIEWS)$('#v-'+v).classList.toggle('on',v===view);for(const a of $$('#nav a'))a.classList.toggle('on',a.dataset.v===view);render();
  if(view==='scan-poc'){focusScan('poc');maybeSheetPopup()}if(view==='scan-rep')focusScan('rep');if(view==='od-lookup')setTimeout(()=>$('#lkIn').focus(),30);if(view==='sign-in')setTimeout(()=>$('#siPass').focus(),30)}
 addEventListener('hashchange',route);
-function render(){({'dashboard':rDash,'scan-poc':()=>rPane('poc'),'scan-rep':()=>rPane('rep'),'records':rRecords,'club-details':rClubDetails,'setup':rSetup,'od-lookup':()=>{},'sign-in':()=>{}}[view]||rDash)()}
+function render(){({'dashboard':rDash,'scan-poc':()=>rPane('poc'),'scan-rep':()=>rPane('rep'),'records':rRecords,'club-details':rClubDetails,'setup':rSetup,'od-lookup':()=>{}}[view]||rDash)()}
 
 /* ---------- data status + popup ---------- */
 const STALE=15*60*1000;
@@ -195,10 +142,10 @@ function sheetStatus(){
  $('#sconnT').textContent=st==='none'?'POC data: not uploaded':'POC data uploaded '+ago(s.okAt);
  const b=$('#bSheet');let msg='';
  if(isArchived())msg='';
- else if(st==='none')msg='The POC Excel file has not been uploaded yet. '+(ROLE.admin?'':'Ask the organisers to upload it. ')+'POCs can still be added manually.';
+ else if(st==='none')msg='The POC Excel file has not been uploaded yet. '+(isOrg()?'':'Ask the organisers to upload it. ')+'POCs can still be added manually.';
  else if(st==='error')msg=`The Google Sheet could not be read on the last try (${s.err||'error'}). Showing data from ${ago(s.okAt)}. POCs missing from it can be added manually.`;
  else if(st==='stale')msg=`POC data was last read from the Google Sheet ${ago(s.okAt)}. Recent changes in the sheet may be missing.`;
- b.innerHTML=msg?esc(msg)+(ROLE.admin?' <a href="#setup">Upload it in Settings</a>':''):'';b.classList.toggle('show',!!msg);
+ b.innerHTML=msg?esc(msg)+(isOrg()?' <a href="#setup">Upload it in Settings</a>':''):'';b.classList.toggle('show',!!msg);
 }
 setInterval(sheetStatus,30000);
 let popShownFor='';
@@ -207,8 +154,8 @@ function maybeSheetPopup(){
  const key=ED+'|'+st+'|'+(S.sync&&S.sync.okAt||0);if(popShownFor===key)return;popShownFor=key;
  const s=S.sync;
  openModal({title:'POC data is not available',cls:'bad',
-  body:`<p style="margin-top:0">${st==='none'?'The POC Excel file has not been uploaded yet, so scans cannot be matched to events.':st==='error'?`The Google Sheet could not be read just now (${esc(s.err||'error')}). Scans are matched against the copy from ${esc(ago(s.okAt))}.`:`The POC list was last read from the Google Sheet ${esc(ago(s.okAt))}. Students added to the sheet since then will not be found.`}</p><p>You can still issue a POC OD by adding the student manually. Manual entries go to the separate Manual POC register.</p>`,
-  buttons:[{label:'Continue scanning',onClick:closeModal},{label:'Add a POC manually',cls:'pri',onClick:()=>{closeModal();openManual({})}}]});
+  body:`<p style="margin-top:0">${st==='none'?'The POC Excel file has not been uploaded yet, so scans cannot be matched to events.':st==='error'?`The Google Sheet could not be read just now (${esc(s.err||'error')}). Scans are matched against the copy from ${esc(ago(s.okAt))}.`:`The POC list was last read from the Google Sheet ${esc(ago(s.okAt))}. Students added to the sheet since then will not be found.`}</p><p>${isStaff()?'You can still issue a POC OD by adding the student manually. Manual entries go to the separate Manual POC register.':'A student who is not found can be added manually by a manager or an organiser.'}</p>`,
+  buttons:isStaff()?[{label:'Continue scanning',onClick:closeModal},{label:'Add a POC manually',cls:'pri',onClick:()=>{closeModal();openManual({})}}]:[{label:'Continue scanning',cls:'pri',onClick:closeModal}]});
 }
 
 /* ---------- dashboard ---------- */
@@ -263,7 +210,7 @@ makeCombo('cd',$('#cdCb'),c=>pickClub('cd',c));
 
 /* ---------- scan inputs ---------- */
 const scanEl={poc:$('#pocIn'),rep:$('#repIn')};
-function syncScanInputs(){const off=locked||readOnly||isArchived()||!TOKEN;for(const k of ['poc','rep']){const ok=!off&&!!sel[k];scanEl[k].disabled=!ok;scanEl[k].placeholder=!TOKEN?'Sign in first':isArchived()?'Archived expo (read only)':locked?'Waiting for database':sel[k]?'Scan or type reg. no.':'Select a club first'}
+function syncScanInputs(){const off=locked||isArchived()||!TOKEN;for(const k of ['poc','rep']){const ok=!off&&!!sel[k];scanEl[k].disabled=!ok;scanEl[k].placeholder=!TOKEN?'Sign in first':isArchived()?'Archived expo (read only)':locked?'Waiting for database':sel[k]?'Scan or type reg. no.':'Select a club first'}
  $('#manBtn').disabled=off}
 function focusScan(k){if(modalOn)return;const el=scanEl[k];if(!el.disabled)setTimeout(()=>{if(!modalOn&&document.activeElement!==combos[k].inp)el.focus()},30);else if(!sel[k]&&!locked&&!isArchived())setTimeout(()=>{if(!modalOn&&(view==='scan-poc'||view==='scan-rep'))combos[k].inp.focus()},30)}
 function setRes(k,cls,title,detail){const el=$('#'+k+'Res');el.className='result '+(cls==='idle'?'':cls);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');el.innerHTML=`<div class="t">${esc(title)}</div><div class="d">${detail||''}</div>`;return el}
@@ -291,24 +238,8 @@ document.addEventListener('keydown',e=>{
  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!scanEl[k].disabled){e.preventDefault();scanEl[k].focus();scanEl[k].value+=e.key}
 });
 
-/* ---------- modal ---------- */
-let modalOn=false,mCancel=null,mBuf='',mLastChar=0;
-function openModal({title,cls,body,buttons,onCancel}){
- modalOn=true;mCancel=onCancel||null;mBuf='';
- $('#mHd').className='hd '+(cls||'neu');$('#mHd').textContent=title;$('#mBd').innerHTML=body;
- const ft=$('#mFt');ft.innerHTML='';
- for(const b of buttons||[]){const el=document.createElement('button');el.textContent=b.label;if(b.cls)el.className=b.cls;el.addEventListener('click',()=>{if(Date.now()-mLastChar<350)return;b.onClick(el)});ft.appendChild(el)}
- $('#modal').classList.add('on');setTimeout(()=>{const f=$('#mBd').querySelector('[data-autofocus]');(f||$('#dlg')).focus()},20);
-}
-function closeModal(){modalOn=false;$('#modal').classList.remove('on');mCancel=null;const k=view==='scan-poc'?'poc':view==='scan-rep'?'rep':null;if(k){pump(k);focusScan(k)}}
-document.addEventListener('keydown',e=>{
- if(!modalOn)return;
- const inField=e.target&&e.target.closest&&e.target.closest('#mBd input,#mBd textarea');
- if(e.key==='Escape'){e.preventDefault();const c=mCancel;closeModal();if(c)c();return}
- if(inField)return;
- if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){mBuf+=e.key;mLastChar=Date.now();e.preventDefault();return}
- if(e.key==='Enter'){if(mBuf.length>=4){e.preventDefault();toast(`Scan ${cleanReg(mBuf)} ignored. Answer the popup first, then scan again.`,4500);mBuf='';return}mBuf='';if(Date.now()-mLastChar<350)e.preventDefault()}
-},true);
+/* ---------- after a popup closes, carry on with queued scans ---------- */
+modalHook=()=>{const k=view==='scan-poc'?'poc':view==='scan-rep'?'rep':null;if(k){pump(k);focusScan(k)}};
 
 /* ---------- POC scanning ---------- */
 function whoFor(a,reg){return reg&&reg===a.odReg&&a.odReg!==a.reg?(a.odName||a.name):a.name}
@@ -321,6 +252,9 @@ async function pocScan(reg){
   setRes('poc','bad','Not in the POC data',`<b class="mono">${esc(reg)}</b> is not listed as a POC or OD person for any event.`);
   addRecent('poc','bad',reg,'not in data');logEv({kind:'poc',club:club.name,reg,result:'error',msg:'Registration number not found in the POC data'});
   const s=S.sync;
+  if(!isStaff()){openModal({title:'Not in the POC list',cls:'bad',
+   body:`<p style="margin-top:0"><b class="mono">${esc(reg)}</b> is not in the POC list for any club${s&&s.okAt?` (list uploaded ${esc(ago(s.okAt))})`:''}.</p><p>No OD was issued. Ask a manager or an organiser to add this student manually.</p>`,
+   buttons:[{label:'OK',cls:'pri',onClick:closeModal}]});return}
   openModal({title:'Data not found',cls:'bad',
    body:`<p style="margin-top:0"><b class="mono">${esc(reg)}</b> is not in the POC data for any club. The data may not have this student yet${s&&s.okAt?` (last loaded ${esc(ago(s.okAt))})`:''}.</p><p>If this student is the POC for an event of <b>${esc(club.name)}</b>, add them manually and issue the OD. The entry goes to the Manual POC register.</p>`,
    buttons:[{label:'Cancel',onClick:closeModal},{label:'Add manually',cls:'pri',onClick:()=>{closeModal();openManual({club:club.name,reg})}}]});
@@ -343,7 +277,7 @@ async function pocScan(reg){
 }
 async function issuePoc(a,reg){
  setRes('poc','idle','Issuing…',pocDetail(a,reg));
- const r=await rpc('od_issue_poc',{p_token:TOKEN,p_ed:ED,p_aid:a.id,p_reg:reg,p_by:opName()});
+ const r=await rpc('od_issue_poc',{p_token:TOKEN,p_ed:ED,p_aid:a.id,p_reg:reg,p_by:WHO});
  if(r.dup){const d=r.dup;setRes('poc','bad','Duplicate: OD already issued',pocDetail(a,reg,`<dt>Issued</dt><dd>${esc(fmt(d.ts))} to ${esc(d.name)} (${esc(d.reg)})${d.src==='manual'?' by manual entry':''}, counter ${esc(d.by||'')}</dd>`));addRecent('poc','bad',reg,'already issued · '+a.event);poll();return}
  putOd(r.rec);derive();render();nudge();poll();
  setRes('poc','ok','OD issued',pocDetail(a,reg,`<dt>Time</dt><dd>${esc(fmt(r.ok))}</dd>`));addRecent('poc','ok',reg,whoFor(a,reg)+' · '+a.event);
@@ -353,7 +287,8 @@ async function issuePoc(a,reg){
 $('#manBtn').addEventListener('click',()=>openManual({club:sel.poc?sel.poc.name:''}));
 function eventsOf(clubName){const c=D.clubs.get(clubKey(clubName));return c?c.assigns:[]}
 function openManual(pre){
- if(locked||readOnly||isArchived()||!TOKEN){toast('Sign in and wait for the database first.');return}
+ if(locked||isArchived()||!TOKEN){toast('Sign in and wait for the database first.');return}
+ if(!isStaff()){toast('Only managers and organisers can add a POC manually.');return}
  openModal({title:'Add a POC manually',cls:'man',
   body:`<p style="margin-top:0" class="small">For a student who is not in the POC data yet. The OD is recorded in the Manual POC register, separate from the main register. One OD per event.</p>
   <label for="mfClub">Club name</label><input id="mfClub" list="dlClubs" value="${esc(pre.club||'')}" ${pre.club?'':'data-autofocus'} autocomplete="off">
@@ -385,7 +320,7 @@ async function submitManual(btn){
  btn.disabled=true;err('');
  try{
   const ek=eventKey(f.club,f.event),id=manualId(f.club,f.event,f.reg),ck=clubKey(f.club);
-  const r=await rpc('od_issue_manual',{p_token:TOKEN,p_ed:ED,p_ek:ek,p_ck:ck,p_mid:id,p_club:f.club,p_event:f.event,p_name:f.name,p_reg:f.reg,p_mobile:f.mobile,p_in_sheet:!!ev,p_by:opName()});
+  const r=await rpc('od_issue_manual',{p_token:TOKEN,p_ed:ED,p_ek:ek,p_ck:ck,p_mid:id,p_club:f.club,p_event:f.event,p_name:f.name,p_reg:f.reg,p_mobile:f.mobile,p_in_sheet:!!ev,p_by:WHO});
   if(r.dup){btn.disabled=false;const d=r.dup;return err(`Not saved: this event's POC OD was already issued to ${d.name} (${d.reg}) on ${fmt(d.ts)}${d.src==='manual'?' by manual entry':''}.`)}
   putOd(r.rec);derive();render();nudge();poll();
   closeModal();
@@ -396,7 +331,7 @@ async function submitManual(btn){
 
 /* ---------- volunteer scanning ---------- */
 const catName=c=>c==='Standard'?'Allotted':'Additional';
-async function repCall(club,reg,confirm){const m=(D.byReg.get(reg)||[])[0];return rpc('od_issue_rep',{p_token:TOKEN,p_ed:ED,p_ck:club.ck,p_club:club.name,p_reg:reg,p_name:m?whoFor(m,reg):'',p_confirm:confirm,p_by:opName()})}
+async function repCall(club,reg,confirm){const m=(D.byReg.get(reg)||[])[0];return rpc('od_issue_rep',{p_token:TOKEN,p_ed:ED,p_ck:club.ck,p_club:club.name,p_reg:reg,p_name:m?whoFor(m,reg):'',p_confirm:confirm,p_by:WHO})}
 async function repScan(reg){
  const club=sel.rep;if(!club)return;
  if(!/^[A-Z0-9]{5,15}$/.test(reg)){setRes('rep','bad','Invalid registration number',`"${esc(reg)}" does not look like a registration number. Scan again or type it.`);addRecent('rep','bad',reg||'?','invalid');logEv({kind:'rep',club:club.name,reg,result:'error',msg:'Invalid registration number'});return}
@@ -484,10 +419,10 @@ function rRecords(){
   const cn=ck?(D.clubs.get(ck)||{}).name:'';
   rows=S.logs.filter(l=>(!f||l.result===f)&&(!cn||l.club===cn)&&(!q||lkey((l.reg||'')+' '+(l.club||'')+' '+(l.msg||'')).includes(q)));
   const cls={success:'ok',warning:'add',pending:'add',error:'bad',cancelled:'pend',removed:'bad',sync:'man',setup:'man'};
-  H(head,'<tr><th>Time</th><th>Club</th><th>Reg. no.</th><th>Result</th><th>Detail</th><th>By</th></tr>');
-  html=rows.map(l=>`<tr><td class="small">${esc(fmt(l.ts))}</td><td>${esc(l.club||'')}</td><td class="mono">${esc(l.reg||'')}</td><td><span class="chip ${cls[l.result]||'pend'}">${esc(l.result)}</span></td><td>${esc(l.msg||'')}</td><td class="small">${esc(l.by||'')}</td></tr>`).join('');
+  H(head,'<tr><th>Time</th><th>Club</th><th>Reg. no.</th><th>Action</th><th>Detail</th><th>By</th></tr>');
+  html=rows.map(l=>`<tr><td class="small">${esc(fmt(l.ts))}</td><td>${esc(l.club||'')}</td><td class="mono">${esc(l.reg||'')}</td><td><span class="chip ${cls[l.result]||'pend'}">${esc(l.action||l.result)}</span></td><td>${esc(l.msg||'')}</td><td class="small">${esc(l.by||'')}${l.role?`<div class="mute">${esc(ROLE_NAME[l.role]||l.role)}</div>`:''}</td></tr>`).join('');
  }
- $('#rcCount').textContent=`${rows.length} row${rows.length===1?'':'s'}${RT==='log'?' (newest 400 kept on screen)':''}`;
+ $('#rcCount').textContent=`${rows.length} row${rows.length===1?'':'s'}${RT==='log'?` (this expo's newest 400 on screen${isOrg()?'; the full log of every portal is in Admin':'; managers see manager and coordinator entries'})`:''}`;
  H(body,html||`<tr><td colspan="8" class="mute">Nothing here yet.</td></tr>`);
 }
 $('#rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
@@ -501,7 +436,7 @@ $('#rcTbl').addEventListener('click',e=>{
   buttons:[{label:'Keep it',onClick:closeModal},{label:'Remove',cls:'dan',onClick:async btn=>{
    const why=norm($('#rmWhy').value);if(!why){$('#rmErr').textContent='Enter a reason.';return}
    btn.disabled=true;
-   try{const r=await rpc('od_remove',{p_token:TOKEN,p_ed:ED,p_kind:kind,p_key:key,p_reason:why,p_by:opName()});
+   try{const r=await rpc('od_remove',{p_token:TOKEN,p_ed:ED,p_kind:kind,p_key:key,p_reason:why,p_by:WHO});
     if(kind==='rep')S.rep.delete(key);else{S.poc.delete(key);for(const [k2,m] of S.manual)if(m.ek===key)S.manual.delete(k2)}
     closeModal();derive();render();nudge();poll();toast(r.gone?'That record was already removed':'Removed');
    }catch(e){btn.disabled=false;$('#rmErr').textContent='Could not remove: '+e.message}
@@ -520,20 +455,17 @@ function rUploadStatus(){
 }
 
 /* ---------- setup ---------- */
-const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',exceljs:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'};
-const libP={};
-function loadLib(n){return libP[n]||(libP[n]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[n];s.onload=res;s.onerror=()=>{libP[n]=null;rej(new Error('Could not load the spreadsheet library. Check the connection and try again.'))};document.head.appendChild(s)}))}
-async function settings(patch){const e=await rpc('od_settings',{p_token:TOKEN,p_ed:ED,p_patch:patch,p_by:opName()});EDS=e;derive();render();edUI();nudge();poll();return e}
+async function settings(patch){const e=await rpc('od_settings',{p_token:TOKEN,p_ed:ED,p_patch:patch,p_by:WHO});EDS=e;derive();render();edUI();nudge();poll();return e}
 let setupEd=null,saEmail=null;
 function rSetup(){
- if(!ROLE.admin)return;
+ if(!isOrg())return;
  const c=CFG||{editions:[]};
  if(setupEd!==ED&&ED&&EDS.id){setupEd=ED;$('#edName').value=EDS.name||edName(ED)||'';$('#repLimit').value=defLimit();for(const r of $$('input[name=rmode]'))r.checked=r.value===repMode()}
  const arch=isArchived();
  $('#edTbl tbody').innerHTML=(c.editions||[]).slice().reverse().map(e=>`<tr><td><b>${esc(e.name)}</b></td><td class="small">${esc(fmt(e.createdAt))}</td><td>${e.id===c.edition?'<span class="chip ok">Current</span>':'<span class="chip pend">Archived</span>'}${e.id===ED&&e.id!==c.edition?' <span class="chip man">Viewing</span>':''}</td><td>${e.id!==ED?`<button class="sm ghost" data-view-ed="${esc(e.id)}">${e.id===c.edition?'Back to current':'View (read only)'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">No expo yet.</td></tr>';
  limPreview();
  rUploadStatus();
- for(const b of $$('#v-setup button,#v-setup input,#v-setup select,#v-setup textarea'))if(!b.dataset.viewEd&&!b.closest('#pcSave')&&!['pcCounter','pcAdmin','pcSave'].includes(b.id))b.disabled=arch;
+ for(const b of $$('#v-setup button,#v-setup input,#v-setup select,#v-setup textarea'))if(!b.dataset.viewEd)b.disabled=arch;
  $('#edNew').disabled=arch;
  if(arch)$('#limMsg').textContent='Archived expos are read only.';
 }
@@ -558,19 +490,14 @@ $('#limSave').addEventListener('click',async()=>{
  try{await settings({repLimit:m,repMode:mode,repOverrides:{},repOverrideNames:{},logMsg:`Volunteer allotment set to ${label(mode)} with m = ${m}`});
   $('#limMsg').textContent='Saved. Counters use the new allotment from their next scan.';limPreview()}catch(e){$('#limMsg').textContent='Could not save: '+e.message}
 });
-$('#pcSave').addEventListener('click',async()=>{const c=$('#pcCounter').value,a=$('#pcAdmin').value,m=$('#pcMsg');
- if(!c&&!a){m.textContent='Type a new passcode in either box.';return}
- if(c&&c.length<6){m.textContent='The counter passcode needs at least 6 characters.';return}
- if(a&&a.length<8){m.textContent='The organiser passcode needs at least 8 characters.';return}
- try{await rpc('od_set_passcodes',{p_token:TOKEN,p_counter:c||null,p_admin:a||null,p_by:opName()});$('#pcCounter').value=$('#pcAdmin').value='';m.textContent='Saved. Tell the counters the new passcode; laptops using the old one will be asked to sign in again.';poll()}catch(e){m.textContent='Could not save: '+e.message}});
 /* new expo */
 $('#edNew').addEventListener('click',()=>{
  openModal({title:'Start a new expo',cls:'neu',
-  body:`<p style="margin-top:0">Counters will start from zero with the new expo's POC data. <b>${esc(edName(ED))}</b> is archived: its records stay in the database and can be viewed and exported from Setup at any time.</p><p>Download this expo's workbook first so you have a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Riviera'27 Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
+  body:`<p style="margin-top:0">Counters will start from zero with the new expo's POC data. <b>${esc(edName(ED))}</b> is archived: its records stay in the database and can be viewed and exported from Setup at any time.</p><p>Download this expo's workbook first so you have a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
   buttons:[{label:'Cancel',onClick:closeModal},{label:'Start new expo',cls:'pri',onClick:async btn=>{
    const name=norm($('#neName').value);if(!name){$('#neErr').textContent='Enter the new expo name.';return}
    btn.disabled=true;
-   try{await rpc('od_new_edition',{p_token:TOKEN,p_name:name,p_keep:$('#neKeep').checked,p_by:opName()});
+   try{await rpc('od_new_edition',{p_token:TOKEN,p_name:name,p_keep:$('#neKeep').checked,p_by:WHO});
     closeModal();viewEd=null;ED=null;resetState();toast(name+' started. The previous expo is archived.',4500);nudge();await poll();
    }catch(e){btn.disabled=false;$('#neErr').textContent=e.message}
   }}]});
@@ -578,23 +505,9 @@ $('#edNew').addEventListener('click',()=>{
 });
 /* data source */
 let SRC={type:'file',values:null,hi:0,map:{},meta:{}};
-for(const r of $$('input[name=srcT_removed]'))r.addEventListener('change',()=>{const t=$('input[name=srcT]:checked').value;$('#srcSheet').hidden=t!=='sheet';$('#srcFile').hidden=t!=='file';$('#srcPaste').hidden=t!=='paste';$('#tabRow').hidden=true;$('#mapBox').hidden=true;$('#srcMsg').textContent='';SRC={type:t,values:null,hi:0,map:{},meta:{}}});
-function parseSheetUrl(u){u=norm(u);const m=u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);const id=m?m[1]:(/^[a-zA-Z0-9-_]{25,}$/.test(u)?u:null);const g=u.match(/[#&?]gid=(\d+)/);return id?{id,gid:g?+g[1]:null}:null}
-false&&$('#shLoad').addEventListener('click',async()=>{
- const p=parseSheetUrl($('#shUrl').value),msg=$('#srcMsg');
- if(!p){msg.textContent='That does not look like a Google Sheets link.';return}
- msg.textContent='Reading the sheet…';
- try{const t=await fn({action:'tabs',sheetId:p.id});const tabs=t.tabs&&t.tabs.length?t.tabs:[{gid:0,title:'Sheet1'}];
-  SRC={type:'sheet',values:null,hi:0,map:{},meta:{sheetId:p.id,url:$('#shUrl').value.trim(),title:t.title,tabs}};
-  $('#tabSel').innerHTML=tabs.map(x=>`<option value="${esc(x.title)}">${esc(x.title)}</option>`).join('');
-  const pick=tabs.find(x=>x.gid===p.gid)||tabs[0];$('#tabSel').value=pick.title;$('#tabRow').hidden=false;
-  await loadTab();
- }catch(e){msg.textContent='Could not read the sheet: '+e.message}
-});
 async function loadTab(){
  const msg=$('#srcMsg');const tab=$('#tabSel').value;msg.textContent='Reading "'+tab+'"…';
- try{if(SRC.type==='sheet'){SRC.values=(await fn({action:'values',sheetId:SRC.meta.sheetId,tab})).values}
-  else if(SRC.type==='file'){SRC.values=XLSX.utils.sheet_to_json(SRC.wb.Sheets[tab],{header:1,defval:'',raw:false,blankrows:false})}
+ try{if(SRC.type==='file'){SRC.values=XLSX.utils.sheet_to_json(SRC.wb.Sheets[tab],{header:1,defval:'',raw:false,blankrows:false})}
   SRC.meta.tab=tab;prepMap();msg.textContent='';
  }catch(e){msg.textContent='Could not read that tab: '+e.message}
 }
@@ -608,11 +521,6 @@ $('#upFile').addEventListener('change',async e=>{
   await loadTab();
  }catch(err){msg.textContent='Could not read this file: '+(err.message||err)}
 });
-function parseDelimited(text){
- const lines=text.replace(/\r\n?/g,'\n').split('\n');const tab=lines.some(l=>l.includes('\t'));
- if(tab)return lines.map(l=>l.split('\t'));
- const out=[];for(const l of lines){const row=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else cur+=ch}row.push(cur);out.push(row)}return out}
-false&&$('#pasteRead').addEventListener('click',()=>{const t=$('#pasteBox').value;if(!norm(t)){$('#srcMsg').textContent='Paste the cells first.';return}SRC={type:'paste',values:parseDelimited(t),hi:0,map:{},meta:{}};$('#tabRow').hidden=true;prepMap();$('#srcMsg').textContent=''});
 function prepMap(){const v=SRC.values||[];SRC.hi=findHeader(v);const saved=EDS.source&&EDS.source.map;SRC.map=resolveMap(v[SRC.hi]||[],saved);$('#mapBox').hidden=false;drawMap();prevSrc()}
 function drawMap(){
  const v=SRC.values,h=v[SRC.hi]||[];
@@ -637,7 +545,7 @@ function prevSrc(){
 async function useSource(parsed){
  const btn=$('#srcUse'),msg=$('#srcMsg');btn.disabled=true;
  const h=SRC.values[SRC.hi]||[];const map={};for(const [f] of FIELDS)map[f]=SRC.map[f]!=null?norm(h[SRC.map[f]]):'';
- const source={type:SRC.type,map,setAt:Date.now(),setBy:opName()};
+ const source={type:SRC.type,map,setAt:Date.now(),setBy:WHO};
  if(SRC.type==='sheet')Object.assign(source,{sheetId:SRC.meta.sheetId,url:SRC.meta.url,tab:SRC.meta.tab,title:SRC.meta.title||''});
  if(SRC.type==='file')Object.assign(source,{fileName:SRC.meta.fileName,tab:SRC.meta.tab});
  const label=SRC.type==='sheet'?'Google Sheet "'+SRC.meta.tab+'"':SRC.type==='file'?'file '+SRC.meta.fileName:'pasted data';
@@ -645,7 +553,7 @@ async function useSource(parsed){
   await settings({source,logMsg:'POC data source set to '+label});
   msg.textContent='Saving events…';
   let r;
-  r=await rpc('od_import',{p_token:TOKEN,p_ed:ED,p_docs:[...parsed.docs.values()],p_meta:{src:SRC.type==='file'?'imported from '+SRC.meta.fileName:'pasted from Excel',rows:SRC.values.length-SRC.hi-1,missing:parsed.missing.slice(0,400),ignored:parsed.ignored.slice(0,200)},p_by:opName()});
+  r=await rpc('od_import',{p_token:TOKEN,p_ed:ED,p_docs:[...parsed.docs.values()],p_meta:{src:SRC.type==='file'?'imported from '+SRC.meta.fileName:'pasted from Excel',rows:SRC.values.length-SRC.hi-1,missing:parsed.missing.slice(0,400),ignored:parsed.ignored.slice(0,200)},p_by:WHO});
   msg.textContent=`Done: ${r.events} events loaded. Coordinators see the new list within seconds.`;$('#upFile').value='';nudge();poll();
  }catch(e){msg.textContent='Could not save: '+e.message}
  btn.disabled=false;
@@ -660,7 +568,7 @@ async function doLookup(){
  try{const r=await rpc('od_lookup',{p_reg:reg});lastLk={reg,r};drawLookup()}catch(e){lastLk=null;out.innerHTML='<p class="ferr">Could not check right now. Try again.</p>'}
 }
 function drawLookup(){
- const {reg,r}=lastLk,out=$('#lkRes');const liveOnly=!!TOKEN&&!ROLE.admin;
+ const {reg,r}=lastLk,out=$('#lkRes');const liveOnly=isCoord();
  let items=r.items||[];if(liveOnly)items=items.filter(x=>x.live);
  if(!items.length){out.innerHTML=`<p><span class="chip pend">No OD recorded</span> for <b class="mono">${esc(reg)}</b>${liveOnly&&r.edition?' in '+esc(r.edition):''}.${liveOnly?'':' If you collected one at the counter, ask the OD desk.'}</p>`;return}
  const groups=[];for(const x of items){let g=groups.find(g=>g.ed===x.ed);if(!g)groups.push(g={ed:x.ed,name:x.expo,live:x.live,at:x.expoAt||0,items:[]});g.items.push(x)}
@@ -672,7 +580,6 @@ $('#lkGo').addEventListener('click',doLookup);$('#lkIn').addEventListener('keydo
 
 /* ---------- export ---------- */
 const STFILL={Issued:'FFC9F2DF','Not Issued':'FFECEEF0',Allotted:'FFC9F2DF',Additional:'FFFFE3B0'};
-function styleHead(ws){const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B0B0B'}};h.alignment={vertical:'middle'};h.height=22;ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columnCount}}}
 function addSheet(wb,name,cols,rows,colorCols){const ws=wb.addWorksheet(name);ws.columns=cols.map(c=>({header:c[0],key:c[1],width:c[2],style:c[3]?{numFmt:'@'}:{}}));for(const r of rows){const row=ws.addRow(r);for(const k of colorCols){const cell=row.getCell(k);const f=STFILL[String(cell.value).split(' (')[0]];if(f)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:f}}}}styleHead(ws);return ws}
 function pocSheet(wb,ck){const rows=pocRows(ck).map((x,i)=>{
   let got=null,st;
@@ -685,29 +592,20 @@ function repSheet(wb,ck){const rows=repRows(ck).map((r,i)=>({n:i+1,club:r.club,r
  addSheet(wb,'Club Volunteer OD Register',[['S. No.','n',8],['Club Name','club',34],['Registration Number','reg',20,1],['OD Category','cat',14],['OD Status','st',12],['Date & Time Issued','ts',22]],rows,['cat','st']);return rows.length}
 function manSheet(wb,ck){const rows=manRows(ck).map((m,i)=>({n:i+1,club:m.club,event:m.event,name:m.name,reg:String(m.reg),mob:String(m.mobile||''),st:'Issued',ts:fmtX(m.ts),by:m.by||''}));
  addSheet(wb,'Manual POC OD Register',[['S. No.','n',8],['Club Name','club',34],['Event Name','event',32],['POC Name','name',26],['Registration Number','reg',20,1],['Mobile Number','mob',16,1],['OD Status','st',12],['Date & Time Issued','ts',22],['Entered By','by',20]],rows,['st']);return rows.length}
-async function save(filename,wb){const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
- if(window.__odSave)return window.__odSave({filename,data:blob});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
 async function doExport(which,msgEl){
  const msg=msgEl||$('#exMsg');msg.textContent='Building workbook…';
  try{await loadLib('exceljs');const ck=msgEl?'':$('#rcClub').value;const wb=new ExcelJS.Workbook();wb.creator=(edName(ED)||'RnR_EXPO')+' OD Desk';wb.created=new Date();
   const n={};if(which==='all'||which==='poc')n.poc=pocSheet(wb,ck);if(which==='all'||which==='rep')n.rep=repSheet(wb,ck);if(which==='all'||which==='man')n.man=manSheet(wb,ck);
-  const d=new Date(),stamp=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`;
-  const slug=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
   const club=ck?'_'+slug(D.clubs.get(ck).name):'_All_Clubs';
   const kind={all:'OD_Registers',poc:'POC_OD_Register',rep:'Volunteer_OD_Register',man:'Manual_POC_OD_Register'}[which];
-  await save(`${slug(edName(ED)||'RnR_EXPO')}_${kind}${club}_${stamp}.xlsx`,wb);
+  await save(`${slug(edName(ED)||'RnR_EXPO')}_${kind}${club}_${stamp()}.xlsx`,wb);
+  rrLog('download',`Downloaded ${kind.replace(/_/g,' ')} (${ck?D.clubs.get(ck).name:'all clubs'}) of ${edName(ED)}`);
   msg.textContent='Downloaded: '+[n.poc!=null&&n.poc+' POC rows',n.rep!=null&&n.rep+' volunteer rows',n.man!=null&&n.man+' manual POC rows'].filter(Boolean).join(', ')+'.';
  }catch(e){msg.textContent='Export failed: '+(e.message||e)}
 }
 $('#exAll').onclick=()=>doExport('all');
 
-/* ---------- light / dark ---------- */
-function setTheme(t,save){document.documentElement.dataset.theme=t;$('#thLight').setAttribute('aria-pressed',String(t==='light'));$('#thDark').setAttribute('aria-pressed',String(t==='dark'));if(save)ls.set('od_theme',t)}
-setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
-$('#thLight').addEventListener('click',()=>setTheme('light',true));$('#thDark').addEventListener('click',()=>setTheme('dark',true));
-// default is dark (Riviera look); the toggle remembers a choice
-
 /* ---------- boot ---------- */
 derive();route();syncScanInputs();
-start().catch(e=>{setConn('off','Error');dbBanner('Could not start: '+(e&&e.message||e))});
+boot({anon:()=>{applyRole();setConn('warn','Not signed in');if(location.hash.slice(1).split('?')[0]==='od-lookup'){route();return true}return false},ready:startOD})
+ .catch(e=>{setConn('off','Error');dbBanner('Could not start: '+(e&&e.message||e))});

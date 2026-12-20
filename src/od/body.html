@@ -1,0 +1,132 @@
+<div class="banner" id="bDB"></div>
+<div class="banner" id="bArch"></div>
+<div class="banner" id="bSheet"></div>
+<main class="wrap">
+<!--hero-->
+
+<section class="view" id="v-dashboard">
+ <div class="upbar">
+  <div><b id="upTitle">POC list</b><div class="small" id="upInfo">Not uploaded yet</div></div>
+  <button class="pri big-btn" id="upQuick">Upload POC Excel</button>
+ </div>
+ <div class="tiles" id="dashTiles"></div>
+ <div class="toolbar" style="margin-top:22px"><h3 style="flex:1 1 auto;align-self:center">Clubs</h3><input id="dashQ" placeholder="Search clubs" aria-label="Search clubs"></div>
+ <p class="small mute" style="margin:-6px 0 8px">Click a club to see its POCs and volunteers.</p>
+ <div class="scroll"><table class="stack" id="dashTbl"><thead><tr><th>Club</th><th>POC ODs</th><th>Volunteer ODs</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="view" id="v-scan-poc">
+ <div class="scanwrap">
+  <div>
+   <h2>Event POC OD scanning</h2>
+   <label for="pocClubIn">1. Club</label>
+   <div class="cb" id="pocCb"><input id="pocClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
+   <label for="pocIn">2. Scan the POC's VIT ID card</label>
+   <input id="pocIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
+   <div class="hint">One OD per event, for its POC. Scanner or keyboard; press Enter after typing by hand.</div>
+   <div class="result" id="pocRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
+   <div class="rowbtn"><button class="ghost" id="manBtn">Add a POC manually</button></div>
+   <ul class="recent" id="pocRecent"></ul>
+  </div>
+  <aside class="pane" id="pocPane"><p class="mute">Select a club to see its POCs.</p></aside>
+ </div>
+</section>
+
+<section class="view" id="v-scan-rep">
+ <div class="scanwrap">
+  <div>
+   <h2>Club volunteer OD scanning</h2>
+   <label for="repClubIn">1. Club</label>
+   <div class="cb" id="repCb"><input id="repClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
+   <label for="repIn">2. Scan volunteer ID cards, one after another</label>
+   <input id="repIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
+   <div class="hint" id="repHint">Scans within the club's allotment are issued straight away. Any scan past it asks for confirmation.</div>
+   <div class="result" id="repRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
+   <ul class="recent" id="repRecent"></ul>
+  </div>
+  <aside class="pane" id="repPane"><p class="mute">Select a club to see its volunteer ODs.</p></aside>
+ </div>
+</section>
+
+<section class="view" id="v-records">
+ <div class="toolbar" style="margin:0"><h2 style="flex:1 1 auto">Records</h2><button class="pri" id="exAll">Download Excel</button></div>
+ <div class="rtabs" role="tablist" id="rTabs">
+  <button role="tab" data-rt="poc" aria-selected="true">Event POC ODs</button>
+  <button role="tab" data-rt="manual">Manual POC ODs</button>
+  <button role="tab" data-rt="rep">Volunteer ODs</button>
+  <button role="tab" data-rt="log">Activity log</button>
+ </div>
+ <div class="toolbar"><input id="rcQ" placeholder="Search reg. no., name or event" aria-label="Search"><select id="rcClub" aria-label="Club"></select><select id="rcSt" aria-label="Status"></select></div>
+ <p class="small mute" id="rcCount"></p>
+ <div class="scroll"><table class="stack" id="rcTbl"><thead></thead><tbody></tbody></table></div>
+ <p id="exMsg" class="small" style="margin-top:12px"></p>
+</section>
+
+<section class="view" id="v-club-details">
+ <p style="margin:0 0 10px"><a href="#dashboard">← Back to dashboard</a></p>
+ <div class="cb" id="cdCb" style="max-width:520px"><input id="cdClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Club"><ul role="listbox"></ul></div>
+ <div id="cdBody" style="margin-top:18px"></div>
+</section>
+
+<section class="view" id="v-setup">
+ <h2 style="margin-bottom:14px">Settings</h2>
+<div class="card">
+  <h3>Upload POC Excel</h3>
+    <div id="srcFile">
+   <label for="upFile">Upload the POC Excel file (.xlsx, .xls or .csv)</label>
+   <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
+   <p class="small mute">Needs club name, event name, POC name and POC registration number columns; mobile number and OD name / OD reg are optional. Upload a fresh file whenever the list changes: issued ODs are kept for every event that is still in the file, and counters get the new list within seconds.</p>
+  </div>
+  <div id="tabRow" hidden><label for="tabSel">Worksheet / tab</label><select id="tabSel"></select></div>
+  <div id="mapBox" hidden>
+   <h3 style="margin-top:20px">Which column is which</h3>
+   <p class="small mute" style="margin:0">Detected from the header row. Change any that look wrong. Optional columns can stay as "Not in data".</p>
+   <div class="maprow" id="mapRow"></div>
+   <div id="srcPrev"></div>
+  </div>
+  <p class="small" id="srcMsg"></p>
+  <p class="small" id="sdStatus"></p>
+  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Their POC can't be scanned until the Excel has the number. Use "Add a POC manually" at the counter meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary class="small" id="sdIgnT">Rows not used</summary><div class="scroll"><table class="stack" id="sdIgn"><thead><tr><th>Row</th><th>Reason</th><th>Club</th><th>Event</th></tr></thead><tbody></tbody></table></div></details>
+ </div>
+
+ <div class="card">
+  <h3>Club volunteer OD allotment</h3>
+  <p class="small mute" style="margin:0">n = the number of events a club has in the uploaded Excel (each event gets one POC OD). m = the number you type below. Volunteer scans within the allotment are issued straight away; any scan past it shows a popup and is issued only on Confirm.</p>
+  <div class="fopts" role="radiogroup" aria-label="Formula">
+   <label class="fopt"><input type="radio" name="rmode" value="fixed"><span><b>n + m</b><small>Every club gets m volunteer ODs, however many events it has.</small></span></label>
+   <label class="fopt"><input type="radio" name="rmode" value="perEvent"><span><b>n + (n × m)</b><small>m volunteer ODs for every event the club has.</small></span></label>
+  </div>
+  <label for="repLimit" id="mLabel">m</label>
+  <input id="repLimit" type="number" min="0" max="999" step="1" class="num" inputmode="numeric">
+  <p class="small" id="limPrev" style="margin:12px 0 6px"></p>
+  <details><summary class="small">See every club's allotment</summary><div class="scroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="stack" id="limTbl"><thead><tr><th>Club</th><th>Events (n)</th><th>POC ODs</th><th>Volunteer ODs</th><th>Total ODs</th></tr></thead><tbody></tbody></table></div></details>
+  <div class="rowbtn"><button class="pri" id="limSave">Save allotment</button><span class="small" id="limMsg"></span></div>
+ </div>
+
+<div class="card">
+  <h3>Expo</h3>
+  <div class="toolbar" style="margin-top:4px"><div><label for="edName">Current expo name (used in exports and the student lookup)</label><input id="edName" maxlength="60"></div><button class="pri" id="edSave">Save name</button></div>
+  <div class="scroll"><table class="stack" id="edTbl"><thead><tr><th>Expo</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Use this before each expo: counters start from zero for the new expo. Earlier expos are kept and can still be viewed and exported here.</span></div>
+ </div>
+
+<div class="card">
+  <h3>Student OD lookup</h3>
+  <p class="small" style="margin:0">Students open the link below; no code is needed. Typing a registration number shows the ODs recorded for it (club, event and time only, no phone numbers). Registers stay behind the passcode.</p>
+  <p class="mono" id="lkLink" style="word-break:break-all"></p>
+ </div>
+</section>
+
+<section class="view" id="v-od-lookup">
+ <div class="lk">
+  <h2 id="lkTitle">Check your OD</h2>
+  <p class="mute" id="lkSub">Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.</p>
+  <label for="lkIn">Registration number</label>
+  <input id="lkIn" placeholder="e.g. 23BCE1234" autocomplete="off" spellcheck="false">
+  <div class="rowbtn"><button class="pri" id="lkGo">Check</button></div>
+  <div class="lkres" id="lkRes"></div>
+ </div>
+</section>
+</main>
+<datalist id="dlClubs"></datalist><datalist id="dlEvents"></datalist>

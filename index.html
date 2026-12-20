@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Registration and Reception · EXPO OD Portal</title>
+<title>Registration and Reception</title>
 <script>try{var t=localStorage.getItem("od_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
-<meta name="description" content="An on-duty (OD) issuing desk for a university festival, reusable each year. Operators pick a club, scan student ID cards with a barcode scanner, and the page issues event POC and club volunteer ODs, blocks duplicates and asks before going over a club's allotted volunteer ODs. Organisers set the allotment and load POC data from a Google Sheet link, an Excel or CSV file or pasted cells, and can start a new expo each year. Includes a dashboard, registers, record removal, a student OD lookup and Excel exports. Similar to a check-in or attendance desk app.">
+<meta name="description" content="Registration and Reception (R&R) committee portal: sign in to open R&R Analytics, EXPO OD, Thanksgiving and Admin.">
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* base layout and components shared by every page (the neon look on top of this is in theme.css) */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e9f5ef);--mute:light-dark(#5b6168,#9fb3a9);--line:light-dark(#e3e6e8,#1d3a2c);--card:light-dark(#f6f7f7,#0b2219);--em:#00a86b;--emd:light-dark(#007a4e,#38d39a);--pink:light-dark(#ffd6e0,#4a2330);--amb:#f0a020;--red:#d92d20;--grey:light-dark(#8a9096,#6f7f78);--blue:#2f6fde;--head:#0b0b0b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -30,12 +31,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font
 .mute{color:var(--mute)}.small{font-size:13px}.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
-<body>
-
-<style>
 header{background:var(--head);color:#fff}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 0 10px}
 .brand{display:flex;align-items:center;gap:14px}
@@ -50,30 +45,6 @@ nav a.on{color:#fff;border-color:var(--em)}nav a.scan{color:#fff}nav a[hidden]{d
 .banner{padding:10px 18px;font-weight:600;font-size:14px;display:none}.banner.show{display:block}
 #bRO{background:var(--pink)}#bDB{background:var(--red);color:#fff}#bSheet{background:var(--amb);color:#111}#bArch{background:var(--blue);color:#fff}
 .banner a{color:inherit}
-</style>
-<header>
- <div class="wrap">
-  <div class="top">
-   <div class="brand"><img class="rlogo" src="riviera-logo.png" alt="Riviera 2027" width="148" height="48"><span class="bsep" aria-hidden="true"></span><div><p class="eyebrow tiny"><span class="ln"></span>R&amp;R · EXPO OD Portal</p><h1 id="edTitle">Registration and Reception</h1></div></div>
-   <div class="op"><span class="conn" id="conn"><i></i><span id="connT">Connecting</span></span><span class="conn" id="sconn"><i></i><span id="sconnT">POC data: not loaded</span></span><input id="opName" placeholder="Counter / your name" aria-label="Counter or operator name" maxlength="40"><span class="conn" id="roleT" style="color:#fff"></span><span class="tsw" role="group" aria-label="Colour theme"><i></i><button id="thLight" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button id="thDark" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span><button id="fxBtn" type="button" aria-pressed="true">3D on</button><button class="sm ghost" id="signOut" hidden>Sign out</button></div>
-  </div>
-  <nav id="nav">
-   <a href="#dashboard" data-v="dashboard" data-admin>Dashboard</a>
-   <a href="#scan-poc" data-v="scan-poc" class="scan">POC scanning</a>
-   <a href="#scan-rep" data-v="scan-rep" class="scan">Volunteer scanning</a>
-   <a href="#records" data-v="records" data-admin>Records</a>
-   <a href="#setup" data-v="setup" data-admin>Settings</a>
-   <a href="#od-lookup" data-v="od-lookup" data-any>Student OD lookup</a>
-   <a href="#sign-in" data-v="sign-in" data-out>Sign in</a>
-  </nav>
- </div>
-</header>
-<div class="banner" id="bDB"></div>
-<div class="banner" id="bArch"></div>
-<div class="banner" id="bSheet"></div>
-<div class="banner" id="bRO">This account can view the OD records but cannot issue or change them. Ask the page owner to share it with you as a Contributor.</div>
-
-<style>
 main{padding:22px 0 60px}.view{display:none}.view.on{display:block}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:2px;background:var(--ink);border:2px solid var(--ink);margin:18px 0}
 .tile{background:var(--bg);padding:14px 16px}.tile b{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}.tile span{font-size:13px;color:var(--mute)}
@@ -84,22 +55,6 @@ main{padding:22px 0 60px}.view{display:none}.view.on{display:block}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}.toolbar>*{flex:1 1 180px}.toolbar>button{flex:0 0 auto}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
-</style>
-<main class="wrap">
-<div class="hero" id="hero" aria-hidden="true"><div class="hero-tag"><span class="e1">Enter</span> <span class="e2">your</span> <span class="e3">Era</span></div><p class="hero-sub"><span class="ln"></span>R&amp;R EXPO · OD Portal<span class="ln r"></span></p></div>
-
-<section class="view" id="v-dashboard">
- <div class="upbar">
-  <div><b id="upTitle">POC list</b><div class="small" id="upInfo">Not uploaded yet</div></div>
-  <button class="pri big-btn" id="upQuick">Upload POC Excel</button>
- </div>
- <div class="tiles" id="dashTiles"></div>
- <div class="toolbar" style="margin-top:22px"><h3 style="flex:1 1 auto;align-self:center">Clubs</h3><input id="dashQ" placeholder="Search clubs" aria-label="Search clubs"></div>
- <p class="small mute" style="margin:-6px 0 8px">Click a club to see its POCs and volunteers.</p>
- <div class="scroll"><table class="stack" id="dashTbl"><thead><tr><th>Club</th><th>POC ODs</th><th>Volunteer ODs</th></tr></thead><tbody></tbody></table></div>
-</section>
-
-<style>
 .scanwrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
 @media(max-width:900px){.scanwrap{grid-template-columns:minmax(0,1fr)}}
 .cb{position:relative}.cb ul{position:absolute;z-index:20;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:2px solid var(--ink);border-radius:6px;max-height:300px;overflow:auto;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -116,66 +71,9 @@ input.scanin:disabled{background:var(--card);border-color:var(--line)}
 .big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1}
 .hint{font-size:13px;color:var(--mute);margin-top:6px}
 .rowbtn{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-</style>
-<section class="view" id="v-scan-poc">
- <div class="scanwrap">
-  <div>
-   <h2>Event POC OD scanning</h2>
-   <label for="pocClubIn">1. Club</label>
-   <div class="cb" id="pocCb"><input id="pocClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
-   <label for="pocIn">2. Scan the POC's VIT ID card</label>
-   <input id="pocIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
-   <div class="hint">One OD per event, for its POC. Scanner or keyboard; press Enter after typing by hand.</div>
-   <div class="result" id="pocRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
-   <div class="rowbtn"><button class="ghost" id="manBtn">Add a POC manually</button></div>
-   <ul class="recent" id="pocRecent"></ul>
-  </div>
-  <aside class="pane" id="pocPane"><p class="mute">Select a club to see its POCs.</p></aside>
- </div>
-</section>
-
-<section class="view" id="v-scan-rep">
- <div class="scanwrap">
-  <div>
-   <h2>Club volunteer OD scanning</h2>
-   <label for="repClubIn">1. Club</label>
-   <div class="cb" id="repCb"><input id="repClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"><ul role="listbox"></ul></div>
-   <label for="repIn">2. Scan volunteer ID cards, one after another</label>
-   <input id="repIn" class="scanin" placeholder="Select a club first" autocomplete="off" spellcheck="false" disabled>
-   <div class="hint" id="repHint">Scans within the club's allotment are issued straight away. Any scan past it asks for confirmation.</div>
-   <div class="result" id="repRes"><div class="t">Ready</div><div class="d">Pick a club, then scan.</div></div>
-   <ul class="recent" id="repRecent"></ul>
-  </div>
-  <aside class="pane" id="repPane"><p class="mute">Select a club to see its volunteer ODs.</p></aside>
- </div>
-</section>
-
-<style>
 .rtabs{display:flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:6px;overflow:hidden;width:max-content;max-width:100%;margin:12px 0 4px}
 .rtabs button{border:0;border-radius:0;min-height:44px;background:var(--bg)}.rtabs button+button{border-left:2px solid var(--ink)}
 .rtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-</style>
-<section class="view" id="v-records">
- <div class="toolbar" style="margin:0"><h2 style="flex:1 1 auto">Records</h2><button class="pri" id="exAll">Download Excel</button></div>
- <div class="rtabs" role="tablist" id="rTabs">
-  <button role="tab" data-rt="poc" aria-selected="true">Event POC ODs</button>
-  <button role="tab" data-rt="manual">Manual POC ODs</button>
-  <button role="tab" data-rt="rep">Volunteer ODs</button>
-  <button role="tab" data-rt="log">Scan log</button>
- </div>
- <div class="toolbar"><input id="rcQ" placeholder="Search reg. no., name or event" aria-label="Search"><select id="rcClub" aria-label="Club"></select><select id="rcSt" aria-label="Status"></select></div>
- <p class="small mute" id="rcCount"></p>
- <div class="scroll"><table class="stack" id="rcTbl"><thead></thead><tbody></tbody></table></div>
- <p id="exMsg" class="small" style="margin-top:12px"></p>
-</section>
-
-<section class="view" id="v-club-details">
- <p style="margin:0 0 10px"><a href="#dashboard">← Back to dashboard</a></p>
- <div class="cb" id="cdCb" style="max-width:520px"><input id="cdClubIn" placeholder="Type to search clubs" autocomplete="off" role="combobox" aria-expanded="false" aria-label="Club"><ul role="listbox"></ul></div>
- <div id="cdBody" style="margin-top:18px"></div>
-</section>
-
-<style>
 .card{border:2px solid var(--ink);border-radius:6px;padding:18px 20px;margin:0 0 20px}
 .card h3{margin-bottom:6px}
 .seg{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden;width:max-content;max-width:100%;margin:10px 0}
@@ -186,97 +84,11 @@ input.scanin:disabled{background:var(--card);border-color:var(--line)}
 textarea{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
 .num{max-width:160px}
 .ovr{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:end}
-</style>
-<section class="view" id="v-setup">
- <h2 style="margin-bottom:14px">Settings</h2>
-<div class="card">
-  <h3>Upload POC Excel</h3>
-    <div id="srcFile">
-   <label for="upFile">Upload the POC Excel file (.xlsx, .xls or .csv)</label>
-   <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
-   <p class="small mute">Needs club name, event name, POC name and POC registration number columns; mobile number and OD name / OD reg are optional. Upload a fresh file whenever the list changes: issued ODs are kept for every event that is still in the file, and counters get the new list within seconds.</p>
-  </div>
-  <div id="tabRow" hidden><label for="tabSel">Worksheet / tab</label><select id="tabSel"></select></div>
-  <div id="mapBox" hidden>
-   <h3 style="margin-top:20px">Which column is which</h3>
-   <p class="small mute" style="margin:0">Detected from the header row. Change any that look wrong. Optional columns can stay as "Not in data".</p>
-   <div class="maprow" id="mapRow"></div>
-   <div id="srcPrev"></div>
-  </div>
-  <p class="small" id="srcMsg"></p>
-  <p class="small" id="sdStatus"></p>
-  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Their POC can't be scanned until the Excel has the number. Use "Add a POC manually" at the counter meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
-  <details style="margin-top:6px"><summary class="small" id="sdIgnT">Rows not used</summary><div class="scroll"><table class="stack" id="sdIgn"><thead><tr><th>Row</th><th>Reason</th><th>Club</th><th>Event</th></tr></thead><tbody></tbody></table></div></details>
- </div>
-
- <div class="card">
-  <h3>Club volunteer OD allotment</h3>
-  <p class="small mute" style="margin:0">n = the number of events a club has in the uploaded Excel (each event gets one POC OD). m = the number you type below. Volunteer scans within the allotment are issued straight away; any scan past it shows a popup and is issued only on Confirm.</p>
-  <div class="fopts" role="radiogroup" aria-label="Formula">
-   <label class="fopt"><input type="radio" name="rmode" value="fixed"><span><b>n + m</b><small>Every club gets m volunteer ODs, however many events it has.</small></span></label>
-   <label class="fopt"><input type="radio" name="rmode" value="perEvent"><span><b>n + (n × m)</b><small>m volunteer ODs for every event the club has.</small></span></label>
-  </div>
-  <label for="repLimit" id="mLabel">m</label>
-  <input id="repLimit" type="number" min="0" max="999" step="1" class="num" inputmode="numeric">
-  <p class="small" id="limPrev" style="margin:12px 0 6px"></p>
-  <details><summary class="small">See every club's allotment</summary><div class="scroll" style="max-height:340px;overflow:auto;margin-top:8px"><table class="stack" id="limTbl"><thead><tr><th>Club</th><th>Events (n)</th><th>POC ODs</th><th>Volunteer ODs</th><th>Total ODs</th></tr></thead><tbody></tbody></table></div></details>
-  <div class="rowbtn"><button class="pri" id="limSave">Save allotment</button><span class="small" id="limMsg"></span></div>
- </div>
-
-<div class="card">
-  <h3>Codes</h3>
-  <p class="small mute" style="margin:0">Coordinator code: for the OD counters; it opens only POC scanning, club volunteer scanning and manual POC entry. Organiser code: everything else, including the dashboard, registers, exports, Setup and removing records. Changing a code signs out everyone using the old one.</p>
-  <div class="toolbar"><div><label for="pcCounter">New coordinator code (6+ characters)</label><input id="pcCounter" type="password" autocomplete="new-password"></div><div><label for="pcAdmin">New organiser code (8+ characters)</label><input id="pcAdmin" type="password" autocomplete="new-password"></div><button class="pri" id="pcSave">Save codes</button></div>
-  <p class="small" id="pcMsg"></p>
- </div>
-
-<div class="card">
-  <h3>Expo</h3>
-  <div class="toolbar" style="margin-top:4px"><div><label for="edName">Current expo name (used in exports and the student lookup)</label><input id="edName" maxlength="60"></div><button class="pri" id="edSave">Save name</button></div>
-  <div class="scroll"><table class="stack" id="edTbl"><thead><tr><th>Expo</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Use this before each expo: counters start from zero for the new expo. Earlier expos are kept and can still be viewed and exported here.</span></div>
- </div>
-
-<div class="card">
-  <h3>Student OD lookup</h3>
-  <p class="small" style="margin:0">Students open the link below; no code is needed. Typing a registration number shows the ODs recorded for it (club, event and time only, no phone numbers). Registers stay behind the passcode.</p>
-  <p class="mono" id="lkLink" style="word-break:break-all"></p>
- </div>
-</section>
-
-<style>
 .lk{max-width:640px}
 .lk input{font-size:24px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;min-height:60px}
 .lkres{margin-top:18px}
 .lkres li{list-style:none;border:2px solid var(--line);border-radius:6px;padding:12px 14px;margin:8px 0}
 .lkres ul{padding:0;margin:0}
-</style>
-<section class="view" id="v-sign-in">
- <div class="lk">
-  <h2>Sign in</h2>
-  <p class="mute">Enter the coordinator code, or the organiser code. Each laptop stays signed in for 30 days.</p>
-  <label for="siPass">Code</label>
-  <input id="siPass" type="password" autocomplete="current-password" style="font-size:20px;letter-spacing:.1em;text-transform:none">
-  <div class="rowbtn"><button class="pri" id="siGo">Sign in</button><a href="#od-lookup">Students: check your OD</a></div>
-  <p class="ferr" id="siErr"></p>
- </div>
-</section>
-
-<section class="view" id="v-od-lookup">
- <div class="lk">
-  <h2 id="lkTitle">Check your OD</h2>
-  <p class="mute" id="lkSub">Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.</p>
-  <label for="lkIn">Registration number</label>
-  <input id="lkIn" placeholder="e.g. 23BCE1234" autocomplete="off" spellcheck="false">
-  <div class="rowbtn"><button class="pri" id="lkGo">Check</button></div>
-  <div class="lkres" id="lkRes"></div>
- </div>
-</section>
-</main>
-<footer class="rfoot" aria-hidden="true"><div class="wrap"><div class="frow"><span>R&amp;R EXPO · OD Portal</span><span>Riviera'27 · VIT Vellore</span></div><div class="fbig"><span class="o">R&amp;R</span> <span class="f">EXPO</span></div><p class="ftag">Enter your <b>Era</b></p></div></footer>
-
-
-<style>
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal.on{display:flex}
 .dlg{background:var(--bg);border:3px solid var(--ink);border-radius:8px;max-width:580px;width:100%;max-height:92vh;overflow:auto}
@@ -287,13 +99,8 @@ textarea{min-height:160px;font-family:ui-monospace,monospace;font-size:14px}
 .ferr{color:var(--red);font-weight:600;font-size:14px;min-height:1em}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--head);color:#fff;padding:12px 18px;border-radius:6px;font-weight:600;z-index:60;display:none;max-width:92vw}
 .toast.on{display:block}
-</style>
-<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg" tabindex="-1"><div class="hd" id="mHd"></div><div class="bd" id="mBd"></div><div class="ft" id="mFt"></div></div></div>
-<div class="toast" id="toast" role="status"></div>
-<datalist id="dlClubs"></datalist><datalist id="dlEvents"></datalist>
 
-<style>
-/* ===== R&R EXPO OD Portal — styled after riviera.vit.ac.in ("Enter your Era") =====
+/* ===== R&R portal look: neon on deep night purple =====
    Deep night purple, neon cyan / pink / lime / yellow / orange, Syne display, Chakra Petch body, Share Tech Mono labels. */
 @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Share+Tech+Mono&family=Syne:wght@500;600;700;800&display=swap');
 :root,:root[data-theme=dark]{color-scheme:dark;
@@ -348,8 +155,9 @@ header{background:#06020f;border-bottom:1px solid rgba(0,245,255,.14);color:#fff
 :root[data-theme=light] header{background:#0e0524}
 header .top{align-items:center}
 .brand{display:flex;align-items:center;gap:16px}
-.rlogo{height:46px;width:auto;display:block;filter:drop-shadow(0 0 18px rgba(0,245,255,.3));transition:transform .5s var(--ease)}
-.rlogo:hover{transform:rotate(-3deg) scale(1.04)}
+.bhome{text-decoration:none;display:block}
+.rmark{display:grid;place-items:center;width:58px;height:46px;border-radius:12px;border:2px solid #00f5ff;font-family:var(--f-disp);font-weight:800;font-size:18px;letter-spacing:-.02em;color:#fff;background:radial-gradient(circle at 50% 30%,#1c0a3a,#06020f);box-shadow:0 0 18px -4px rgba(0,245,255,.6),inset 0 0 14px -6px rgba(0,245,255,.8);text-shadow:0 0 12px rgba(0,245,255,.7);transition:transform .5s var(--ease)}
+.rmark:hover{transform:rotate(-3deg) scale(1.04)}
 .bsep{width:1px;height:38px;background:linear-gradient(180deg,transparent,rgba(0,245,255,.6),transparent)}
 .brand h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(20px,2.3vw,28px);color:#fff;margin:0;line-height:1;letter-spacing:-.03em}
 .brand .eyebrow{color:#00f5ff}
@@ -563,7 +371,7 @@ html.deco-off .deco{opacity:0;visibility:hidden}
 main.wrap,.rfoot{position:relative;z-index:1}
 @media (max-width:760px){.deco i{--s:34px!important}.deco i:nth-child(n+7){display:none}}
 
-/* ---------- Riviera-style scrolling ---------- */
+/* ---------- smooth scrolling ---------- */
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
@@ -578,7 +386,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* phones */
 @media (max-width:760px){
- .rlogo{height:34px}.bsep{height:28px}.brand{gap:10px}
+ .rmark{width:46px;height:36px;font-size:15px}.bsep{height:28px}.brand{gap:10px}
  header{position:relative}
  nav{gap:16px!important;overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
  nav a{white-space:nowrap}
@@ -611,58 +419,97 @@ html.fx-off .hero{height:auto;margin:0 0 26px}
 .zap.dot{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border:0;background:var(--zc);animation:zapdot .7s cubic-bezier(.16,1,.3,1) forwards}
 @keyframes zapdot{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 .magnet{will-change:transform}
-.rlogo{will-change:transform}
+.rmark{will-change:transform}
 
 :root[data-theme=light] .tiles .tile{background:radial-gradient(circle at 50% 38%,#ffffff 0%,#faf7ff 70%,#f1ebff 100%)}
 .tile b{position:relative;z-index:1}.tile span{position:relative;z-index:1}
 
+/* ---------- R&R core portal additions ---------- */
+.homeb{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid rgba(0,245,255,.5);background:rgba(0,245,255,.06);color:#00f5ff!important;border-radius:12px;text-decoration:none}
+.homeb:hover{box-shadow:0 0 16px -2px rgba(0,245,255,.6)}
+.homeb[hidden]{display:none}
+:root{--tc0:#00f5ff;--tc1:#b8ff00;--tc2:#ff007f;--tc3:#ffea00}
+:root[data-theme=light]{--tc0:#0090a8;--tc1:#4f8a00;--tc2:#d6006b;--tc3:#a88a00}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:22px;margin:26px 0 10px}
+.ptile{--c:#00f5ff;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;border-radius:var(--r);background:var(--glass);border:2px solid var(--c);color:var(--ink);text-decoration:none;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 15%,transparent),0 0 34px -12px var(--c);transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.ptile:hover{transform:translate3d(0,-4px,0);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 25%,transparent),0 0 46px -8px var(--c)}
+.ptile .pic{width:52px;height:52px;color:var(--c);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}.ptile .pic svg{width:100%;height:100%}
+.ptile h3{font-size:26px;margin:4px 0 0;color:var(--ink)}.ptile p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.ptile .pgo{align-self:flex-start;font-family:var(--f-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:6px 14px}
+.lgbar>*{flex:1 1 140px}.lgbar>button{flex:0 0 auto}
+.food{font-family:var(--f-disp);font-weight:800;line-height:1;letter-spacing:-.02em;font-size:clamp(56px,10vw,120px);margin:6px 0}
+.result.veg{background:linear-gradient(135deg,#b8ff00,#38d300);color:#06020f;border-color:transparent;box-shadow:0 0 46px -10px rgba(184,255,0,.8)}
+.result.nonveg{background:linear-gradient(135deg,#ff5400,#d10000);color:#fff;border-color:transparent;box-shadow:0 0 46px -10px rgba(255,84,0,.8)}
+.result.veg *{color:inherit}
+.pplist td.on{font-weight:700}
+.chip.veg{background:#b8ff00;color:#06020f}.chip.nonveg{background:#ff5400;color:#fff}
+.dlg .ft button.ghost{flex:0 1 140px}
+
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body data-page="hub" data-quiet="" data-small="my-code">
+
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><a class="bhome" href="./" aria-label="Home: all portals"><span class="rmark" aria-hidden="true">R&amp;R</span></a><span class="bsep" aria-hidden="true"></span><div><p class="eyebrow tiny"><span class="ln"></span>R&amp;R · Home</p><h1 id="edTitle">Registration and Reception</h1></div></div>
+   <div class="op"><span class="conn" id="conn"><i></i><span id="connT">Connecting</span></span><span class="conn" id="roleT" hidden></span><a class="homeb" id="homeBtn" href="./" hidden>Home</a><span class="tsw" role="group" aria-label="Colour theme"><i></i><button id="thLight" title="Light mode" aria-label="Light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><button id="thDark" title="Dark mode" aria-label="Dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></span><button id="fxBtn" type="button" aria-pressed="true">3D on</button><button class="sm ghost" id="signOut" hidden>Sign out</button></div>
+  </div>
+  <nav id="nav">
+   <a href="#home" data-v="home" data-in>Portals</a>
+   <a href="#my-code" data-v="my-code" data-staff>My code</a>
+   <a href="od/#od-lookup" data-any>Student OD lookup</a>
+   <a href="#sign-in" data-v="sign-in" data-out>Sign in</a>
+  </nav>
+ </div>
+</header>
+<div class="banner" id="bDB"></div>
+<main class="wrap">
+<div class="hero" id="hero" aria-hidden="true"><div class="hero-tag"><span class="e1">Registration</span> <span class="e2">and</span> <span class="e3">Reception</span></div><p class="hero-sub"><span class="ln"></span>R&amp;R · Home<span class="ln r"></span></p></div>
+
+<section class="view" id="v-sign-in">
+ <div class="lk">
+  <h2>Sign in</h2>
+  <p class="mute">Enter your code. Organisers and managers have a personal code; coordinators use the coordinator code and type their name when they open a portal. Each laptop stays signed in for 30 days.</p>
+  <p class="ferr" id="siWhy"></p>
+  <label for="siPass">Code</label>
+  <input id="siPass" type="password" autocomplete="current-password" style="font-size:20px;letter-spacing:.1em;text-transform:none">
+  <div class="rowbtn"><button class="pri" id="siGo">Sign in</button><a href="od/#od-lookup">Students: check your OD</a></div>
+  <p class="ferr" id="siErr"></p>
+ </div>
+</section>
+
+<section class="view" id="v-home">
+ <h2>Choose a portal</h2>
+ <p class="mute" id="hoWho"></p>
+ <p class="ferr" id="hoDenied"></p>
+ <div class="ptiles" id="hoTiles"></div>
+</section>
+
+<section class="view" id="v-my-code">
+ <div class="lk">
+  <h2>Change my code</h2>
+  <p class="mute" id="mcNote"></p>
+  <label for="mcOld">Current code</label><input id="mcOld" type="password" autocomplete="current-password">
+  <label for="mcNew">New code (6 or more characters)</label><input id="mcNew" type="password" autocomplete="new-password">
+  <label for="mcNew2">New code again</label><input id="mcNew2" type="password" autocomplete="new-password">
+  <div class="rowbtn"><button class="pri" id="mcGo">Change my code</button><a href="#home">Back to the portals</a></div>
+  <p class="small" id="mcMsg"></p>
+ </div>
+</section>
+</main>
+<footer class="rfoot" aria-hidden="true"><div class="wrap"><div class="frow"><span>R&amp;R · Home</span><span>Registration and Reception</span></div><div class="fbig"><span class="o">R&amp;R</span> <span class="f">PORTAL</span></div><p class="ftag">Registration <b>and</b> Reception</p></div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="dlg" id="dlg" tabindex="-1"><div class="hd" id="mHd"></div><div class="bd" id="mBd"></div><div class="ft" id="mFt"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-// Shared by the website (file/paste import) and the Edge Function (Google Sheet sync).
-const norm = s => String(s ?? '').replace(/\s+/g, ' ').trim();
-const lkey = s => norm(s).toLowerCase();
-function h53(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677) } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) }
-const clubKey = n => 'c' + h53(lkey(n));
-const eventKey = (c, e) => 'a' + h53(lkey(c) + '|' + lkey(e));
-const regOf = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-const cleanMob = m => { let s = String(m ?? '').replace(/[^\d+]/g, ''); s = s.replace(/^\+?91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, ''); return s };
-const FIELDS = [['club', 'Club name', 1], ['event', 'Event name', 1], ['name', 'POC name', 1], ['reg', 'POC registration no.', 1], ['mobile', 'POC mobile number', 0], ['odName', 'OD name (if different person)', 0], ['odReg', 'OD registration no. (if different person)', 0]];
-const PATS = { club: [/^club name$/, /^club$/, /club/], event: [/^event name$/, /^event$/, /^event/], name: [/^poc name$/, /poc.*name/, /^name$/, /student name/], reg: [/^poc registration no\.?$/, /poc.*reg/, /^reg/, /registration/], mobile: [/^poc number$/, /poc.*(mobile|phone|number)/, /mob|phone|contact/], odName: [/^od name$/], odReg: [/^od reg/] };
-function autoMap(hdr) { const h = hdr.map(lkey), m = {}, used = new Set(); for (const [f] of FIELDS) { for (const re of PATS[f]) { const i = h.findIndex((x, j) => !used.has(j) && x && re.test(x)); if (i >= 0) { m[f] = i; used.add(i); break } } } return m }
-function findHeader(rows) { let best = 0, bn = -1; for (let r = 0; r < Math.min(10, rows.length); r++) { const n = Object.keys(autoMap(rows[r] || [])).length; if (n > bn) { bn = n; best = r } } return best }
-function resolveMap(hdr, saved) { const auto = autoMap(hdr), h = hdr.map(lkey), m = {}; for (const [f] of FIELDS) { if (saved && saved[f] !== undefined) { if (saved[f] === '') continue; const i = h.indexOf(lkey(saved[f])); if (i >= 0) { m[f] = i; continue } } if (auto[f] != null) m[f] = auto[f] } return m }
-function parseRows(values, hi, col) {
-  const miss = FIELDS.filter(([f, , req]) => req && col[f] == null).map(x => x[1]);
-  if (miss.length) throw new Error('Choose a column for: ' + miss.join(', '));
-  const g = (r, f) => col[f] == null ? '' : norm(r[col[f]]);
-  const docs = new Map(), ignored = [], missing = [];
-  for (let i = hi + 1; i < values.length; i++) {
-    const r = (values[i] || []).map(v => v == null ? '' : String(v)); if (!r.some(v => norm(v))) continue; const row = i + 1;
-    const club = g(r, 'club'), event = g(r, 'event');
-    if (lkey(event) === 'reference' || lkey(club) === 'reference') { ignored.push({ row, why: 'Reference row', club, event }); continue }
-    if (!club || !event) { ignored.push({ row, why: !club ? 'No club name' : 'No event name', club, event }); continue }
-    const reg = regOf(g(r, 'reg')), odReg = regOf(g(r, 'odReg'));
-    const regs = [...new Set([reg, odReg].filter(Boolean))];
-    const ek = eventKey(club, event); let id = ek;
-    if (docs.has(id)) {
-      const o = docs.get(id);
-      if (!regs.length || (reg && o.reg === reg) || (!reg && regs.every(x => o.regs.includes(x)))) { ignored.push({ row, why: `Duplicate of row ${o.row}`, club, event }); continue }
-      if (!o.regs.length) { ignored.push({ row: o.row, why: `Replaced by row ${row}, which has the registration number`, club, event }); docs.delete(id); const mi = missing.findIndex(m => m.row === o.row); if (mi >= 0) missing.splice(mi, 1) }
-      else id = ek + '_' + h53(reg || odReg)
-    }
-    const d = { id, ek, ck: clubKey(club), club, event, name: g(r, 'name'), reg, mobile: cleanMob(g(r, 'mobile')), odName: g(r, 'odName'), odReg, regs, row };
-    if (!regs.length) missing.push({ row, club, event, name: d.name });
-    docs.set(id, d);
-  }
-  const cn = new Map(); for (const d of docs.values()) { if (!cn.has(d.ck)) cn.set(d.ck, d.club); d.club = cn.get(d.ck) }
-  return { docs, ignored, missing };
-}
+const RR_PAGE={id:'hub',root:'./',roles:[]};
 
-/* ---------- config ---------- */
+/* ===== shared by every page: helpers, database calls, sign-in session, coordinator name, modal, log ===== */
 const SB_URL='https://hadlkbepvyeuvbnhbpei.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhhZGxrYmVwdnlldXZibmhicGVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTc1NjQsImV4cCI6MjExMjk3MzU2NH0.2l8xLDwjI6lTK-B9ijRma-774ugzpQO_4NBdJbODgRM';
-const FN_URL=SB_URL+'/functions/v1/sheet';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const H=(el,html)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==html){el.innerHTML=html;el._h=html;fitAll(el)}};
@@ -677,702 +524,219 @@ window.addEventListener('resize',refit);window.addEventListener('hashchange',()=
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAll());
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const VIT=/^\d{2}[A-Z]{3,4}\d{4,5}$/;
-const manualId=(c,e,r)=>'m'+h53(lkey(c)+'|'+lkey(e)+'|'+r);
-const cleanReg=raw=>{const s=regOf(raw);const m=s.match(/\d{2}[A-Z]{3,4}\d{4,5}/);return m?m[0]:s};
 const p2=n=>String(n).padStart(2,'0');
 const fmt=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())} ${d.toLocaleString('en-IN',{month:'short'})} ${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const fmtX=ts=>{if(!ts)return'';const d=new Date(ts);return `${p2(d.getDate())}-${p2(d.getMonth()+1)}-${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`};
 const ago=ts=>{if(!ts)return'never';const s=Math.round((Date.now()-ts)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
-const opName=()=>norm($('#opName').value)||'Unnamed counter';
+const nrm=s=>String(s??'').replace(/\s+/g,' ').trim();
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
-$('#opName').value=ls.get('od_op')||'';
-$('#opName').addEventListener('change',()=>ls.set('od_op',$('#opName').value));
-
-let sb=null,chan=null,TOKEN=ls.get('od_token'),readOnly=false;
-const ROLE={write:false,admin:false,known:false};
-let CFG=null,ED=null,EDS={},viewEd=null,PUB=null;
-const S={assign:new Map(),poc:new Map(),rep:new Map(),manual:new Map(),logs:[],sync:null,syncLoaded:false};
-let D={clubs:new Map(),list:[],byReg:new Map(),orphPoc:[],t:{},manByEk:new Map()};
-const isArchived=()=>!!(CFG&&ED&&ED!==CFG.edition);
-const edName=id=>((CFG&&CFG.editions||[]).find(e=>e.id===id)||{}).name||(PUB&&PUB.edition===id&&PUB.name)||id||'';
+const ROLE_NAME={organiser:'Organiser',manager:'Manager',coordinator:'Coordinator'};
+const PORTAL_NAME={hub:'Home',od:'EXPO OD',tg:'Thanksgiving',admin:'Admin',analytics:'R&R Analytics'};
+const go=url=>{if(window.__rrGo)return window.__rrGo(url);location.href=url};
 
 let toastT;
-function toast(msg,ms=3200){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function toast(msg,ms=3200){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+function setConn(state,txt){const c=$('#conn');if(!c)return;c.className='conn '+state;$('#connT').textContent=txt}
+function dbBanner(msg){const b=$('#bDB');if(!b)return;b.textContent=msg||'';b.classList.toggle('show',!!msg)}
 
-/* ---------- API ---------- */
+/* ---------- session ---------- */
+// one stored session for every page on this site; personal codes carry the person's name, the coordinator code needs a typed name
+let sb=null,TOKEN=ls.get('rr_token'),ME=null,WHO='';
+const isOrg=()=>!!ME&&ME.role==='organiser';
+const isStaff=()=>!!ME&&(ME.role==='organiser'||ME.role==='manager');
+const isCoord=()=>!!ME&&ME.role==='coordinator';
+const actor=()=>ME?(isCoord()?WHO+' (coordinator)':ME.name):'';
+const signInUrl=why=>RR_PAGE.root+'#sign-in'+(RR_PAGE.id!=='hub'?'?next='+RR_PAGE.id:'')+(why?(RR_PAGE.id!=='hub'?'&':'?')+'why='+encodeURIComponent(why):'');
+
+/* ---------- database calls ---------- */
 class ApiError extends Error{constructor(m,code){super(m);this.code=code}}
 async function rpc(fn,args){
  if(!sb)throw new ApiError('Not connected to the database yet.','offline');
  let res;for(let i=0;i<3;i++){try{res=await sb.rpc(fn,args);break}catch(e){if(i===2)throw new ApiError('Network problem. Check the internet connection and try again.','network');await sleep(400*(i+1))}}
  const {data,error}=res;
- if(error){const m=String(error.message||'').replace(/^(AUTH|ADMIN|ARCHIVED): /,'');
-  if(/^AUTH/.test(error.message||'')){signedOut('Your session ended. Sign in again.');throw new ApiError(m,'auth')}
-  if(error.code==='PGRST301'||/fetch/i.test(error.message||''))throw new ApiError('Network problem. Check the internet connection and try again.','network');
+ if(error){const raw=String(error.message||''),m=raw.replace(/^(AUTH|ROLE|ARCHIVED|NAME): /,'');
+  if(/^AUTH/.test(raw)){sessionEnded('Your session ended. Sign in again.');throw new ApiError(m,'auth')}
+  if(/^NAME/.test(raw)){askName(true);throw new ApiError(m,'name')}
+  if(error.code==='PGRST301'||/fetch/i.test(raw))throw new ApiError('Network problem. Check the internet connection and try again.','network');
   throw new ApiError(m||'Database error',error.code)}
  return data;
 }
-async function fn(body){const r=await fetch(FN_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({...body,token:TOKEN})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.error)throw new Error(j.error||('Sheet service error '+r.status));return j}
-function nudge(){try{chan&&chan.send({type:'broadcast',event:'changed',payload:{ed:ED}})}catch(e){}}
-function logEv(o){if(!TOKEN||!ED||isArchived())return;logQ.push({...o,by:opName()});clearTimeout(logT);logT=setTimeout(flushLog,400)}
-let logQ=[],logT=0;async function flushLog(){const q=logQ.splice(0,50);if(!q.length)return;try{await rpc('od_log',{p_token:TOKEN,p_ed:ED,p_entries:q});poll()}catch(e){}}
+function sessionEnded(msg){TOKEN=null;ME=null;ls.del('rr_token');if(typeof onSignedOut==='function')onSignedOut(msg);else go(signInUrl(msg))}
 
-function setConn(state,txt){$('#conn').className='conn '+state;$('#connT').textContent=txt}
-function dbBanner(msg){const b=$('#bDB');b.textContent=msg||'';b.classList.toggle('show',!!msg)}
+// a log entry written by the page (portal opened, download, a scan the page itself rejected …)
+let logQ=[],logT=0,logEd='';
+function rrLog(action,msg,o={}){if(!TOKEN)return;logQ.push({action,msg,...o});clearTimeout(logT);logT=setTimeout(flushLog,300)}
+async function flushLog(){const q=logQ.splice(0,50);if(!q.length)return;try{await rpc('rr_log',{p_token:TOKEN,p_portal:RR_PAGE.id,p_ed:(typeof logEdOf==='function'?logEdOf():'')||'',p_entries:q,p_who:WHO})}catch(e){}}
 
-/* ---------- volunteer allotment ---------- */
-const defLimit=()=>Number.isFinite(+EDS.repLimit)&&EDS.repLimit!==''&&EDS.repLimit!=null?Math.max(0,Math.floor(+EDS.repLimit)):2;
-const repMode=()=>EDS.repMode==='perEvent'?'perEvent':'fixed';
-const allotFor=(n,mode=repMode(),m=defLimit())=>mode==='perEvent'?n*m:m;
-const limitFor=ck=>{const c=D.clubs.get(ck);return allotFor(c?c.assigns.length:0)};
+function showMe(){
+ const r=$('#roleT');if(!r)return;
+ r.hidden=!ME;r.textContent=ME?(ROLE_NAME[ME.role]||ME.role)+' · '+(isCoord()?(WHO||'name needed'):ME.name):'';
+ r.title=isCoord()?'Coordinator code. Records show the name typed when this portal was opened.':ME?'Signed in with your personal code. Your name goes on everything you do.':'';
+ $('#signOut').hidden=!TOKEN;
+}
+async function signOut(){const t=TOKEN,w=WHO;await flushLog();TOKEN=null;ME=null;ls.del('rr_token');if(t)await rpc('rr_logout',{p_token:t,p_who:w}).catch(()=>{});go(RR_PAGE.root+'#sign-in')}
+$('#signOut').addEventListener('click',signOut);
 
-/* ---------- derive ---------- */
-function newClub(ck,name){return{ck,name,events:new Set(),assigns:[],reps:[],manual:[],pocIssued:0,manIssued:0,std:0,add:0,inSheet:false}}
-function manFor(a){return (D.manByEk.get(a.ek)||[])[0]}
-function pocStatus(a){const r=S.poc.get(a.ek);if(r&&r.kind==='sheet')return'Issued';if(manFor(a))return'Manual';if(!(a.regs&&a.regs.length))return'NoReg';return'Pending'}
-function sheetRec(a){const r=S.poc.get(a.ek);return r&&r.kind==='sheet'?r:null}
-function derive(){
- const clubs=new Map(),byReg=new Map(),manByEk=new Map();
- const club=(ck,name)=>{let c=clubs.get(ck);if(!c){c=newClub(ck,name);clubs.set(ck,c)}return c};
- for(const m of S.manual.values()){if(!manByEk.has(m.ek))manByEk.set(m.ek,[]);manByEk.get(m.ek).push(m)}
- D.manByEk=manByEk;
- for(const a of S.assign.values()){
-  if(!a.active)continue;const c=club(a.ck,a.club);
-  c.inSheet=true;c.events.add(lkey(a.event));c.assigns.push(a);
-  const st=pocStatus(a);if(st==='Issued'||st==='Manual')c.pocIssued++;
-  for(const r of a.regs||[]){if(!byReg.has(r))byReg.set(r,[]);byReg.get(r).push(a)}
- }
- for(const m of S.manual.values()){const c=club(m.ck,m.club);c.manual.push(m);c.manIssued++}
- for(const r of S.rep.values()){const c=club(r.ck,r.club);c.reps.push(r);if(r.category==='Standard')c.std++;else c.add++}
- for(const c of clubs.values()){c.assigns.sort((x,y)=>lkey(x.event).localeCompare(lkey(y.event)));c.reps.sort((x,y)=>(x.ts||0)-(y.ts||0));c.manual.sort((x,y)=>(x.ts||0)-(y.ts||0));c.limit=allotFor(c.assigns.length)}
- const list=[...clubs.values()].sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
- const sheetClubs=list.filter(c=>c.inSheet);
- const actEk=new Set();for(const a of S.assign.values())if(a.active)actEk.add(a.ek);
- const orphPoc=[...S.poc.values()].filter(r=>r.kind==='sheet'&&!actEk.has(r.ek));
- const act=[...S.assign.values()].filter(a=>a.active);
- const t={clubs:sheetClubs.length,events:act.length,pocs:new Set(act.map(a=>a.reg).filter(Boolean)).size+act.filter(a=>!a.reg).length,noReg:act.filter(a=>!(a.regs&&a.regs.length)).length,
-  expPoc:act.length,pocScan:act.filter(a=>pocStatus(a)==='Issued').length,pocMan:act.filter(a=>pocStatus(a)==='Manual').length,
-  manAll:S.manual.size,expStd:sheetClubs.reduce((s,c)=>s+c.limit,0),std:list.reduce((s,c)=>s+c.std,0),add:list.reduce((s,c)=>s+c.add,0)};
- t.pocIssued=t.pocScan+t.pocMan;t.pocPend=t.expPoc-t.pocIssued;t.repTotal=t.std+t.add;
- D={clubs,list,byReg,orphPoc,t,manByEk};
- $('#dlClubs').innerHTML=list.map(c=>`<option value="${esc(c.name)}">`).join('');
+// coordinators type their name every time a portal is opened (kept only in this page; not remembered)
+let nameWait=null;
+function askName(again){
+ if(!isCoord())return Promise.resolve(WHO);
+ if(nameWait)return nameWait;
+ nameWait=new Promise(res=>{
+  const done=()=>{const v=nrm($('#gateName').value);if(v.length<2){$('#gateErr').textContent='Type your name (at least 2 letters).';return}
+   WHO=v.slice(0,40);closeModal();nameWait=null;showMe();res(WHO)};
+  openModal({title:again&&WHO?'Type your name again':'Who is at this counter?',cls:'neu',locked:true,
+   body:`<p style="margin-top:0">You signed in with the coordinator code. Type your name: it goes on every scan and record you make while this portal is open. You will be asked again next time you open a portal.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
+   buttons:[{label:'Sign out',cls:'ghost',onClick:()=>{closeModal();signOut()}},{label:'Continue',cls:'pri',onClick:done}]});
+  $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
+ });
+ return nameWait;
 }
 
-/* ---------- sync with the database (poll + instant nudge) ---------- */
-let since=0,polling=false,pollAgain=false,pollT=0,lastOk=0,lastSig='';
-function resetState(){lastSig='';S.assign.clear();S.poc.clear();S.rep.clear();S.manual.clear();S.logs=[];S.sync=null;S.syncLoaded=false;since=0}
-function putOd(o){if(o.kind==='manual')S.manual.set(o.id,o);else S.poc.set(o.ek,o)}
-async function poll(){
- if(!TOKEN||!sb)return;if(polling){pollAgain=true;return}polling=true;clearTimeout(pollT);
- try{
-  const want=viewEd||null;
-  const st=await rpc('od_state',{p_token:TOKEN,p_ed:want||ED||'',p_since:since});
-  const first=since===0;
-  const sig=JSON.stringify([st.assign,st.od,st.rep,st.tomb,st.edition,st.sync,st.config,st.logs.length&&st.logs[0]]);const changed=first||sig!==lastSig;lastSig=sig;
-  if(st.role){ROLE.admin=st.role==='admin';ROLE.write=true;ROLE.known=true;applyRole()}
-  CFG=st.config;
-  if(!want&&CFG.edition&&ED&&CFG.edition!==ED){ED=CFG.edition;resetState();polling=false;edUI();return poll()}
-  if(!ED||first){ED=st.ed}
-  EDS=st.edition||{};
-  if(st.sync!==undefined){S.sync=st.sync;S.syncLoaded=true}
-  for(const a of st.assign)S.assign.set(a.id,a);
-  for(const o of st.od)putOd(o);
-  for(const r of st.rep)S.rep.set(r._id,r);
-  for(const t of st.tomb){if(t.tbl==='rep')S.rep.delete(t.key);else{S.poc.delete(t.key);for(const [k,m] of S.manual)if(m.ek===t.key)S.manual.delete(k)}}
-  if(first)S.logs=st.logs;else if(st.logs.length){const seen=new Set(S.logs.map(l=>l.ts+'|'+l.msg+'|'+l.reg));S.logs=[...st.logs.filter(l=>!seen.has(l.ts+'|'+l.msg+'|'+l.reg)),...S.logs].slice(0,400)}
-  since=st.now;lastOk=Date.now();
-  setConn('on','Database live');dbBanner('');
-  if(first){edUI();unlock()}
-  if(changed){derive();render()}sheetStatus();
- }catch(e){if(e.code!=='auth'){setConn('off','Reconnecting');if(Date.now()-lastOk>15000)dbBanner('Cannot reach the database right now ('+e.message+'). Scans are paused until it reconnects.')}}
- finally{polling=false;if(pollAgain){pollAgain=false;poll()}else pollT=setTimeout(poll,document.visibilityState==='visible'?2500:10000)}
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')poll()});
-
-async function start(){
+// start a portal page: check the session and role, ask a coordinator's name, log that the portal was opened
+async function boot({anon,ready}){
  if(!window.supabase){setConn('off','Offline');dbBanner('Could not load the database library. Check the internet connection and reload.');return}
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
- try{chan=sb.channel('od-changes');chan.on('broadcast',{event:'changed'},()=>poll()).subscribe()}catch(e){}
- try{PUB=await rpc('od_public',{});edUI()}catch(e){}
- if(TOKEN){const r=await rpc('od_whoami',{p_token:TOKEN}).catch(()=>null);if(!r){TOKEN=null;ls.del('od_token')}else{ROLE.admin=r==='admin';ROLE.write=true}}
- ROLE.known=true;applyRole();
- if(TOKEN){setConn('warn','Connecting');route();poll()}else{setConn('warn','Not signed in');if(!['od-lookup','sign-in'].includes(location.hash.slice(1)))location.hash='sign-in';else route()}
-}
-function applyRole(){
- const inn=!!TOKEN;
- for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-admin')&&!ROLE.admin);
- $('#signOut').hidden=!inn;$('#roleT').textContent=inn?(ROLE.admin?'Organiser':'Coordinator'):'';if(inn&&!ROLE.admin&&ADMINV.includes(view))route();
- $('#sconn').style.display=inn?'':'none';$('#opName').style.display=inn?'':'none';
- $('#lkLink').textContent=location.origin+location.pathname+'#od-lookup';
- const co=inn&&!ROLE.admin;$('#lkSub').textContent=co?'Type a registration number to see the ODs issued to that student in the live expo.':inn?'Type a registration number to see every OD issued to that student, expo by expo.':'Type your registration number to see the on-duty records issued to you at the OD counter, expo by expo.';
- if(lastLk&&$('#lkRes').innerHTML)drawLookup();
-}
-function signedOut(msg){TOKEN=null;ls.del('od_token');ROLE.admin=false;ROLE.write=false;resetState();ED=null;CFG=null;locked=true;applyRole();syncScanInputs();setConn('warn','Not signed in');if(msg)$('#siErr').textContent=msg;location.hash='sign-in'}
-async function signIn(){
- const p=$('#siPass').value;if(!p){$('#siErr').textContent='Enter the passcode.';return}
- $('#siGo').disabled=true;$('#siErr').textContent='';
- try{const r=await rpc('od_login',{p_pass:p});if(r.error){$('#siErr').textContent=r.error;return}
-  TOKEN=r.token;ls.set('od_token',TOKEN);ROLE.admin=r.role==='admin';ROLE.write=true;$('#siPass').value='';applyRole();setConn('warn','Connecting');
-  location.hash=ROLE.admin?'dashboard':'scan-poc';route();poll();
- }catch(e){$('#siErr').textContent=e.message}finally{$('#siGo').disabled=false}
-}
-$('#siGo').addEventListener('click',signIn);$('#siPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();signIn()}});
-$('#signOut').addEventListener('click',async()=>{const t=TOKEN;signedOut('');if(t)rpc('od_logout',{p_token:t}).catch(()=>{})});
-
-let locked=true;
-function unlock(){locked=false;syncScanInputs();maybeSheetPopup()}
-function edUI(){
- const nm=EDS.name||edName(ED)||(PUB&&PUB.name)||'';
- $('#edTitle').textContent='Registration and Reception';document.title='Registration and Reception · EXPO OD Portal'+(isArchived()&&nm?' · '+nm:'');
- $('#lkTitle').textContent='Check your OD';
- const b=$('#bArch');
- if(isArchived()){b.innerHTML=`Viewing the archived expo ${esc(nm)}, read only. <a href="#setup" id="backCur">Back to ${esc(edName(CFG.edition))}</a>`;b.classList.add('show');const x=$('#backCur');if(x)x.onclick=e=>{e.preventDefault();openEdition(null);location.hash='dashboard'}}
- else b.classList.remove('show');
- syncScanInputs();
-}
-function openEdition(id){viewEd=id&&CFG&&id!==CFG.edition?id:null;ED=viewEd||(CFG&&CFG.edition)||null;resetState();locked=true;
- recent.poc=[];recent.rep=[];$('#pocRecent').innerHTML=$('#repRecent').innerHTML='';pickClub('poc',null);pickClub('rep',null);sel.cd=null;setupEd=null;
- edUI();derive();render();poll()}
-
-/* ---------- routing ---------- */
-const VIEWS=['dashboard','scan-poc','scan-rep','records','club-details','setup','od-lookup','sign-in'];
-const ADMINV=['dashboard','records','club-details','setup'];
-let view='dashboard';
-function route(){let h=location.hash.slice(1);if(!VIEWS.includes(h))h=ROLE.admin?'dashboard':'scan-poc';
- if(ROLE.known&&!TOKEN&&!['od-lookup','sign-in'].includes(h))h='sign-in';
- if(ADMINV.includes(h)&&ROLE.known&&TOKEN&&!ROLE.admin)h='scan-poc';
- view=h;for(const v of VIEWS)$('#v-'+v).classList.toggle('on',v===view);for(const a of $$('#nav a'))a.classList.toggle('on',a.dataset.v===view);render();
- if(view==='scan-poc'){focusScan('poc');maybeSheetPopup()}if(view==='scan-rep')focusScan('rep');if(view==='od-lookup')setTimeout(()=>$('#lkIn').focus(),30);if(view==='sign-in')setTimeout(()=>$('#siPass').focus(),30)}
-addEventListener('hashchange',route);
-function render(){({'dashboard':rDash,'scan-poc':()=>rPane('poc'),'scan-rep':()=>rPane('rep'),'records':rRecords,'club-details':rClubDetails,'setup':rSetup,'od-lookup':()=>{},'sign-in':()=>{}}[view]||rDash)()}
-
-/* ---------- data status + popup ---------- */
-const STALE=15*60*1000;
-const srcType=()=>(EDS.source&&EDS.source.type)||'none';
-function sheetState(){const s=S.sync;if(!s||!s.okAt)return'none';if(srcType()!=='sheet')return'ok';if(s.errAt&&s.errAt>s.okAt)return'error';if(Date.now()-s.okAt>STALE)return'stale';return'ok'}
-function sheetStatus(){
- if(!S.syncLoaded||!ED)return;
- const s=S.sync,st=sheetState(),el=$('#sconn');
- el.className='conn '+(st==='ok'?'on':st==='none'?'off':'warn');
- $('#sconnT').textContent=st==='none'?'POC data: not uploaded':'POC data uploaded '+ago(s.okAt);
- const b=$('#bSheet');let msg='';
- if(isArchived())msg='';
- else if(st==='none')msg='The POC Excel file has not been uploaded yet. '+(ROLE.admin?'':'Ask the organisers to upload it. ')+'POCs can still be added manually.';
- else if(st==='error')msg=`The Google Sheet could not be read on the last try (${s.err||'error'}). Showing data from ${ago(s.okAt)}. POCs missing from it can be added manually.`;
- else if(st==='stale')msg=`POC data was last read from the Google Sheet ${ago(s.okAt)}. Recent changes in the sheet may be missing.`;
- b.innerHTML=msg?esc(msg)+(ROLE.admin?' <a href="#setup">Upload it in Settings</a>':''):'';b.classList.toggle('show',!!msg);
-}
-setInterval(sheetStatus,30000);
-let popShownFor='';
-function maybeSheetPopup(){
- if(view!=='scan-poc'||locked||modalOn||!S.syncLoaded||isArchived())return;const st=sheetState();if(st==='ok')return;
- const key=ED+'|'+st+'|'+(S.sync&&S.sync.okAt||0);if(popShownFor===key)return;popShownFor=key;
- const s=S.sync;
- openModal({title:'POC data is not available',cls:'bad',
-  body:`<p style="margin-top:0">${st==='none'?'The POC Excel file has not been uploaded yet, so scans cannot be matched to events.':st==='error'?`The Google Sheet could not be read just now (${esc(s.err||'error')}). Scans are matched against the copy from ${esc(ago(s.okAt))}.`:`The POC list was last read from the Google Sheet ${esc(ago(s.okAt))}. Students added to the sheet since then will not be found.`}</p><p>You can still issue a POC OD by adding the student manually. Manual entries go to the separate Manual POC register.</p>`,
-  buttons:[{label:'Continue scanning',onClick:closeModal},{label:'Add a POC manually',cls:'pri',onClick:()=>{closeModal();openManual({})}}]});
+ if(TOKEN){const r=await rpc('rr_whoami',{p_token:TOKEN}).catch(e=>e.code==='network'?'net':null);
+  if(r==='net'){setConn('off','Offline');dbBanner('Cannot reach the database. Check the internet connection and reload.');return}
+  if(!r){TOKEN=null;ls.del('rr_token')}else ME=r}
+ if(!TOKEN){showMe();if(anon&&anon())return;go(signInUrl());return}
+ if(RR_PAGE.roles.length&&!RR_PAGE.roles.includes(ME.role)){go(RR_PAGE.root+'#home?denied='+RR_PAGE.id);return}
+ showMe();
+ if(isCoord()&&RR_PAGE.id!=='hub')await askName(false);
+ if(RR_PAGE.id!=='hub')rrLog('portal opened',PORTAL_NAME[RR_PAGE.id]+' opened');
+ await ready();
 }
 
-/* ---------- dashboard ---------- */
-function repText(c){const tot=c.std+c.add;return `${c.std}/${c.limit}`+(c.add?` + ${c.add} extra`:'')}
-function rDash(){
- const t=D.t,s=S.sync;
- const up=!!(s&&s.okAt);
- $('.upbar').classList.toggle('ok',up);
- $('#upTitle').textContent=up?'POC list uploaded':'Upload the POC list to start';
- $('#upInfo').textContent=up?`${s.events} events from ${s.clubs} clubs · updated ${ago(s.okAt)}${(s.missing||[]).length?` · ${(s.missing||[]).length} event${(s.missing||[]).length===1?' has':'s have'} no reg. no.`:''}`:'Scanners can\'t match POCs until the Excel file is uploaded.';
- $('#upQuick').textContent=up?'Upload new Excel':'Upload POC Excel';
- const tiles=[[`${t.pocIssued}/${t.expPoc}`,'Event POC ODs issued','em'],[t.pocPend,'POC ODs pending'],[t.manAll,'Added manually','bl'],[`${t.std}/${t.expStd}`,'Allotted volunteer ODs issued','em'],[t.add,'Extra volunteer ODs (over allotment)','pk'],[t.clubs,'Clubs']];
- H('#dashTiles',tiles.map(([v,l,c])=>`<div class="tile ${c||''}"><b class="mono">${esc(v)}</b><span>${l}</span></div>`).join(''));
- const q=lkey($('#dashQ').value);
- const rows=D.list.filter(c=>!q||lkey(c.name).includes(q));
- H('#dashTbl tbody',rows.map(c=>`<tr class="click" data-ck="${esc(c.ck)}"><td><b>${esc(c.name)}</b>${c.inSheet?'':' <span class="chip pend">not in Excel</span>'}</td><td class="mono">${c.pocIssued}/${c.assigns.length}${c.manIssued?` <span class="small mute">(${c.manIssued} manual)</span>`:''}</td><td class="mono">${esc(repText(c))}</td></tr>`).join('')||`<tr><td colspan="3" class="mute">${D.list.length?'No club matches that search.':'No clubs yet. Upload the POC Excel file above.'}</td></tr>`);
-}
-$('#dashQ').addEventListener('input',rDash);
-$('#dashTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-ck]');if(!tr)return;pickClub('cd',D.clubs.get(tr.dataset.ck));location.hash='club-details'});
-$('#upQuick').addEventListener('click',()=>{location.hash='setup';$('#upFile').click()});
-
-/* ---------- combobox ---------- */
-const sel={poc:null,rep:null,cd:null};
-const combos={};
-function makeCombo(name,root,onPick){
- const inp=root.querySelector('input'),ul=root.querySelector('ul');let items=[],hi=0;
- const draw=()=>{const q=lkey(inp.value);const exact=sel[name]&&inp.value===sel[name].name;items=D.list.filter(c=>exact||!q||lkey(c.name).includes(q)).slice(0,100);hi=Math.max(0,Math.min(hi,items.length-1));
-  ul.innerHTML=items.map((c,i)=>`<li role="option" data-i="${i}" aria-selected="${i===hi}">${esc(c.name)}<small>${c.inSheet?c.events.size+' event'+(c.events.size===1?'':'s'):'not in data'}</small></li>`).join('')||'<li class="mute">No matching club</li>';
-  const h=ul.querySelector('[aria-selected=true]');if(h&&h.scrollIntoView)h.scrollIntoView({block:'nearest'})};
- const open=()=>{root.classList.add('open');inp.setAttribute('aria-expanded','true');draw()};
- const close=()=>{root.classList.remove('open');inp.setAttribute('aria-expanded','false')};
- const pick=i=>{const c=items[i];if(!c)return;inp.value=c.name;close();onPick(c)};
- inp.addEventListener('focus',()=>{inp.select();open()});
- inp.addEventListener('input',()=>{hi=0;open()});
- inp.addEventListener('keydown',e=>{
-  if(e.key==='ArrowDown'){e.preventDefault();if(!root.classList.contains('open'))open();hi=Math.min(hi+1,items.length-1);draw()}
-  else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);draw()}
-  else if(e.key==='Enter'){e.preventDefault();pick(hi)}
-  else if(e.key==='Escape'){close();inp.value=sel[name]?sel[name].name:''}
- });
- ul.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-i]');if(li){e.preventDefault();pick(+li.dataset.i)}});
- inp.addEventListener('blur',()=>setTimeout(()=>{close();inp.value=sel[name]?sel[name].name:''},120));
- combos[name]={inp,set:c=>{inp.value=c?c.name:''}};
-}
-function pickClub(name,c){sel[name]=c?{ck:c.ck,name:c.name}:null;if(combos[name])combos[name].set(c);
- if(name==='poc'||name==='rep'){syncScanInputs();setRes(name,'idle','Ready',c?`Scanning for <b>${esc(c.name)}</b>. Counts beside are this club's own records.`:'Pick a club, then scan.');rPane(name);if(c)focusScan(name)}
- if(name==='cd')rClubDetails();
-}
-makeCombo('poc',$('#pocCb'),c=>pickClub('poc',c));
-makeCombo('rep',$('#repCb'),c=>pickClub('rep',c));
-makeCombo('cd',$('#cdCb'),c=>pickClub('cd',c));
-
-/* ---------- scan inputs ---------- */
-const scanEl={poc:$('#pocIn'),rep:$('#repIn')};
-function syncScanInputs(){const off=locked||readOnly||isArchived()||!TOKEN;for(const k of ['poc','rep']){const ok=!off&&!!sel[k];scanEl[k].disabled=!ok;scanEl[k].placeholder=!TOKEN?'Sign in first':isArchived()?'Archived expo (read only)':locked?'Waiting for database':sel[k]?'Scan or type reg. no.':'Select a club first'}
- $('#manBtn').disabled=off}
-function focusScan(k){if(modalOn)return;const el=scanEl[k];if(!el.disabled)setTimeout(()=>{if(!modalOn&&document.activeElement!==combos[k].inp)el.focus()},30);else if(!sel[k]&&!locked&&!isArchived())setTimeout(()=>{if(!modalOn&&(view==='scan-poc'||view==='scan-rep'))combos[k].inp.focus()},30)}
-function setRes(k,cls,title,detail){const el=$('#'+k+'Res');el.className='result '+(cls==='idle'?'':cls);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');el.innerHTML=`<div class="t">${esc(title)}</div><div class="d">${detail||''}</div>`;return el}
-const recent={poc:[],rep:[]};
-const RLAB={ok:'Issued',add:'Additional',pend:'Cancelled',bad:'Rejected',man:'Manual'};
-function addRecent(k,cls,reg,msg){recent[k].unshift({cls,reg,msg,at:Date.now()});recent[k].length=Math.min(recent[k].length,8);
- $('#'+k+'Recent').innerHTML=recent[k].map(r=>`<li><span class="chip ${r.cls}">${RLAB[r.cls]}</span><b class="mono">${esc(r.reg)}</b><span class="mute">${esc(r.msg)}</span><span class="small mute" style="margin-left:auto">${fmt(r.at).split(', ')[1]}</span></li>`).join('')}
-
-const Q={poc:{q:[],busy:false,last:{reg:'',at:0}},rep:{q:[],busy:false,last:{reg:'',at:0}}};
-for(const k of ['poc','rep'])scanEl[k].addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Tab'&&scanEl[k].value){e.preventDefault();const v=scanEl[k].value;scanEl[k].value='';if(norm(v)){Q[k].q.push(v);pump(k)}}});
-async function pump(k){const s=Q[k];if(s.busy)return;s.busy=true;
- try{while(s.q.length&&!modalOn){const raw=s.q.shift();const reg=cleanReg(raw);
-   const dk=(sel[k]?sel[k].ck:'')+'|'+reg;
-   if(reg&&dk===s.last.reg&&Date.now()-s.last.at<2500){s.last.at=Date.now();toast(`Repeat scan of ${reg} ignored`);continue}
-   s.last={reg:dk,at:Date.now()};
-   try{await (k==='poc'?pocScan:repScan)(reg)}catch(e){setRes(k,'bad','Could not complete',esc(e&&e.message||'Database error. Scan again.'));addRecent(k,'bad',reg,'error')}
- }}finally{s.busy=false}
- focusScan(k);
-}
-function runExclusive(k,p){Q[k].busy=true;return p.catch(e=>{setRes(k,'bad','Could not complete',esc(e&&e.message||'Database error'))}).finally(()=>{Q[k].busy=false;pump(k)})}
-document.addEventListener('keydown',e=>{
- if(modalOn||(view!=='scan-poc'&&view!=='scan-rep'))return;
- const k=view==='scan-poc'?'poc':'rep';const a=document.activeElement;
- if(a&&(a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))return;
- if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!scanEl[k].disabled){e.preventDefault();scanEl[k].focus();scanEl[k].value+=e.key}
-});
-
-/* ---------- modal ---------- */
-let modalOn=false,mCancel=null,mBuf='',mLastChar=0;
-function openModal({title,cls,body,buttons,onCancel}){
- modalOn=true;mCancel=onCancel||null;mBuf='';
+/* ---------- modal (popups ignore scanner input until they are answered) ---------- */
+let modalOn=false,mCancel=null,mBuf='',mLastChar=0,mLocked=false,modalHook=null;
+function openModal({title,cls,body,buttons,onCancel,locked}){
+ modalOn=true;mCancel=onCancel||null;mBuf='';mLocked=!!locked;
  $('#mHd').className='hd '+(cls||'neu');$('#mHd').textContent=title;$('#mBd').innerHTML=body;
  const ft=$('#mFt');ft.innerHTML='';
  for(const b of buttons||[]){const el=document.createElement('button');el.textContent=b.label;if(b.cls)el.className=b.cls;el.addEventListener('click',()=>{if(Date.now()-mLastChar<350)return;b.onClick(el)});ft.appendChild(el)}
  $('#modal').classList.add('on');setTimeout(()=>{const f=$('#mBd').querySelector('[data-autofocus]');(f||$('#dlg')).focus()},20);
 }
-function closeModal(){modalOn=false;$('#modal').classList.remove('on');mCancel=null;const k=view==='scan-poc'?'poc':view==='scan-rep'?'rep':null;if(k){pump(k);focusScan(k)}}
+function closeModal(){modalOn=false;mLocked=false;$('#modal').classList.remove('on');mCancel=null;if(modalHook)modalHook()}
 document.addEventListener('keydown',e=>{
  if(!modalOn)return;
- const inField=e.target&&e.target.closest&&e.target.closest('#mBd input,#mBd textarea');
- if(e.key==='Escape'){e.preventDefault();const c=mCancel;closeModal();if(c)c();return}
+ const inField=e.target&&e.target.closest&&e.target.closest('#mBd input,#mBd textarea,#mBd select');
+ if(e.key==='Escape'){e.preventDefault();if(mLocked)return;const c=mCancel;closeModal();if(c)c();return}
  if(inField)return;
  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey){mBuf+=e.key;mLastChar=Date.now();e.preventDefault();return}
- if(e.key==='Enter'){if(mBuf.length>=4){e.preventDefault();toast(`Scan ${cleanReg(mBuf)} ignored. Answer the popup first, then scan again.`,4500);mBuf='';return}mBuf='';if(Date.now()-mLastChar<350)e.preventDefault()}
+ if(e.key==='Enter'){if(mBuf.length>=4){e.preventDefault();toast(`Scan ${mBuf.replace(/[^A-Za-z0-9]/g,'').toUpperCase()} ignored. Answer the popup first, then scan again.`,4500);mBuf='';return}mBuf='';if(Date.now()-mLastChar<350)e.preventDefault()}
 },true);
 
-/* ---------- POC scanning ---------- */
-function whoFor(a,reg){return reg&&reg===a.odReg&&a.odReg!==a.reg?(a.odName||a.name):a.name}
-function pocDetail(a,reg,extra=''){return `<dl class="kv"><dt>Name</dt><dd>${esc(whoFor(a,reg))}</dd><dt>Reg. no.</dt><dd class="mono">${esc(reg)}</dd><dt>Club</dt><dd>${esc(a.club)}</dd><dt>Event</dt><dd>${esc(a.event)}</dd><dt>Mobile</dt><dd class="mono">${esc(a.mobile||'—')}</dd>${reg===a.odReg&&a.odReg!==a.reg&&a.reg?`<dt>Note</dt><dd>OD person in data (POC is ${esc(a.name)})</dd>`:''}${extra}</dl>`}
-async function pocScan(reg){
- const club=sel.poc;if(!club)return;
- if(!reg){setRes('poc','bad','Nothing read','The scan had no registration number in it.');return}
- const all=D.byReg.get(reg)||[];
- if(!all.length){
-  setRes('poc','bad','Not in the POC data',`<b class="mono">${esc(reg)}</b> is not listed as a POC or OD person for any event.`);
-  addRecent('poc','bad',reg,'not in data');logEv({kind:'poc',club:club.name,reg,result:'error',msg:'Registration number not found in the POC data'});
-  const s=S.sync;
-  openModal({title:'Data not found',cls:'bad',
-   body:`<p style="margin-top:0"><b class="mono">${esc(reg)}</b> is not in the POC data for any club. The data may not have this student yet${s&&s.okAt?` (last loaded ${esc(ago(s.okAt))})`:''}.</p><p>If this student is the POC for an event of <b>${esc(club.name)}</b>, add them manually and issue the OD. The entry goes to the Manual POC register.</p>`,
-   buttons:[{label:'Cancel',onClick:closeModal},{label:'Add manually',cls:'pri',onClick:()=>{closeModal();openManual({club:club.name,reg})}}]});
-  return}
- const mine=all.filter(a=>a.ck===club.ck).sort((x,y)=>lkey(x.event).localeCompare(lkey(y.event)));
- if(!mine.length){
-  const other=[...new Map(all.map(a=>[a.ck,a])).values()];
-  const el=setRes('poc','bad','Club mismatch',`<b class="mono">${esc(reg)}</b> (${esc(whoFor(all[0],reg))}) is a POC for ${other.map(a=>'<b>'+esc(a.club)+'</b>').join(', ')}, not ${esc(club.name)}. No OD issued.`);
-  if(other.length===1){const b=document.createElement('button');b.textContent='Switch to '+other[0].club+' and retry';b.onclick=()=>{pickClub('poc',D.clubs.get(other[0].ck));Q.poc.last={reg:'',at:0};Q.poc.q.push(reg);pump('poc')};el.appendChild(b)}
-  addRecent('poc','bad',reg,'club mismatch');logEv({kind:'poc',club:club.name,reg,result:'warning',msg:'Club mismatch: belongs to '+other.map(a=>a.club).join(', ')});return}
- if(mine.length===1)return issuePoc(mine[0],reg);
- const pend=mine.filter(a=>!['Issued','Manual'].includes(pocStatus(a)));
- if(!pend.length){setRes('poc','bad','Already issued',`${esc(whoFor(mine[0],reg))} has received ODs for all ${mine.length} of their events in ${esc(club.name)}.`);addRecent('poc','bad',reg,'duplicate');logEv({kind:'poc',club:club.name,reg,result:'error',msg:'Duplicate: all events already issued'});return}
- setRes('poc','idle','Choose the event',`${esc(whoFor(mine[0],reg))} is listed for ${mine.length} events in this club.`);
- const cancel=()=>{setRes('poc','idle','Cancelled','No OD issued.');addRecent('poc','pend',reg,'choice cancelled')};
- openModal({title:'Which event is this OD for?',cls:'neu',
-  body:`<p style="margin-top:0"><b>${esc(whoFor(mine[0],reg))}</b> · <span class="mono">${esc(reg)}</span> · ${esc(club.name)}</p>`+mine.map(a=>{const st=pocStatus(a);const done=st==='Issued'||st==='Manual';return `<button class="opt" data-aid="${esc(a.id)}" ${done?'disabled':''}><span>${esc(a.event)}</span><span class="chip ${done?'ok':'pend'}">${done?'Already issued':'Not issued'}</span></button>`}).join(''),
-  buttons:[{label:'Cancel',onClick:()=>{closeModal();cancel()}}],onCancel:cancel});
- $('#mBd').querySelectorAll('button.opt').forEach(b=>b.addEventListener('click',()=>{if(Date.now()-mLastChar<350)return;const a=S.assign.get(b.dataset.aid);closeModal();runExclusive('poc',issuePoc(a,reg))}));
-}
-async function issuePoc(a,reg){
- setRes('poc','idle','Issuing…',pocDetail(a,reg));
- const r=await rpc('od_issue_poc',{p_token:TOKEN,p_ed:ED,p_aid:a.id,p_reg:reg,p_by:opName()});
- if(r.dup){const d=r.dup;setRes('poc','bad','Duplicate: OD already issued',pocDetail(a,reg,`<dt>Issued</dt><dd>${esc(fmt(d.ts))} to ${esc(d.name)} (${esc(d.reg)})${d.src==='manual'?' by manual entry':''}, counter ${esc(d.by||'')}</dd>`));addRecent('poc','bad',reg,'already issued · '+a.event);poll();return}
- putOd(r.rec);derive();render();nudge();poll();
- setRes('poc','ok','OD issued',pocDetail(a,reg,`<dt>Time</dt><dd>${esc(fmt(r.ok))}</dd>`));addRecent('poc','ok',reg,whoFor(a,reg)+' · '+a.event);
-}
-
-/* ---------- manual POC entry ---------- */
-$('#manBtn').addEventListener('click',()=>openManual({club:sel.poc?sel.poc.name:''}));
-function eventsOf(clubName){const c=D.clubs.get(clubKey(clubName));return c?c.assigns:[]}
-function openManual(pre){
- if(locked||readOnly||isArchived()||!TOKEN){toast('Sign in and wait for the database first.');return}
- openModal({title:'Add a POC manually',cls:'man',
-  body:`<p style="margin-top:0" class="small">For a student who is not in the POC data yet. The OD is recorded in the Manual POC register, separate from the main register. One OD per event.</p>
-  <label for="mfClub">Club name</label><input id="mfClub" list="dlClubs" value="${esc(pre.club||'')}" ${pre.club?'':'data-autofocus'} autocomplete="off">
-  <label for="mfEvent">Event name</label><input id="mfEvent" list="dlEvents" autocomplete="off" ${pre.club?'data-autofocus':''}>
-  <div id="mfNote" class="small" style="margin-top:6px"></div>
-  <label for="mfName">POC name</label><input id="mfName" autocomplete="off">
-  <label for="mfReg">Registration number</label><input id="mfReg" class="mono" value="${esc(pre.reg||'')}" autocomplete="off" style="text-transform:uppercase">
-  <label for="mfMob">Mobile number (optional)</label><input id="mfMob" inputmode="tel" autocomplete="off">
-  <p class="ferr" id="mfErr"></p>`,
-  buttons:[{label:'Cancel',onClick:closeModal},{label:'Save and issue OD',cls:'pri',onClick:btn=>submitManual(btn)}]});
- const fillEvents=()=>{$('#dlEvents').innerHTML=eventsOf($('#mfClub').value).map(a=>`<option value="${esc(a.event)}">`).join('');noteEvent()};
- const noteEvent=()=>{const c=$('#mfClub').value,e=$('#mfEvent').value,n=$('#mfNote');if(!c||!e){n.textContent='';return}
-  const a=[...S.assign.values()].find(x=>x.active&&x.ek===eventKey(c,e));
-  if(!a){n.innerHTML='<span class="chip pend">New</span> This event is not in the POC data for this club.';return}
-  const st=pocStatus(a);
-  if(st==='Issued'||st==='Manual'){n.innerHTML='<span class="chip bad">Already issued</span> This event\'s POC OD has already been given.';return}
-  n.innerHTML=a.regs.length?`<span class="chip add">In data</span> The data lists ${esc(a.name||a.odName)} (${esc(a.regs.join(' / '))}). If that is this student, close this and scan instead. Saving here uses up this event's POC OD.`:`<span class="chip man">In data</span> This event is in the data without a registration number${a.name?` (POC name: ${esc(a.name)})`:''}.`;
-  if(a.name&&!$('#mfName').value)$('#mfName').value=a.name;if(a.mobile&&!$('#mfMob').value)$('#mfMob').value=a.mobile};
- $('#mfClub').addEventListener('input',fillEvents);$('#mfEvent').addEventListener('input',noteEvent);fillEvents();
-}
-async function submitManual(btn){
- const f={club:norm($('#mfClub').value),event:norm($('#mfEvent').value),name:norm($('#mfName').value),reg:regOf($('#mfReg').value),mobile:cleanMob($('#mfMob').value)};
- const err=t=>{$('#mfErr').textContent=t};
- if(!f.club)return err('Enter the club name.');if(!f.event)return err('Enter the event name.');if(!f.name)return err('Enter the POC name.');
- if(!/^[A-Z0-9]{5,15}$/.test(f.reg))return err('Enter a valid registration number.');
- if(f.mobile&&!/^\d{10}$/.test(f.mobile))return err('Mobile number should be 10 digits, or leave it empty.');
- const known=D.clubs.get(clubKey(f.club));if(known)f.club=known.name;
- const ev=eventsOf(f.club).find(a=>lkey(a.event)===lkey(f.event));if(ev)f.event=ev.event;
- btn.disabled=true;err('');
- try{
-  const ek=eventKey(f.club,f.event),id=manualId(f.club,f.event,f.reg),ck=clubKey(f.club);
-  const r=await rpc('od_issue_manual',{p_token:TOKEN,p_ed:ED,p_ek:ek,p_ck:ck,p_mid:id,p_club:f.club,p_event:f.event,p_name:f.name,p_reg:f.reg,p_mobile:f.mobile,p_in_sheet:!!ev,p_by:opName()});
-  if(r.dup){btn.disabled=false;const d=r.dup;return err(`Not saved: this event's POC OD was already issued to ${d.name} (${d.reg}) on ${fmt(d.ts)}${d.src==='manual'?' by manual entry':''}.`)}
-  putOd(r.rec);derive();render();nudge();poll();
-  closeModal();
-  if(view==='scan-poc'){setRes('poc','man','Manual OD issued',`<dl class="kv"><dt>Name</dt><dd>${esc(f.name)}</dd><dt>Reg. no.</dt><dd class="mono">${esc(f.reg)}</dd><dt>Club</dt><dd>${esc(f.club)}</dd><dt>Event</dt><dd>${esc(f.event)}</dd><dt>Mobile</dt><dd>${esc(f.mobile||'—')}</dd><dt>Time</dt><dd>${esc(fmt(r.ok))}</dd></dl>`);addRecent('poc','man',f.reg,f.name+' · '+f.event)}
-  else toast('Manual POC OD issued');
- }catch(e){btn.disabled=false;err('Could not save: '+(e&&e.message||'database error'))}
-}
-
-/* ---------- volunteer scanning ---------- */
-const catName=c=>c==='Standard'?'Allotted':'Additional';
-async function repCall(club,reg,confirm){const m=(D.byReg.get(reg)||[])[0];return rpc('od_issue_rep',{p_token:TOKEN,p_ed:ED,p_ck:club.ck,p_club:club.name,p_reg:reg,p_name:m?whoFor(m,reg):'',p_confirm:confirm,p_by:opName()})}
-async function repScan(reg){
- const club=sel.rep;if(!club)return;
- if(!/^[A-Z0-9]{5,15}$/.test(reg)){setRes('rep','bad','Invalid registration number',`"${esc(reg)}" does not look like a registration number. Scan again or type it.`);addRecent('rep','bad',reg||'?','invalid');logEv({kind:'rep',club:club.name,reg,result:'error',msg:'Invalid registration number'});return}
- setRes('rep','idle','Checking…',`<b class="mono">${esc(reg)}</b> for ${esc(club.name)}`);
- const r=await repCall(club,reg,false);
- const nm=(D.byReg.get(reg)||[])[0];const who=nm?` (${esc(whoFor(nm,reg))})`:'';
- if(r.dup){setRes('rep','bad','Duplicate: already issued',`<b class="mono">${esc(reg)}</b>${who} already has a volunteer OD for ${esc(club.name)}, issued ${esc(fmt(r.dup.ts))}.`);addRecent('rep','bad',reg,'already issued');poll();return}
- if(r.ok){S.rep.set(r.rec._id,r.rec);derive();render();nudge();poll();setRes('rep','ok',`OD issued · ${r.n}/${r.lim} allotted`,`<b class="mono">${esc(reg)}</b>${who} · ${esc(club.name)} · ${esc(fmt(r.ok))}`);addRecent('rep','ok',reg,`Allotted ${r.n}/${r.lim}`);return}
- const {std,add,lim}=r.confirm;
- setRes('rep','add','Confirmation required',`Holding <b class="mono">${esc(reg)}</b>. Nothing issued yet.`);
- const cancel=()=>{setRes('rep','idle','Cancelled',`No OD issued to <b class="mono">${esc(reg)}</b>. Scan discarded.`);addRecent('rep','pend',reg,'over allotment, cancelled');logEv({kind:'rep',club:club.name,reg,result:'cancelled',msg:'Over-allotment OD cancelled by operator'})};
- openModal({title:`Going over the allotted ODs for ${club.name}`,cls:'add',
-  body:`<p style="margin-top:0">${esc(club.name)} has already received all ${lim} of its allotted volunteer OD${lim===1?'':'s'}. Issuing this one goes over the allotment and is recorded as Additional.</p><dl class="kv" style="margin-top:14px"><dt>Club</dt><dd>${esc(club.name)}</dd><dt>Scanned reg. no.</dt><dd class="mono">${esc(reg)}${who}</dd><dt>Allotted ODs issued</dt><dd>${std} of ${lim}</dd><dt>Additional ODs issued</dt><dd>${add}</dd></dl><p class="small mute">Esc cancels. Scans made while this is open are ignored.</p>`,
-  buttons:[{label:'Cancel',onClick:()=>{closeModal();cancel()}},{label:'Confirm',cls:'warn',onClick:()=>{closeModal();runExclusive('rep',issueAdditional(club,reg))}}],
-  onCancel:cancel});
-}
-async function issueAdditional(club,reg){
- setRes('rep','add','Issuing additional OD…',`<b class="mono">${esc(reg)}</b>`);
- const r=await repCall(club,reg,true);
- if(r.dup){setRes('rep','bad','Duplicate: already issued',`<b class="mono">${esc(reg)}</b> was issued an OD for this club by another counter a moment ago.`);addRecent('rep','bad',reg,'already issued');return}
- S.rep.set(r.rec._id,r.rec);derive();render();nudge();poll();
- setRes('rep',r.cat==='Standard'?'ok':'add',r.cat==='Standard'?'Allotted OD issued':'Additional OD issued',`<b class="mono">${esc(reg)}</b> · ${esc(club.name)} · ${esc(fmt(r.ok))}${r.cat==='Standard'?'<br>An allotted slot had been freed, so this counts within the allotment.':''}`);
- addRecent('rep',r.cat==='Standard'?'ok':'add',reg,catName(r.cat));
-}
-
-/* ---------- club panes ---------- */
-const STCHIP={Issued:['ok','Issued'],Manual:['man','Issued (manual)'],Pending:['pend','Pending'],NoReg:['pend','Reg. no. missing']};
-function pocListHTML(c){return `<div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>POC</th><th>Reg. no.</th><th>Status</th></tr></thead><tbody>${c.assigns.map(a=>{const st=pocStatus(a);const [cl,lb]=STCHIP[st];const got=st==='Issued'?sheetRec(a):st==='Manual'?manFor(a):null;return `<tr><td>${esc(a.event)}</td><td>${esc(a.name||'—')}${a.odReg&&a.odReg!==a.reg?`<div class="small mute">OD: ${esc(a.odName)} ${esc(a.odReg)}</div>`:''}</td><td class="mono">${esc(a.reg||(a.odReg||''))}</td><td><span class="chip ${cl}">${lb}</span>${got?`<div class="small mute">${esc(got.reg)} · ${esc(fmt(got.ts))}</div>`:''}</td></tr>`}).join('')||'<tr><td colspan="4" class="mute">No events in the data for this club.</td></tr>'}</tbody></table></div>`+
- (c.manual.length?`<h3 style="margin-top:16px">Manual entries</h3><div class="scroll"><table class="stack"><thead><tr><th>Event</th><th>POC</th><th>Reg. no.</th><th>Issued</th></tr></thead><tbody>${c.manual.map(m=>`<tr><td>${esc(m.event)}</td><td>${esc(m.name)}</td><td class="mono">${esc(m.reg)}</td><td class="small">${esc(fmt(m.ts))}</td></tr>`).join('')}</tbody></table></div>`:'')}
-function repListHTML(c){return `<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Reg. no.</th><th>Category</th><th>Issued at</th></tr></thead><tbody>${c.reps.map((r,i)=>`<tr><td class="mono">${i+1}</td><td class="mono"><b>${esc(r.reg)}</b>${r.name?`<div class="small mute">${esc(r.name)}</div>`:''}</td><td><span class="chip ${r.category==='Standard'?'ok':'add'}">${catName(r.category)}</span></td><td class="small">${esc(fmt(r.ts))}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">No volunteer ODs issued yet.</td></tr>'}</tbody></table></div>`}
-function rPane(k){
- const s=sel[k],el=$('#'+k+'Pane');if(!s){H(el,'<p class="mute" style="margin:0">Select a club to see its records.</p>');return}
- const c=D.clubs.get(s.ck);if(!c){H(el,'<p class="mute">No records for this club yet.</p>');return}
- if(k==='poc')H(el,`<h3>${esc(c.name)}</h3><p class="big mono" style="margin:12px 0 4px">${c.pocIssued}/${c.assigns.length}</p><p class="mute" style="margin:0 0 14px">Events with their POC OD issued${c.manIssued?` · ${c.manIssued} manual entr${c.manIssued===1?'y':'ies'}`:''}</p>`+pocListHTML(c));
- else H(el,`<h3>${esc(c.name)} · volunteer ODs</h3><p class="mute" style="margin:8px 0 0">Allotted: ${c.limit}${repMode()==='perEvent'?` (${c.assigns.length} event${c.assigns.length===1?'':'s'} × ${defLimit()})`:''} · total ODs for the club: ${c.assigns.length} POC + ${c.limit} volunteer = ${c.assigns.length+c.limit}</p><p class="big mono" style="margin:10px 0 4px;color:${c.std>=c.limit?'var(--emd)':'inherit'}">${c.std}/${c.limit}</p><p style="margin:0 0 4px;font-weight:700">Allotted ODs issued</p><p style="margin:0 0 14px" class="${c.add?'':'mute'}">${c.add?`<span class="chip add">+${c.add} additional</span> `:''}Total issued: ${c.std+c.add}</p>`+repListHTML(c));
-}
-function rClubDetails(){
- const s=sel.cd,el=$('#cdBody');if(!s){H(el,'<p class="mute">Pick a club, or click one on the dashboard.</p>');return}
- const c=D.clubs.get(s.ck);if(!c){H(el,'<p class="mute">No records for this club.</p>');return}
- const pct=c.assigns.length?c.pocIssued/c.assigns.length*100:0;
- const t=[['Events',c.events.size],['Total POCs',new Set(c.assigns.map(a=>a.reg||a.id)).size],['POC ODs issued',`${c.pocIssued}/${c.assigns.length}`,'em'],['Manual POC ODs',c.manIssued,'bl'],['Allotted volunteer ODs',c.limit],['Allotted volunteer ODs issued',c.std,'em'],['Additional volunteer ODs',c.add,'pk'],['Total volunteer ODs',c.std+c.add]];
- H(el,`<h3 style="font-size:24px">${esc(c.name)}</h3><div class="tiles">${t.map(([l,v,k])=>`<div class="tile ${k||''}"><b class="mono">${esc(v)}</b><span>${l}</span></div>`).join('')}</div><div class="prog"><div class="lab"><span>POC OD progress</span><span class="mono">${Math.round(pct)}%</span></div><div class="bar"><i style="background:var(--em);width:${pct}%"></i></div></div><div class="two"><div><h3>POCs and OD status</h3>${pocListHTML(c)}</div><div><h3>Volunteer ODs</h3>${repListHTML(c)}</div></div>`);
-}
-
-/* ---------- records (registers, removal, scan log) ---------- */
-function fillClubSelect(id,allLabel){const s=$(id),v=s.value;s.innerHTML=`<option value="">${allLabel}</option>`+D.list.map(c=>`<option value="${esc(c.ck)}">${esc(c.name)}</option>`).join('');s.value=D.clubs.has(v)?v:''}
-function pocRows(ck){
- const rows=[];
- for(const c of D.list){if(ck&&c.ck!==ck)continue;for(const a of c.assigns)rows.push({a,r:sheetRec(a),m:manFor(a),st:pocStatus(a)})}
- for(const r of D.orphPoc){if(ck&&r.ck!==ck)continue;rows.push({a:{id:r.aid,ek:r.ek,club:r.club,event:r.event,name:r.name,reg:r.reg,mobile:r.mobile,ck:r.ck},r,st:'Removed'})}
- return rows;
-}
-function manRows(ck){const out=[];for(const c of D.list){if(ck&&c.ck!==ck)continue;out.push(...c.manual)}return out}
-function repRows(ck){const out=[];for(const c of D.list){if(ck&&c.ck!==ck)continue;out.push(...c.reps)}return out}
-function allRecords(){
- const out=[];
- for(const r of S.poc.values())if(r.kind==='sheet')out.push({kind:'poc',key:r.ek,rec:r,label:'Event POC',what:r.event});
- for(const m of S.manual.values())out.push({kind:'manual',key:m.ek,rec:m,label:'Manual POC',what:m.event});
- for(const r of S.rep.values())out.push({kind:'rep',key:r._id,rec:r,label:'Volunteer',what:catName(r.category)});
- return out;
-}
-let RT='poc';
-const RT_ST={poc:[['','All events'],['Issued','Issued'],['Manual','Issued by manual entry'],['Pending','Pending'],['NoReg','No reg. no. in Excel']],manual:[],rep:[['','All volunteer ODs'],['Standard','Allotted'],['Additional','Extra (over allotment)']],log:[['','All log entries'],['success','Success'],['error','Error'],['warning','Warning'],['cancelled','Cancelled'],['removed','Removed'],['sync','Excel upload'],['setup','Settings']]};
-const rmBtn=(kind,key)=>isArchived()?'':`<button class="sm ghost" data-rm="${esc(kind)}|${esc(key)}">Remove</button>`;
-function rRecords(){
- for(const b of $$('#rTabs button'))b.setAttribute('aria-selected',String(b.dataset.rt===RT));
- fillClubSelect('#rcClub','All clubs');
- const st=$('#rcSt'),opts=RT_ST[RT];if(st.dataset.rt!==RT){st.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');st.dataset.rt=RT}st.hidden=!opts.length;
- const q=lkey($('#rcQ').value),qr=regOf($('#rcQ').value),ck=$('#rcClub').value,f=st.value;
- const head=$('#rcTbl thead'),body=$('#rcTbl tbody');let rows,html;
- if(RT==='poc'){
-  rows=pocRows(ck).filter(x=>(!f||x.st===f)&&(!q||lkey([x.a.name,x.a.reg,x.a.odReg,x.a.odName,x.a.event,x.a.club,x.r&&x.r.reg,x.m&&x.m.reg].join(' ')).includes(q)));
-  H(head,'<tr><th>Club</th><th>Event</th><th>POC</th><th>Reg. no.</th><th>Mobile</th><th>Status</th><th>Issued at</th><th></th></tr>');
-  html=rows.slice(0,800).map(({a,r,m,st})=>{const [cl,lb]=STCHIP[st]||['add','Issued, event no longer in Excel'];const got=st==='Issued'||st==='Removed'?r:st==='Manual'?m:null;
-   return `<tr><td>${esc(a.club)}</td><td>${esc(a.event)}</td><td>${esc(got?got.name:(a.name||'—'))}</td><td class="mono">${esc(got?got.reg:(a.reg||a.odReg||''))}</td><td class="mono">${esc(got&&got.mobile||a.mobile||'')}</td><td><span class="chip ${cl}">${esc(lb)}</span></td><td class="small">${got?esc(fmt(got.ts)):''}</td><td>${got?rmBtn(st==='Manual'?'manual':'poc',got.ek):''}</td></tr>`}).join('');
- }else if(RT==='manual'){
-  rows=manRows(ck).filter(m=>!q||lkey(m.name+' '+m.reg+' '+m.event).includes(q)||(qr&&m.reg.includes(qr)));
-  H(head,'<tr><th>Club</th><th>Event</th><th>POC</th><th>Reg. no.</th><th>Mobile</th><th>Issued at</th><th>By</th><th></th></tr>');
-  html=rows.map(m=>`<tr><td>${esc(m.club)}</td><td>${esc(m.event)}${m.inSheet?'':' <span class="chip pend">not in Excel</span>'}</td><td>${esc(m.name)}</td><td class="mono">${esc(m.reg)}</td><td class="mono">${esc(m.mobile||'')}</td><td class="small">${esc(fmt(m.ts))}</td><td class="small">${esc(m.by||'')}</td><td>${rmBtn('manual',m.ek)}</td></tr>`).join('');
- }else if(RT==='rep'){
-  rows=repRows(ck).filter(r=>(!f||r.category===f)&&(!q||lkey(r.reg+' '+(r.name||'')).includes(q)||(qr&&r.reg.includes(qr))));
-  H(head,'<tr><th>Club</th><th>Reg. no.</th><th>Category</th><th>Issued at</th><th>By</th><th></th></tr>');
-  html=rows.map(r=>`<tr><td>${esc(r.club)}</td><td class="mono"><b>${esc(r.reg)}</b>${r.name?`<div class="small mute">${esc(r.name)}</div>`:''}</td><td><span class="chip ${r.category==='Standard'?'ok':'add'}">${catName(r.category)}</span></td><td class="small">${esc(fmt(r.ts))}</td><td class="small">${esc(r.by||'')}</td><td>${rmBtn('rep',r._id)}</td></tr>`).join('');
- }else{
-  const cn=ck?(D.clubs.get(ck)||{}).name:'';
-  rows=S.logs.filter(l=>(!f||l.result===f)&&(!cn||l.club===cn)&&(!q||lkey((l.reg||'')+' '+(l.club||'')+' '+(l.msg||'')).includes(q)));
-  const cls={success:'ok',warning:'add',pending:'add',error:'bad',cancelled:'pend',removed:'bad',sync:'man',setup:'man'};
-  H(head,'<tr><th>Time</th><th>Club</th><th>Reg. no.</th><th>Result</th><th>Detail</th><th>By</th></tr>');
-  html=rows.map(l=>`<tr><td class="small">${esc(fmt(l.ts))}</td><td>${esc(l.club||'')}</td><td class="mono">${esc(l.reg||'')}</td><td><span class="chip ${cls[l.result]||'pend'}">${esc(l.result)}</span></td><td>${esc(l.msg||'')}</td><td class="small">${esc(l.by||'')}</td></tr>`).join('');
- }
- $('#rcCount').textContent=`${rows.length} row${rows.length===1?'':'s'}${RT==='log'?' (newest 400 kept on screen)':''}`;
- H(body,html||`<tr><td colspan="8" class="mute">Nothing here yet.</td></tr>`);
-}
-$('#rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});
-['#rcQ','#rcClub','#rcSt'].forEach(s=>$(s).addEventListener('input',rRecords));
-$('#rcTbl').addEventListener('click',e=>{
- const b=e.target.closest('[data-rm]');if(!b)return;const [kind,key]=b.dataset.rm.split('|');
- const x=allRecords().find(y=>y.kind===kind&&y.key===key);if(!x)return;const rec=x.rec;
- const what=kind==='rep'?`${catName(rec.category).toLowerCase()} volunteer OD`:kind==='manual'?`manual POC OD for ${rec.event}`:`event POC OD for ${rec.event}`;
- openModal({title:'Remove this OD?',cls:'bad',
-  body:`<p style="margin-top:0">This removes the ${esc(what)} for <b class="mono">${esc(rec.reg)}</b>${rec.name?` (${esc(rec.name)})`:''}, ${esc(rec.club)}, issued ${esc(fmt(rec.ts))}.${kind==='rep'&&rec.category==='Standard'?' The club gets this allotted slot back.':kind!=='rep'?' The event goes back to pending and can be scanned again.':''}</p><label for="rmWhy">Reason (kept in the scan log)</label><input id="rmWhy" data-autofocus maxlength="140" placeholder="e.g. scanned the wrong student"><p class="ferr" id="rmErr"></p>`,
-  buttons:[{label:'Keep it',onClick:closeModal},{label:'Remove',cls:'dan',onClick:async btn=>{
-   const why=norm($('#rmWhy').value);if(!why){$('#rmErr').textContent='Enter a reason.';return}
-   btn.disabled=true;
-   try{const r=await rpc('od_remove',{p_token:TOKEN,p_ed:ED,p_kind:kind,p_key:key,p_reason:why,p_by:opName()});
-    if(kind==='rep')S.rep.delete(key);else{S.poc.delete(key);for(const [k2,m] of S.manual)if(m.ek===key)S.manual.delete(k2)}
-    closeModal();derive();render();nudge();poll();toast(r.gone?'That record was already removed':'Removed');
-   }catch(e){btn.disabled=false;$('#rmErr').textContent='Could not remove: '+e.message}
-  }}]});
-});
-
-/* ---------- upload status (in Settings) ---------- */
-function srcLabel(){const s=EDS.source;if(!s||!s.type||s.type==='none'||s.type==='sheet')return'No POC Excel file uploaded yet.';return`Current file: ${s.fileName||'spreadsheet'}${s.tab?' · '+s.tab:''}.`}
-function rUploadStatus(){
- const s=S.sync||{};
- $('#sdStatus').innerHTML=s.okAt?`<span class="chip ok">Uploaded</span> ${esc(srcLabel())} ${s.events} events, ${s.clubs} clubs, ${esc(ago(s.okAt))} by ${esc(s.by||'')}.`:'<span class="chip bad">Not uploaded yet</span>';
- const mi=s.missing||[],ig=s.ignored||[];
- $('#sdMissT').textContent=`Events without a registration number (${mi.length})`;$('#sdIgnT').textContent=`Rows not used (${ig.length})`;
- $('#sdMiss tbody').innerHTML=mi.map(m=>`<tr><td class="mono">${m.row}</td><td>${esc(m.club)}</td><td>${esc(m.event)}</td><td>${esc(m.name||'—')}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">None.</td></tr>';
- $('#sdIgn tbody').innerHTML=ig.map(m=>`<tr><td class="mono">${m.row}</td><td>${esc(m.why)}</td><td>${esc(m.club)}</td><td>${esc(m.event)}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">None.</td></tr>';
-}
-
-/* ---------- setup ---------- */
+/* ---------- spreadsheets ---------- */
 const LIBS={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',exceljs:'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'};
 const libP={};
 function loadLib(n){return libP[n]||(libP[n]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[n];s.onload=res;s.onerror=()=>{libP[n]=null;rej(new Error('Could not load the spreadsheet library. Check the connection and try again.'))};document.head.appendChild(s)}))}
-async function settings(patch){const e=await rpc('od_settings',{p_token:TOKEN,p_ed:ED,p_patch:patch,p_by:opName()});EDS=e;derive();render();edUI();nudge();poll();return e}
-let setupEd=null,saEmail=null;
-function rSetup(){
- if(!ROLE.admin)return;
- const c=CFG||{editions:[]};
- if(setupEd!==ED&&ED&&EDS.id){setupEd=ED;$('#edName').value=EDS.name||edName(ED)||'';$('#repLimit').value=defLimit();for(const r of $$('input[name=rmode]'))r.checked=r.value===repMode()}
- const arch=isArchived();
- $('#edTbl tbody').innerHTML=(c.editions||[]).slice().reverse().map(e=>`<tr><td><b>${esc(e.name)}</b></td><td class="small">${esc(fmt(e.createdAt))}</td><td>${e.id===c.edition?'<span class="chip ok">Current</span>':'<span class="chip pend">Archived</span>'}${e.id===ED&&e.id!==c.edition?' <span class="chip man">Viewing</span>':''}</td><td>${e.id!==ED?`<button class="sm ghost" data-view-ed="${esc(e.id)}">${e.id===c.edition?'Back to current':'View (read only)'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="mute">No expo yet.</td></tr>';
- limPreview();
- rUploadStatus();
- for(const b of $$('#v-setup button,#v-setup input,#v-setup select,#v-setup textarea'))if(!b.dataset.viewEd&&!b.closest('#pcSave')&&!['pcCounter','pcAdmin','pcSave'].includes(b.id))b.disabled=arch;
- $('#edNew').disabled=arch;
- if(arch)$('#limMsg').textContent='Archived expos are read only.';
-}
-$('#edTbl').addEventListener('click',e=>{const b=e.target.closest('[data-view-ed]');if(!b)return;openEdition(b.dataset.viewEd);toast(viewEd?'Viewing archived expo (read only)':'Back to the current edition')});
-$('#edSave').addEventListener('click',async()=>{const name=norm($('#edName').value);if(!name){toast('Enter a name');return}
- try{await settings({name,logMsg:'Expo renamed to '+name});toast('Name saved')}catch(e){toast('Could not save: '+e.message)}});
-function limDraft(){const m=$('#repLimit').value;const mode=($('input[name=rmode]:checked')||{}).value||repMode();return{m:m===''||!(+m>=0)?null:Math.floor(+m),mode}}
-function isDirty(){const {m,mode}=limDraft();return m!==defLimit()||mode!==repMode()}
-function limPreview(){
- const {m,mode}=limDraft();$('#mLabel').textContent=mode==='perEvent'?'m (volunteer ODs per event)':'m (volunteer ODs per club)';
- const clubs=D.list.filter(c=>c.inSheet);
- if(m==null){$('#limPrev').textContent='Enter m, 0 or more.';H('#limTbl tbody','');return}
- const vol=clubs.reduce((s,c)=>s+allotFor(c.assigns.length,mode,m),0),poc=clubs.reduce((s,c)=>s+c.assigns.length,0);
- const ex=clubs.slice().sort((a,b)=>b.assigns.length-a.assigns.length)[0];
- $('#limPrev').innerHTML=clubs.length?`Across ${clubs.length} clubs: <b>${poc}</b> POC ODs + <b>${vol}</b> volunteer ODs = <b>${poc+vol}</b> ODs in total.${ex?` Example: ${esc(ex.name)} has ${ex.assigns.length} event${ex.assigns.length===1?'':'s'} → ${ex.assigns.length} + ${allotFor(ex.assigns.length,mode,m)} = ${ex.assigns.length+allotFor(ex.assigns.length,mode,m)} ODs.`:''}${isDirty()?' <span class="chip add">Not saved yet</span>':''}`:"Upload the POC Excel to see each club's numbers.";
- H('#limTbl tbody',clubs.map(c=>{const v=allotFor(c.assigns.length,mode,m);return `<tr><td>${esc(c.name)}</td><td class="mono">${c.assigns.length}</td><td class="mono">${c.assigns.length}</td><td class="mono">${v}</td><td class="mono"><b>${c.assigns.length+v}</b></td></tr>`}).join(''));
-}
-$('#repLimit').addEventListener('input',limPreview);for(const r of $$('input[name=rmode]'))r.addEventListener('change',limPreview);
-$('#limSave').addEventListener('click',async()=>{
- const {m,mode}=limDraft();if(m==null){$('#limMsg').textContent='Enter m, 0 or more.';return}
- const label=x=>x==='perEvent'?'n + (n × m)':'n + m';
- try{await settings({repLimit:m,repMode:mode,repOverrides:{},repOverrideNames:{},logMsg:`Volunteer allotment set to ${label(mode)} with m = ${m}`});
-  $('#limMsg').textContent='Saved. Counters use the new allotment from their next scan.';limPreview()}catch(e){$('#limMsg').textContent='Could not save: '+e.message}
-});
-$('#pcSave').addEventListener('click',async()=>{const c=$('#pcCounter').value,a=$('#pcAdmin').value,m=$('#pcMsg');
- if(!c&&!a){m.textContent='Type a new passcode in either box.';return}
- if(c&&c.length<6){m.textContent='The counter passcode needs at least 6 characters.';return}
- if(a&&a.length<8){m.textContent='The organiser passcode needs at least 8 characters.';return}
- try{await rpc('od_set_passcodes',{p_token:TOKEN,p_counter:c||null,p_admin:a||null,p_by:opName()});$('#pcCounter').value=$('#pcAdmin').value='';m.textContent='Saved. Tell the counters the new passcode; laptops using the old one will be asked to sign in again.';poll()}catch(e){m.textContent='Could not save: '+e.message}});
-/* new expo */
-$('#edNew').addEventListener('click',()=>{
- openModal({title:'Start a new expo',cls:'neu',
-  body:`<p style="margin-top:0">Counters will start from zero with the new expo's POC data. <b>${esc(edName(ED))}</b> is archived: its records stay in the database and can be viewed and exported from Setup at any time.</p><p>Download this expo's workbook first so you have a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Riviera'27 Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
-  buttons:[{label:'Cancel',onClick:closeModal},{label:'Start new expo',cls:'pri',onClick:async btn=>{
-   const name=norm($('#neName').value);if(!name){$('#neErr').textContent='Enter the new expo name.';return}
-   btn.disabled=true;
-   try{await rpc('od_new_edition',{p_token:TOKEN,p_name:name,p_keep:$('#neKeep').checked,p_by:opName()});
-    closeModal();viewEd=null;ED=null;resetState();toast(name+' started. The previous expo is archived.',4500);nudge();await poll();
-   }catch(e){btn.disabled=false;$('#neErr').textContent=e.message}
-  }}]});
- $('#neDl').onclick=()=>doExport('all',$('#neDlMsg'));
-});
-/* data source */
-let SRC={type:'file',values:null,hi:0,map:{},meta:{}};
-for(const r of $$('input[name=srcT_removed]'))r.addEventListener('change',()=>{const t=$('input[name=srcT]:checked').value;$('#srcSheet').hidden=t!=='sheet';$('#srcFile').hidden=t!=='file';$('#srcPaste').hidden=t!=='paste';$('#tabRow').hidden=true;$('#mapBox').hidden=true;$('#srcMsg').textContent='';SRC={type:t,values:null,hi:0,map:{},meta:{}}});
-function parseSheetUrl(u){u=norm(u);const m=u.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);const id=m?m[1]:(/^[a-zA-Z0-9-_]{25,}$/.test(u)?u:null);const g=u.match(/[#&?]gid=(\d+)/);return id?{id,gid:g?+g[1]:null}:null}
-false&&$('#shLoad').addEventListener('click',async()=>{
- const p=parseSheetUrl($('#shUrl').value),msg=$('#srcMsg');
- if(!p){msg.textContent='That does not look like a Google Sheets link.';return}
- msg.textContent='Reading the sheet…';
- try{const t=await fn({action:'tabs',sheetId:p.id});const tabs=t.tabs&&t.tabs.length?t.tabs:[{gid:0,title:'Sheet1'}];
-  SRC={type:'sheet',values:null,hi:0,map:{},meta:{sheetId:p.id,url:$('#shUrl').value.trim(),title:t.title,tabs}};
-  $('#tabSel').innerHTML=tabs.map(x=>`<option value="${esc(x.title)}">${esc(x.title)}</option>`).join('');
-  const pick=tabs.find(x=>x.gid===p.gid)||tabs[0];$('#tabSel').value=pick.title;$('#tabRow').hidden=false;
-  await loadTab();
- }catch(e){msg.textContent='Could not read the sheet: '+e.message}
-});
-async function loadTab(){
- const msg=$('#srcMsg');const tab=$('#tabSel').value;msg.textContent='Reading "'+tab+'"…';
- try{if(SRC.type==='sheet'){SRC.values=(await fn({action:'values',sheetId:SRC.meta.sheetId,tab})).values}
-  else if(SRC.type==='file'){SRC.values=XLSX.utils.sheet_to_json(SRC.wb.Sheets[tab],{header:1,defval:'',raw:false,blankrows:false})}
-  SRC.meta.tab=tab;prepMap();msg.textContent='';
- }catch(e){msg.textContent='Could not read that tab: '+e.message}
-}
-$('#tabSel').addEventListener('change',loadTab);
-$('#upFile').addEventListener('change',async e=>{
- const f=e.target.files[0];if(!f)return;const msg=$('#srcMsg');msg.textContent='Reading file…';
- try{await loadLib('xlsx');const isCsv=/\.csv$/i.test(f.name);
-  const wb=isCsv?XLSX.read(await f.text(),{type:'string',raw:true}):XLSX.read(await f.arrayBuffer(),{type:'array'});
-  SRC={type:'file',wb,values:null,hi:0,map:{},meta:{fileName:f.name}};
-  $('#tabSel').innerHTML=wb.SheetNames.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('#tabRow').hidden=wb.SheetNames.length<2;
-  await loadTab();
- }catch(err){msg.textContent='Could not read this file: '+(err.message||err)}
-});
-function parseDelimited(text){
- const lines=text.replace(/\r\n?/g,'\n').split('\n');const tab=lines.some(l=>l.includes('\t'));
- if(tab)return lines.map(l=>l.split('\t'));
- const out=[];for(const l of lines){const row=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur=''}else cur+=ch}row.push(cur);out.push(row)}return out}
-false&&$('#pasteRead').addEventListener('click',()=>{const t=$('#pasteBox').value;if(!norm(t)){$('#srcMsg').textContent='Paste the cells first.';return}SRC={type:'paste',values:parseDelimited(t),hi:0,map:{},meta:{}};$('#tabRow').hidden=true;prepMap();$('#srcMsg').textContent=''});
-function prepMap(){const v=SRC.values||[];SRC.hi=findHeader(v);const saved=EDS.source&&EDS.source.map;SRC.map=resolveMap(v[SRC.hi]||[],saved);$('#mapBox').hidden=false;drawMap();prevSrc()}
-function drawMap(){
- const v=SRC.values,h=v[SRC.hi]||[];
- $('#mapRow').innerHTML=`<div><label for="mpHdr">Header row</label><select id="mpHdr">${v.slice(0,10).map((r,i)=>`<option value="${i}" ${i===SRC.hi?'selected':''}>Row ${i+1}: ${esc((r||[]).filter(x=>norm(x)).slice(0,3).join(', ').slice(0,40))}</option>`).join('')}</select></div>`+
-  FIELDS.map(([f,l,req])=>`<div><label for="mp_${f}">${esc(l)}${req?'':' (optional)'}</label><select id="mp_${f}" data-f="${f}"><option value="">Not in data</option>${h.map((c,i)=>`<option value="${i}" ${SRC.map[f]===i?'selected':''}>${esc(norm(c)||'Column '+(i+1))}</option>`).join('')}</select></div>`).join('');
- $('#mpHdr').onchange=e=>{SRC.hi=+e.target.value;SRC.map=autoMap(SRC.values[SRC.hi]||[]);drawMap();prevSrc()};
- for(const s of $$('#mapRow select[data-f]'))s.onchange=()=>{if(s.value==='')delete SRC.map[s.dataset.f];else SRC.map[s.dataset.f]=+s.value;prevSrc()};
-}
-function prevSrc(){
- const el=$('#srcPrev');let parsed;
- try{parsed=parseRows(SRC.values,SRC.hi,SRC.map)}catch(e){el.innerHTML=`<p><span class="chip bad">Mapping needed</span> ${esc(e.message)}.</p>`;return}
- const {docs,ignored,missing}=parsed;const arr=[...docs.values()];
- const cur=[...S.assign.values()].filter(a=>a.active),ids=new Set(docs.keys());
- const removed=cur.filter(a=>!ids.has(a.id)),removedIssued=removed.filter(a=>['Issued','Manual'].includes(pocStatus(a)));
- const clubs=new Set(arr.map(d=>d.ck)).size;
- el.innerHTML=`<div class="tiles"><div class="tile em"><b class="mono">${arr.length}</b><span>Events (1 POC OD each)</span></div><div class="tile"><b class="mono">${clubs}</b><span>Clubs</span></div><div class="tile"><b class="mono">${missing.length}</b><span>Without a reg. no.</span></div><div class="tile"><b class="mono">${ignored.length}</b><span>Rows not used</span></div></div>
- <div class="scroll" style="max-height:260px;overflow:auto;border:2px solid var(--line)"><table class="stack"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC</th><th>Reg. no.</th><th>Mobile</th></tr></thead><tbody>${arr.slice(0,8).map(d=>`<tr><td class="mono">${d.row}</td><td>${esc(d.club)}</td><td>${esc(d.event)}</td><td>${esc(d.name)}</td><td class="mono">${esc(d.regs.join(' / '))}</td><td class="mono">${esc(d.mobile)}</td></tr>`).join('')}</tbody></table></div>
- <p class="small mute">First 8 events shown.${cur.length?` Compared with the data now in use: ${removed.length} event${removed.length===1?'':'s'} would be dropped${removedIssued.length?`, ${removedIssued.length} of them already issued (those OD records are kept and marked)`:''}.`:''}</p>
- <div class="rowbtn"><button class="pri" id="srcUse">Upload this data</button></div>`;
- $('#srcUse').onclick=()=>useSource(parsed);
-}
-async function useSource(parsed){
- const btn=$('#srcUse'),msg=$('#srcMsg');btn.disabled=true;
- const h=SRC.values[SRC.hi]||[];const map={};for(const [f] of FIELDS)map[f]=SRC.map[f]!=null?norm(h[SRC.map[f]]):'';
- const source={type:SRC.type,map,setAt:Date.now(),setBy:opName()};
- if(SRC.type==='sheet')Object.assign(source,{sheetId:SRC.meta.sheetId,url:SRC.meta.url,tab:SRC.meta.tab,title:SRC.meta.title||''});
- if(SRC.type==='file')Object.assign(source,{fileName:SRC.meta.fileName,tab:SRC.meta.tab});
- const label=SRC.type==='sheet'?'Google Sheet "'+SRC.meta.tab+'"':SRC.type==='file'?'file '+SRC.meta.fileName:'pasted data';
- try{
-  await settings({source,logMsg:'POC data source set to '+label});
-  msg.textContent='Saving events…';
-  let r;
-  r=await rpc('od_import',{p_token:TOKEN,p_ed:ED,p_docs:[...parsed.docs.values()],p_meta:{src:SRC.type==='file'?'imported from '+SRC.meta.fileName:'pasted from Excel',rows:SRC.values.length-SRC.hi-1,missing:parsed.missing.slice(0,400),ignored:parsed.ignored.slice(0,200)},p_by:opName()});
-  msg.textContent=`Done: ${r.events} events loaded. Coordinators see the new list within seconds.`;$('#upFile').value='';nudge();poll();
- }catch(e){msg.textContent='Could not save: '+e.message}
- btn.disabled=false;
-}
-
-/* ---------- student lookup (public) ---------- */
-let lastLk=null;
-async function doLookup(){
- const reg=cleanReg($('#lkIn').value),out=$('#lkRes');
- if(!/^[A-Z0-9]{5,15}$/.test(reg)){lastLk=null;out.innerHTML='<p class="ferr">Enter a valid registration number.</p>';return}
- out.innerHTML='<p class="mute">Checking…</p>';
- try{const r=await rpc('od_lookup',{p_reg:reg});lastLk={reg,r};drawLookup()}catch(e){lastLk=null;out.innerHTML='<p class="ferr">Could not check right now. Try again.</p>'}
-}
-function drawLookup(){
- const {reg,r}=lastLk,out=$('#lkRes');const liveOnly=!!TOKEN&&!ROLE.admin;
- let items=r.items||[];if(liveOnly)items=items.filter(x=>x.live);
- if(!items.length){out.innerHTML=`<p><span class="chip pend">No OD recorded</span> for <b class="mono">${esc(reg)}</b>${liveOnly&&r.edition?' in '+esc(r.edition):''}.${liveOnly?'':' If you collected one at the counter, ask the OD desk.'}</p>`;return}
- const groups=[];for(const x of items){let g=groups.find(g=>g.ed===x.ed);if(!g)groups.push(g={ed:x.ed,name:x.expo,live:x.live,at:x.expoAt||0,items:[]});g.items.push(x)}
- groups.sort((a,b)=>b.at-a.at);
- out.innerHTML=`<p><span class="chip ok">${items.length} OD${items.length===1?'':'s'} recorded</span> for <b class="mono">${esc(reg)}</b>${groups.length>1?` across ${groups.length} expos`:''}.</p>`+
-  groups.map(g=>`<h4 class="lkexpo">${esc(g.name)} ${g.live?'<span class="chip ok">Live</span>':''} <span class="small mute">${g.items.length} OD${g.items.length===1?'':'s'}</span></h4><ul>${g.items.map(x=>`<li><b>${esc(x.cat)}</b> · ${esc(x.club)}${x.event?` · ${esc(x.event)}`:''}<div class="small mute">Issued ${esc(fmt(x.ts))}</div></li>`).join('')}</ul>`).join('');
-}
-$('#lkGo').addEventListener('click',doLookup);$('#lkIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doLookup()}});
-
-/* ---------- export ---------- */
-const STFILL={Issued:'FFC9F2DF','Not Issued':'FFECEEF0',Allotted:'FFC9F2DF',Additional:'FFFFE3B0'};
+const slug=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`};
 function styleHead(ws){const h=ws.getRow(1);h.font={bold:true,color:{argb:'FFFFFFFF'}};h.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0B0B0B'}};h.alignment={vertical:'middle'};h.height=22;ws.views=[{state:'frozen',ySplit:1}];ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columnCount}}}
-function addSheet(wb,name,cols,rows,colorCols){const ws=wb.addWorksheet(name);ws.columns=cols.map(c=>({header:c[0],key:c[1],width:c[2],style:c[3]?{numFmt:'@'}:{}}));for(const r of rows){const row=ws.addRow(r);for(const k of colorCols){const cell=row.getCell(k);const f=STFILL[String(cell.value).split(' (')[0]];if(f)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:f}}}}styleHead(ws);return ws}
-function pocSheet(wb,ck){const rows=pocRows(ck).map((x,i)=>{
-  let got=null,st;
-  if(x.st==='Issued'){got=x.r;st='Issued'}else if(x.st==='Manual'){got=x.m;st='Issued (manual entry)'}
-  else if(x.st==='Removed'){got=x.r;st='Issued (event removed from data)'}
-  else st=x.st==='NoReg'?'Not Issued (reg. no. missing in data)':'Not Issued';
-  return{n:i+1,club:x.a.club,event:x.a.event,name:got?got.name:(x.a.name||''),reg:String(got?got.reg:(x.a.reg||x.a.odReg||'')),mob:String(got&&got.mobile||x.a.mobile||''),st,ts:got?fmtX(got.ts):''}});
- addSheet(wb,'POC OD Register',[['S. No.','n',8],['Club Name','club',34],['Event Name','event',32],['POC Name','name',26],['Registration Number','reg',20,1],['Mobile Number','mob',16,1],['OD Status','st',34],['Date & Time Issued','ts',22]],rows,['st']);return rows.length}
-function repSheet(wb,ck){const rows=repRows(ck).map((r,i)=>({n:i+1,club:r.club,reg:String(r.reg),cat:catName(r.category),st:'Issued',ts:fmtX(r.ts)}));
- addSheet(wb,'Club Volunteer OD Register',[['S. No.','n',8],['Club Name','club',34],['Registration Number','reg',20,1],['OD Category','cat',14],['OD Status','st',12],['Date & Time Issued','ts',22]],rows,['cat','st']);return rows.length}
-function manSheet(wb,ck){const rows=manRows(ck).map((m,i)=>({n:i+1,club:m.club,event:m.event,name:m.name,reg:String(m.reg),mob:String(m.mobile||''),st:'Issued',ts:fmtX(m.ts),by:m.by||''}));
- addSheet(wb,'Manual POC OD Register',[['S. No.','n',8],['Club Name','club',34],['Event Name','event',32],['POC Name','name',26],['Registration Number','reg',20,1],['Mobile Number','mob',16,1],['OD Status','st',12],['Date & Time Issued','ts',22],['Entered By','by',20]],rows,['st']);return rows.length}
 async function save(filename,wb){const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  if(window.__odSave)return window.__odSave({filename,data:blob});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
-async function doExport(which,msgEl){
- const msg=msgEl||$('#exMsg');msg.textContent='Building workbook…';
- try{await loadLib('exceljs');const ck=msgEl?'':$('#rcClub').value;const wb=new ExcelJS.Workbook();wb.creator=(edName(ED)||'RnR_EXPO')+' OD Desk';wb.created=new Date();
-  const n={};if(which==='all'||which==='poc')n.poc=pocSheet(wb,ck);if(which==='all'||which==='rep')n.rep=repSheet(wb,ck);if(which==='all'||which==='man')n.man=manSheet(wb,ck);
-  const d=new Date(),stamp=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}`;
-  const slug=s=>String(s).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);
-  const club=ck?'_'+slug(D.clubs.get(ck).name):'_All_Clubs';
-  const kind={all:'OD_Registers',poc:'POC_OD_Register',rep:'Volunteer_OD_Register',man:'Manual_POC_OD_Register'}[which];
-  await save(`${slug(edName(ED)||'RnR_EXPO')}_${kind}${club}_${stamp}.xlsx`,wb);
-  msg.textContent='Downloaded: '+[n.poc!=null&&n.poc+' POC rows',n.rep!=null&&n.rep+' volunteer rows',n.man!=null&&n.man+' manual POC rows'].filter(Boolean).join(', ')+'.';
- }catch(e){msg.textContent='Export failed: '+(e.message||e)}
+
+/* ---------- activity log viewer (Admin, and the Log view inside each portal) ---------- */
+const LOG_CHIP={success:'ok',warning:'add',pending:'add',error:'bad',cancelled:'pend',removed:'bad',sync:'man',setup:'man'};
+// el: container; fixed: filters always applied (e.g. {portal:'tg'}); opts.full shows portal + role filters (Admin)
+function logViewer(el,fixed={},opts={}){
+ const st={rows:[],more:false,busy:false,f:{},facets:null};
+ el.innerHTML=`<div class="toolbar lgbar">
+  ${opts.full?`<select data-lf="portal" aria-label="Portal"><option value="">All portals</option>${Object.entries(PORTAL_NAME).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+  <select data-lf="role" aria-label="Role"><option value="">All roles</option><option value="organiser">Organiser</option><option value="manager">Manager</option><option value="coordinator">Coordinator</option><option value="none">No role (failed sign-in)</option></select>`:''}
+  <input data-lf="person" list="lgPeople" placeholder="Person" aria-label="Person"><datalist id="lgPeople"></datalist>
+  <select data-lf="action" aria-label="Action"><option value="">All actions</option></select>
+  <input data-lf="from" type="date" aria-label="From date"><input data-lf="to" type="date" aria-label="To date">
+  <input data-lf="q" placeholder="Search details, reg. no." aria-label="Search">
+  <button class="pri sm" data-lx>Download Excel</button></div>
+  <p class="small mute lgcount"></p><div class="scroll"><table class="stack lgtbl"><thead><tr><th>Time</th>${opts.full||!fixed.portal?'<th>Portal</th>':''}<th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody></tbody></table></div>
+  <div class="rowbtn"><button class="ghost sm" data-lm hidden>Show older entries</button><span class="small lgmsg"></span></div>`;
+ const q=s=>el.querySelector(s);
+ const filt=()=>{const f={...fixed};for(const x of el.querySelectorAll('[data-lf]')){const v=x.value.trim();if(!v)continue;
+   if(x.dataset.lf==='from')f.from=new Date(v+'T00:00:00').getTime();else if(x.dataset.lf==='to')f.to=new Date(v+'T00:00:00').getTime()+86400000;else f[x.dataset.lf]=v}return f};
+ const row=l=>`<tr><td class="small mono">${esc(fmt(l.ts))}</td>${opts.full||!fixed.portal?`<td class="small">${esc(PORTAL_NAME[l.portal]||l.portal)}</td>`:''}<td>${esc(l.by||'—')}${l.role?`<div class="small mute">${esc(ROLE_NAME[l.role]||l.role)}</div>`:''}</td><td><span class="chip ${LOG_CHIP[l.result]||'pend'}">${esc(l.action||l.kind||'')}</span></td><td>${esc(l.msg||'')}${l.reg||l.club?`<div class="small mute">${esc([l.reg,l.club,l.event].filter(Boolean).join(' · '))}</div>`:''}</td></tr>`;
+ const draw=()=>{q('tbody').innerHTML=st.rows.map(row).join('')||`<tr><td colspan="5" class="mute">No log entries${Object.keys(filt()).length>Object.keys(fixed).length?' match these filters':''}.</td></tr>`;
+  q('.lgcount').textContent=`${st.rows.length} entr${st.rows.length===1?'y':'ies'} shown, newest first${isStaff()&&!isOrg()?'. Managers see manager and coordinator entries.':'.'}`;q('[data-lm]').hidden=!st.more};
+ async function load(older){if(st.busy)return;st.busy=true;
+  try{const f=filt();const before=older&&st.rows.length?st.rows[st.rows.length-1].id:null;const r=await rpc('rr_log_read',{p_token:TOKEN,p_f:f,p_before:before,p_limit:200});
+   st.rows=older?st.rows.concat(r):r;st.more=r.length===200;draw();
+   if(!st.facets){st.facets=await rpc('rr_log_facets',{p_token:TOKEN});q('[data-lf=action]').innerHTML='<option value="">All actions</option>'+st.facets.actions.map(a=>`<option>${esc(a)}</option>`).join('');q('#lgPeople').innerHTML=st.facets.people.map(p=>`<option value="${esc(p)}">`).join('')}
+  }catch(e){q('.lgmsg').textContent='Could not load the log: '+e.message}finally{st.busy=false}}
+ let t=0;el.addEventListener('input',e=>{if(e.target.dataset.lf){clearTimeout(t);t=setTimeout(()=>load(false),250)}});
+ q('[data-lm]').onclick=()=>load(true);
+ q('[data-lx]').onclick=async()=>{const msg=q('.lgmsg');msg.textContent='Building workbook…';
+  try{await loadLib('exceljs');const f=filt();let all=[],before=null;for(let i=0;i<40;i++){const r=await rpc('rr_log_read',{p_token:TOKEN,p_f:f,p_before:before,p_limit:5000});all=all.concat(r);if(r.length<5000)break;before=r[r.length-1].id}
+   const wb=new ExcelJS.Workbook();const ws=wb.addWorksheet('Activity log');
+   ws.columns=[['S. No.','n',8],['Date & Time','ts',22],['Portal','portal',14],['Who','by',26],['Role','role',13],['Action','action',22],['Details','msg',70],['Reg. no.','reg',16],['Club','club',26],['Event','event',26],['Expo / meal','ed',16],['Record (JSON)','extra',40]].map(c=>({header:c[0],key:c[1],width:c[2]}));
+   all.forEach((l,i)=>ws.addRow({n:i+1,ts:fmtX(l.ts),portal:PORTAL_NAME[l.portal]||l.portal,by:l.by||'',role:ROLE_NAME[l.role]||l.role||'',action:l.action||l.kind||'',msg:l.msg||'',reg:l.reg||'',club:l.club||'',event:l.event||'',ed:l.ed||'',extra:l.extra?JSON.stringify(l.extra):''}));
+   styleHead(ws);await save(`RnR_Activity_Log${fixed.portal?'_'+slug(PORTAL_NAME[fixed.portal]):''}_${stamp()}.xlsx`,wb);
+   msg.textContent=`Downloaded ${all.length} entries.`;rrLog('download',`Activity log downloaded (${all.length} entries)`)}catch(e){msg.textContent='Download failed: '+(e.message||e)}};
+ return {load:()=>load(false)};
 }
-$('#exAll').onclick=()=>doExport('all');
 
 /* ---------- light / dark ---------- */
-function setTheme(t,save){document.documentElement.dataset.theme=t;$('#thLight').setAttribute('aria-pressed',String(t==='light'));$('#thDark').setAttribute('aria-pressed',String(t==='dark'));if(save)ls.set('od_theme',t)}
+function setTheme(t,keep){document.documentElement.dataset.theme=t;$('#thLight').setAttribute('aria-pressed',String(t==='light'));$('#thDark').setAttribute('aria-pressed',String(t==='dark'));if(keep)ls.set('od_theme',t)}
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light',false);
 $('#thLight').addEventListener('click',()=>setTheme('light',true));$('#thDark').addEventListener('click',()=>setTheme('dark',true));
-// default is dark (Riviera look); the toggle remembers a choice
 
-/* ---------- boot ---------- */
-derive();route();syncScanInputs();
-start().catch(e=>{setConn('off','Error');dbBanner('Could not start: '+(e&&e.message||e))});
+/* ===== hub: sign-in, portal tiles, change my code ===== */
+const TILES=[
+ {id:'analytics',href:'analytics/',name:'R&R Analytics',desc:'Registrations per event, paid counts, revenue with and without GST, and the daily report.',roles:['organiser','manager'],
+  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 40V22M18 40V10M28 40V26M38 40V16"/><path d="M4 40h40"/></svg>'},
+ {id:'od',href:'od/',name:'EXPO OD',desc:'Scan event POCs and club volunteers, issue ODs, registers and exports.',roles:['organiser','manager','coordinator'],
+  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="10" width="36" height="28" rx="4"/><path d="M13 18v12M18 18v12M23 18v12M29 18v12M34 18v12"/></svg>'},
+ {id:'tg',href:'thanksgiving/',name:'Thanksgiving',desc:'Meal verification: scan VIT IDs, see VEG / NON-VEG, one serving per person per meal.',roles:['organiser','manager','coordinator'],
+  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28h36a18 18 0 0 1-36 0z"/><path d="M24 10v6M16 13l2 5M32 13l-2 5"/></svg>'},
+ {id:'admin',href:'admin/',name:'Admin',desc:'People and codes; the full activity log with filters and Excel download.',roles:['organiser'],
+  icon:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="30" r="9"/><path d="M23 24l17-17M33 14l5 5M29 18l4 4"/></svg>'}];
+const VIEWS=['sign-in','home','my-code'];
+let view='sign-in';
+function hashParts(){const [h,q]=location.hash.slice(1).split('?');return{h,p:new URLSearchParams(q||'')}}
+function applyNav(){const inn=!!TOKEN;for(const a of $$('#nav a'))a.hidden=a.hasAttribute('data-any')?false:a.hasAttribute('data-out')?inn:!inn||(a.hasAttribute('data-staff')&&!isStaff())}
+function route(){
+ const {h,p}=hashParts();
+ if(h==='od-lookup'){go('od/#od-lookup');return}
+ let v=VIEWS.includes(h)?h:(TOKEN?'home':'sign-in');
+ if(!TOKEN)v='sign-in';else if(v==='sign-in')v='home';
+ if(v==='my-code'&&!isStaff())v='home';
+ view=v;for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);for(const a of $$('#nav a'))a.classList.toggle('on',a.dataset.v===v);
+ applyNav();
+ if(v==='sign-in'){$('#siWhy').textContent=p.get('why')||(p.get('next')?'Sign in to open '+(PORTAL_NAME[p.get('next')]||'that portal')+'.':'');setTimeout(()=>$('#siPass').focus(),30)}
+ if(v==='home')drawHome(p.get('denied'));
+ if(v==='my-code')$('#mcNote').textContent=isOrg()?'Organisers can also change any code in Admin.':'Organisers can see your current code in Admin and can change it for you if you forget it.';
+}
+addEventListener('hashchange',route);
+function drawHome(denied){
+ $('#hoWho').textContent=`Signed in as ${ME.name} (${ROLE_NAME[ME.role]}).`+(isCoord()?' You will be asked for your name when you open a portal.':'');
+ $('#hoDenied').textContent=denied?`Your code does not open ${PORTAL_NAME[denied]||'that portal'}.`:'';
+ const mine=TILES.filter(t=>t.roles.includes(ME.role));
+ H('#hoTiles',mine.map((t,i)=>`<a class="ptile" data-tile="${t.id}" href="${t.href}" style="--c:var(--tc${i%4})"><span class="pic" aria-hidden="true">${t.icon}</span><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p><span class="pgo">Open</span></a>`).join(''));
+}
+async function signIn(){
+ const c=$('#siPass').value;if(!c){$('#siErr').textContent='Enter your code.';return}
+ $('#siGo').disabled=true;$('#siErr').textContent='';
+ try{const r=await rpc('rr_login',{p_code:c});if(r.error){$('#siErr').textContent=r.error;return}
+  TOKEN=r.token;ls.set('rr_token',TOKEN);ME={role:r.role,name:r.name};$('#siPass').value='';showMe();setConn('on','Signed in');
+  const nx=hashParts().p.get('next'),t=TILES.find(x=>x.id===nx);
+  if(t&&t.roles.includes(ME.role)){go(t.href);return}
+  location.hash='home';route();
+ }catch(e){$('#siErr').textContent=e.message}finally{$('#siGo').disabled=false}
+}
+$('#siGo').addEventListener('click',signIn);$('#siPass').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();signIn()}});
+$('#mcGo').addEventListener('click',async()=>{
+ const o=$('#mcOld').value,n=$('#mcNew').value,n2=$('#mcNew2').value,m=$('#mcMsg');
+ if(!o||!n){m.textContent='Fill in your current code and the new one.';return}
+ if(n.length<(isOrg()?8:6)){m.textContent=`The new code needs at least ${isOrg()?8:6} characters.`;return}
+ if(n!==n2){m.textContent='The two new codes are not the same.';return}
+ $('#mcGo').disabled=true;
+ try{const r=await rpc('rr_my_code',{p_token:TOKEN,p_old:o,p_new:n});if(r&&r.error){m.textContent=r.error;return}
+  for(const x of ['#mcOld','#mcNew','#mcNew2'])$(x).value='';m.textContent='Code changed. Use the new code from now on; other laptops signed in with your old code are signed out.'}
+ catch(e){m.textContent='Could not change it: '+e.message}finally{$('#mcGo').disabled=false}
+});
+function onSignedOut(msg){showMe();location.hash='sign-in';route();if(msg)$('#siErr').textContent=msg}
+boot({anon:()=>{setConn('warn','Not signed in');route();return true},ready:()=>{setConn('on','Signed in');route()}}).catch(e=>{setConn('off','Error');dbBanner('Could not start: '+(e&&e.message||e))});
 
 }
 </script>
@@ -1658,9 +1022,9 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 document.addEventListener('pointerleave', () => { if (hovered) { const s = state(hovered); s.tx = s.ty = s.tz = 0; hovered = null; kick(); } });
 
-// ---------- Riviera-style scrolling: smooth inertia (Lenis) + content rising into view ----------
+// ---------- scrolling: smooth inertia (Lenis) + content rising into view ----------
 if (!reduce) {
-  // smooth wheel scrolling, same feel as the Riviera site (lerp 0.1)
+  // smooth wheel scrolling, a soft, inertial feel (lerp 0.1)
   const s = document.createElement('script');
   s.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';
   s.onload = () => {
@@ -1712,8 +1076,13 @@ if (!reduce) {
 }
 
 
-// ---------- Riviera-style headings: section label above, last words in the neon gradient ----------
-const EYEBROW = { 'v-dashboard': 'Dashboard · Live', 'v-scan-poc': 'Counter · Event POCs', 'v-scan-rep': 'Counter · Club volunteers', 'v-records': 'Records · Registers', 'v-club-details': 'Club · Details', 'v-setup': 'Organiser · Settings', 'v-sign-in': 'R&R EXPO · Access', 'v-od-lookup': 'Students · OD lookup' };
+// ---------- headings: section label above, last words in the neon gradient ----------
+const EYEBROW = ({
+  hub: { 'v-sign-in': 'R&R · Access', 'v-home': 'R&R · Portals', 'v-my-code': 'R&R · My code' },
+  od: { 'v-dashboard': 'Dashboard · Live', 'v-scan-poc': 'Counter · Event POCs', 'v-scan-rep': 'Counter · Club volunteers', 'v-records': 'Records · Registers', 'v-club-details': 'Club · Details', 'v-setup': 'Organiser · Settings', 'v-od-lookup': 'Students · OD lookup' },
+  tg: { 'v-dashboard': 'Dashboard · Live', 'v-scan': 'Counter · Meal check', 'v-records': 'Records · Served', 'v-log': 'Activity · Log', 'v-setup': 'Organiser · Settings' },
+  admin: { 'v-people': 'Admin · Codes', 'v-log': 'Admin · Activity log' }
+})[document.body.dataset.page] || {};
 function dressHeadings() {
   for (const [id, label] of Object.entries(EYEBROW)) {
     const v = document.getElementById(id); if (!v) continue;
@@ -1758,13 +1127,14 @@ const SPOTS = [
 const deco = document.createElement('div'); deco.className = 'deco'; deco.setAttribute('aria-hidden', 'true');
 deco.innerHTML = SPOTS.map(([k, x, y, s, r0, r1, d, g], i) => `<i style="left:${x}%;top:${y}%;--s:${s}px;--r0:${r0};--r1:${r1};--d:${d}s;--g:${g};animation-delay:-${(i * 1.3).toFixed(1)}s">${DECO[k]}</i>`).join('');
 document.body.prepend(deco);
-const decoView = () => { const v = (location.hash || '').replace('#', '').split('?')[0]; const R = document.documentElement; R.classList.toggle('deco-off', v === 'scan-poc' || v === 'scan-rep'); R.classList.toggle('hero-sm', ['records', 'setup', 'club-details'].includes(v)); };
+const listOf = k => (document.body.dataset[k] || '').split(/\s+/).filter(Boolean);
+const decoView = () => { const v = (location.hash || '').replace('#', '').split('?')[0]; const R = document.documentElement; R.classList.toggle('deco-off', listOf('quiet').includes(v)); R.classList.toggle('hero-sm', listOf('small').includes(v)); };
 decoView(); addEventListener('hashchange', decoView);
 // gentle parallax: decorations drift a little as the page scrolls
 if (!reduce) { let dq = 0; addEventListener('scroll', () => { if (dq) return; dq = requestAnimationFrame(() => { dq = 0; deco.style.transform = `translate3d(0,${(-scrollY * 0.06).toFixed(1)}px,0)`; }); }, { passive: true }); }
 
 
-// ---------- the page reacts to the mouse, like the Riviera site ----------
+// ---------- the page reacts to the mouse, like a club light show ----------
 if (!reduce) {
   // click anywhere: a neon ring bursts out with a few sparks (the disco ball also spins faster)
   const ZC = ['#00f5ff', '#ff007f', '#b8ff00', '#ffea00'];
@@ -1783,7 +1153,7 @@ if (!reduce) {
 
   if (!touch) {
     // magnetic buttons, menu links and logo: they lean toward the cursor and spring back
-    const MAG = 'button.pri,nav a,.rlogo,#fxBtn,#signOut,.rtabs button';
+    const MAG = 'button.pri,nav a,.rmark,#fxBtn,#signOut,.homeb,.rtabs button';
     const mags = new Map(); let magRaf = 0, magLast = 0, magEl = null;
     const magLoop = now => {
       const dt = magLast ? Math.min(now - magLast, 50) : 16.7; magLast = now; const k = 1 - Math.pow(0.0008, dt / 1000); let busy = false;
@@ -1801,7 +1171,7 @@ if (!reduce) {
       if (!el || el.disabled) return;
       magEl = el; let s = mags.get(el); if (!s) { s = { x: 0, y: 0, tx: 0, ty: 0 }; mags.set(el, s); }
       const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      const f = el.classList.contains('rlogo') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
+      const f = el.classList.contains('rmark') ? 0.12 : 0.18; s.tx = dx * f; s.ty = dy * (f + 0.12) * 0.7; magKick();
     }, { passive: true });
 
     // floating decorations: drift with the mouse (each at its own depth) and get pushed away when the cursor comes close
