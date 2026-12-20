@@ -85,7 +85,11 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 - Meals work like expos: one meal now, plus a "Start a new meal" option for organisers; earlier meals stay read-only and viewable.
 - Dashboard (suggested, confirm with the owner): served vs expected, veg vs non-veg counts.
 - Upload format (from the owner): ONE Excel workbook with several sheets, for example one for SO/SM (organisers and managers), one for POCs, one for SC (coordinators, if they are allowed), one for faculties (if any), and possibly more. Read EVERY sheet. On every sheet: column A = Name, B = Reg. no., C = Position, D = Veg / Non-veg. Scanning matches on the reg. no. (column B), across all sheets. Keep which sheet each person came from (show it on the scan result and in the records).
-- OPEN, ask the owner when the real file arrives: does each sheet have a header row in row 1? How is veg / non-veg written (Veg, Non-veg, V/NV...)? Faculty may not have a VIT reg. no.: what is in column B for them, and how are they verified? What if the same reg. no. appears on two sheets?
+- Column D is written as "Vegetarian" or "Non-Vegetarian" (owner, 20 Dec). Show it on the scan result as a big VEG / NON-VEG; match case-insensitively and ignore extra spaces.
+- Faculty (no VIT reg. no.): they are not scanned. Staff add them by hand at the counter: a short description of who they are (name / designation / department as typed) plus Vegetarian or Non-Vegetarian. Each manual entry counts as served for that meal and is logged with who added it.
+- Same reg. no. on two sheets: should not happen; if it does, the person is served only once per meal (one record, keep both sheet names for reference).
+- OPEN: the owner wrote "Header should say Registration and Reception" when asked about a header row: confirm whether each sheet's row 1 is a title like "Registration and Reception" (and where the real column headers start), or whether this was about the portal's header text.
+- OPEN: who can add a faculty member by hand: organisers and managers only (like manual POC entry in EXPO OD), or coordinators too?
 
 ## 8. R&R Analytics portal (move in)
 
@@ -127,5 +131,5 @@ The current app in `src/` (see CLAUDE.md), moved under the hub with the role cha
 ## OPEN questions (ask the owner)
 
 - Can managers change their own code?
-- Thanksgiving file details listed in section 7 (header row, veg/non-veg spelling, faculty IDs, duplicates across sheets).
+- Thanksgiving: header-row question and who can add faculty by hand (section 7).
 - Any new look changes after the Riviera logo is removed.
