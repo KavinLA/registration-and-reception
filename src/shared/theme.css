@@ -153,6 +153,9 @@ button:disabled{opacity:.45}
 /* ---------- inputs ---------- */
 input,select,textarea{font-family:var(--f-body);border-radius:14px;border:1px solid rgba(255,255,255,.16);background:var(--surface);color:var(--ink);transition:border-color .25s,box-shadow .25s}
 :root[data-theme=light] input,:root[data-theme=light] select,:root[data-theme=light] textarea{border-color:rgba(20,6,42,.18)}
+/* one height for every single-line field, and for the buttons beside them */
+input:is(:not([type]),[type=text],[type=date],[type=number],[type=search],[type=email],[type=password],[type=tel],[type=time],[type=datetime-local],[type=url]),select{height:46px}
+.toolbar>button,.lgbar>button{min-height:46px;padding-top:3px;padding-bottom:3px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#00f5ff;box-shadow:0 0 0 3px rgba(0,245,255,.15),0 0 20px -4px rgba(0,245,255,.6)}
 :focus-visible{outline:2px solid #00f5ff;outline-offset:3px}
 label{font-family:var(--f-mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.2em;color:var(--mute)}
@@ -221,7 +224,9 @@ tr.click:hover td:first-child{padding-left:14px;color:#00f5ff}
 /* formula options */
 .fopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:16px 0 6px}
 .fopt{margin:0;display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:18px;border:1px solid var(--glass-edge);background:var(--surface);cursor:pointer;transition:border-color .3s,box-shadow .3s;text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--ink)}
-.fopt input{margin-top:4px;accent-color:#00f5ff}
+.fopt{text-transform:none;letter-spacing:normal;font-family:var(--f-body);font-size:14px;color:var(--ink)}
+.fopt input{flex:none;width:16px;height:16px;margin:9px 0 0;accent-color:#00f5ff}
+.fopt small{font-size:13px;line-height:1.4}
 .fopt b{display:block;font-size:24px;font-family:var(--f-disp);letter-spacing:-.02em}.fopt small{display:block;color:var(--mute);font-weight:500;margin-top:4px}
 .fopt:has(input:checked){border-color:#b8ff00;box-shadow:0 0 0 1px rgba(184,255,0,.2),0 0 28px -8px rgba(184,255,0,.6)}
 .fopt:has(input:checked) b{color:#b8ff00}
@@ -595,3 +600,5 @@ html.retro .rfoot .fbig .o{-webkit-text-stroke:1.5px var(--ink)!important;filter
 html.retro .rfoot .fbig .f{color:var(--br)!important}
 html.retro .rfoot .ftag,html.retro .rfoot .ftag b{color:var(--br)!important;font-family:var(--f-disp);font-style:italic}
 html.retro .food{font-family:var(--f-mono)}
+html.retro .fopt{font-family:var(--f-body)}
+html.retro .tiles .tile{justify-content:flex-start;padding-top:18px}

@@ -77,3 +77,26 @@ html.retro .opx .downloads-panel .hint{color:var(--mute)}
 html.retro .rrbar{background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--edge)!important;border-radius:6px;box-shadow:4px 4px 0 var(--hard)!important}
 html.retro .rrbar button{background:var(--paper2);color:var(--ink);border:1px solid var(--edge);border-radius:4px}
 html.retro .anload{color:var(--br)}
+/* Text-style buttons: drop the shared button box (outline, caps, shadow, lift) */
+#anRoot .collapsible-toggle,#anRoot .pm-match-row,#anRoot .banner-dismiss{box-shadow:none!important;transform:none!important;text-transform:none;letter-spacing:normal;min-height:0;border:0!important;background:transparent}
+#anRoot .collapsible-toggle{letter-spacing:-.02em;padding:4px 0;border-radius:0}
+#anRoot .pm-match-row{border-radius:8px}
+#anRoot .pm-match-row:hover{background:var(--card-bg)}
+#anRoot .banner-dismiss{border-radius:6px;padding:2px 8px}
+html.retro #anRoot .collapsible-toggle,html.retro #anRoot .pm-match-row,html.retro #anRoot .banner-dismiss{box-shadow:none!important;transform:none!important;border:0!important;background:transparent;letter-spacing:normal}
+html.retro #anRoot .collapsible-toggle{font-family:var(--f-disp)}
+html.retro #anRoot .pm-match-row:hover{background:var(--hover)}
+/* Master sheet boxes: inner padding, button at the bottom */
+#anRoot .master-upload-block{padding:16px 18px;border-radius:16px;gap:8px}
+#anRoot .master-upload-block .btn{margin-top:auto}
+html.retro #anRoot .master-upload-block{border-radius:6px}
+/* the shared label rule adds a 14px top margin; Analytics labels sit flush */
+#anRoot label:not([class]){margin-top:0}
+/* Downloads menu sits outside #anRoot: give its rows the Analytics row look */
+.opx .downloads-panel .checkbox-row{font-family:var(--f-body);font-weight:500;line-height:1.4;color:inherit;cursor:pointer}
+.opx .downloads-panel .checkbox-row input[type=checkbox]{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:#00f5ff}
+.opx .downloads-panel .report-date-row label{margin:0;white-space:nowrap;letter-spacing:.14em}
+.opx .downloads-panel .report-date-row input{flex:1;min-width:0}
+html.retro .opx .downloads-panel .checkbox-row input[type=checkbox]{accent-color:var(--ink)}
+/* option rows read as sentences, not field labels */
+#anRoot .checkbox-row{text-transform:none;letter-spacing:normal;margin-top:0}
