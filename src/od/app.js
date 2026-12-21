@@ -65,7 +65,7 @@ async function poll(){
   const sig=JSON.stringify([st.assign,st.od,st.rep,st.tomb,st.edition,st.sync,st.config,st.logs.length&&st.logs[0]]);const changed=first||sig!==lastSig;lastSig=sig;
   if(st.role&&(!ME||st.role!==ME.role)){ME={role:st.role,name:st.name};showMe();applyRole()}
   CFG=st.config;
-  if(!want&&CFG.edition&&ED&&CFG.edition!==ED){ED=CFG.edition;resetState();polling=false;edUI();return poll()}
+  if(!want&&CFG.edition&&ED&&CFG.edition!==ED){ED=CFG.edition;resetState();edUI();pollAgain=true;return} // the live expo changed: start again once this poll has finished
   if(!ED||first){ED=st.ed}
   EDS=st.edition||{};
   if(st.sync!==undefined){S.sync=st.sync;S.syncLoaded=true}
@@ -165,8 +165,8 @@ function rDash(){
  const up=!!(s&&s.okAt);
  $('.upbar').classList.toggle('ok',up);
  $('#upTitle').textContent=up?'POC list uploaded':'Upload the POC list to start';
- $('#upInfo').textContent=up?`${s.events} events from ${s.clubs} clubs · updated ${ago(s.okAt)}${(s.missing||[]).length?` · ${(s.missing||[]).length} event${(s.missing||[]).length===1?' has':'s have'} no reg. no.`:''}`:'Scanners can\'t match POCs until the Excel file is uploaded.';
- $('#upQuick').textContent=up?'Upload new Excel':'Upload POC Excel';
+ $('#upInfo').textContent=up?`${s.events} events from ${s.clubs} clubs · updated ${ago(s.okAt)}${(s.missing||[]).length?` · ${(s.missing||[]).length} event${(s.missing||[]).length===1?' has':'s have'} no reg. no.`:''}`:'Scanners can\'t match POCs until the Excel file is uploaded.'+(isOrg()?'':' Ask an organiser to upload it.');
+ $('#upQuick').textContent=up?'Upload new Excel':'Upload POC Excel';$('#upQuick').hidden=!isOrg();
  const tiles=[[`${t.pocIssued}/${t.expPoc}`,'Event POC ODs issued','em'],[t.pocPend,'POC ODs pending'],[t.manAll,'Added manually','bl'],[`${t.std}/${t.expStd}`,'Allotted volunteer ODs issued','em'],[t.add,'Extra volunteer ODs (over allotment)','pk'],[t.clubs,'Clubs']];
  H('#dashTiles',tiles.map(([v,l,c])=>`<div class="tile ${c||''}"><b class="mono">${esc(v)}</b><span>${l}</span></div>`).join(''));
  const q=lkey($('#dashQ').value);
@@ -423,7 +423,7 @@ function rRecords(){
   H(head,'<tr><th>Time</th><th>Club</th><th>Reg. no.</th><th>Action</th><th>Detail</th><th>By</th></tr>');
   html=rows.map(l=>`<tr><td class="small">${esc(fmt(l.ts))}</td><td>${esc(l.club||'')}</td><td class="mono">${esc(l.reg||'')}</td><td><span class="chip ${cls[l.result]||'pend'}">${esc(l.action||l.result)}</span></td><td>${esc(l.msg||'')}</td><td class="small">${esc(l.by||'')}${l.role?`<div class="mute">${esc(ROLE_NAME[l.role]||l.role)}</div>`:''}</td></tr>`).join('');
  }
- $('#rcCount').textContent=`${rows.length} row${rows.length===1?'':'s'}${RT==='log'?` (this expo's newest 400 on screen${isOrg()?'; the full log of every portal is in Admin':'; managers see manager and coordinator entries'})`:''}`;
+ $('#rcCount').textContent=`${rows.length} row${rows.length===1?'':'s'}${RT==='poc'&&rows.length>800?' (first 800 shown; the Excel download has all)':''}${RT==='log'?` (this expo's newest 400 on screen${isOrg()?'; the full log of every portal is in Admin':'; managers see manager and coordinator entries'})`:''}`;
  H(body,html||`<tr><td colspan="8" class="mute">Nothing here yet.</td></tr>`);
 }
 $('#rTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;RT=b.dataset.rt;rRecords()});

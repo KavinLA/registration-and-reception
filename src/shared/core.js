@@ -156,11 +156,11 @@ function logViewer(el,fixed={},opts={}){
  const row=l=>`<tr><td class="small mono">${esc(fmt(l.ts))}</td>${opts.full||!fixed.portal?`<td class="small">${esc(PORTAL_NAME[l.portal]||l.portal)}</td>`:''}<td>${esc(l.by||'—')}${l.role?`<div class="small mute">${esc(ROLE_NAME[l.role]||l.role)}</div>`:''}</td><td><span class="chip ${LOG_CHIP[l.result]||'pend'}">${esc(l.action||l.kind||'')}</span></td><td>${esc(l.msg||'')}${l.reg||l.club?`<div class="small mute">${esc([l.reg,l.club,l.event].filter(Boolean).join(' · '))}</div>`:''}</td></tr>`;
  const draw=()=>{q('tbody').innerHTML=st.rows.map(row).join('')||`<tr><td colspan="5" class="mute">No log entries${Object.keys(filt()).length>Object.keys(fixed).length?' match these filters':''}.</td></tr>`;
   q('.lgcount').textContent=`${st.rows.length} entr${st.rows.length===1?'y':'ies'} shown, newest first${isStaff()&&!isOrg()?'. Managers see manager and coordinator entries.':'.'}`;q('[data-lm]').hidden=!st.more};
- async function load(older){if(st.busy)return;st.busy=true;
+ async function load(older){if(st.busy){if(!older)st.again=true;return}st.busy=true;
   try{const f=filt();const before=older&&st.rows.length?st.rows[st.rows.length-1].id:null;const r=await rpc('rr_log_read',{p_token:TOKEN,p_f:f,p_before:before,p_limit:200});
    st.rows=older?st.rows.concat(r):r;st.more=r.length===200;draw();
    if(!st.facets){st.facets=await rpc('rr_log_facets',{p_token:TOKEN});q('[data-lf=action]').innerHTML='<option value="">All actions</option>'+st.facets.actions.map(a=>`<option>${esc(a)}</option>`).join('');q('#lgPeople').innerHTML=st.facets.people.map(p=>`<option value="${esc(p)}">`).join('')}
-  }catch(e){q('.lgmsg').textContent='Could not load the log: '+e.message}finally{st.busy=false}}
+  }catch(e){q('.lgmsg').textContent='Could not load the log: '+e.message}finally{st.busy=false;if(st.again){st.again=false;load(false)}}}
  let t=0;el.addEventListener('input',e=>{if(e.target.dataset.lf){clearTimeout(t);t=setTimeout(()=>load(false),250)}});
  q('[data-lm]').onclick=()=>load(true);
  q('[data-lx]').onclick=async()=>{const msg=q('.lgmsg');msg.textContent='Building workbook…';

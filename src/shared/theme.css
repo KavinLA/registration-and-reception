@@ -399,6 +399,8 @@ html.glass-lite[data-theme=light]{--gl:linear-gradient(150deg,#fff,#f8f4ff);--gl
 .tiles .tile:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 34px -2px color-mix(in srgb,var(--c) 80%,transparent),inset 0 0 30px -8px color-mix(in srgb,var(--c) 80%,transparent)}
 :root[data-theme=light] .tiles .tile{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.7) 55%,rgba(240,232,255,.55) 100%)}
 .tile::before{will-change:transform}
+/* the spinning ring round a tile at the page edge must not make a phone page scroll sideways */
+#rrBody{overflow-x:clip}
 /* the scan result keeps its solid colours when it answers; only the waiting state is glass */
 .result.ok,.result.add,.result.bad,.result.man,.result.veg,.result.nonveg{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* panels inside panels: see-through only (a blur inside a blur costs a lot and adds nothing) */

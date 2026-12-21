@@ -25,6 +25,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 function drawHome(denied){
+ if(!ME)return;
  $('#hoWho').textContent=`Signed in as ${ME.name} (${ROLE_NAME[ME.role]}).`+(isCoord()?' You will be asked for your name when you open a portal.':'');
  $('#hoDenied').textContent=denied?`Your code does not open ${PORTAL_NAME[denied]||'that portal'}.`:'';
  const mine=TILES.filter(t=>t.roles.includes(ME.role));

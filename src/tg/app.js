@@ -23,7 +23,7 @@ async function poll(){
   const st=await rpc('tg_state',{p_token:TOKEN,p_meal:viewMeal||MEAL||'',p_since:since,p_list_at:S.listAt});
   const first=since===0;
   CUR=st.current;MEALS=st.meals;
-  if(!viewMeal&&MEAL&&CUR!==MEAL){MEAL=CUR;resetState();polling=false;mealUI();return poll()}
+  if(!viewMeal&&MEAL&&CUR!==MEAL){MEAL=CUR;resetState();mealUI();pollAgain=true;return} // the live meal changed: start again once this poll has finished
   MEAL=st.meal;INFO=st.info||{};
   if(st.people){S.people=new Map(st.people.map(p=>[p.reg,p]));S.listAt=INFO.listAt}
   for(const s of st.served)S.served.set(s.id,s);
