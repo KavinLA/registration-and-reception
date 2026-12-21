@@ -602,3 +602,16 @@ html.retro .rfoot .ftag,html.retro .rfoot .ftag b{color:var(--br)!important;font
 html.retro .food{font-family:var(--f-mono)}
 html.retro .fopt{font-family:var(--f-body)}
 html.retro .tiles .tile{justify-content:flex-start;padding-top:18px}
+/* Readable small labels: larger type, tighter tracking (both looks) */
+th{font-size:12.5px;letter-spacing:.12em}
+label{font-size:13px;letter-spacing:.1em}
+.tile span{font-size:12px!important;letter-spacing:.1em}
+.eyebrow{font-size:.8rem;letter-spacing:.24em}
+.eyebrow.tiny{font-size:.68rem;letter-spacing:.2em}
+.chip{font-size:12px;letter-spacing:.08em}
+details summary{font-size:.84rem;letter-spacing:.08em}
+button.sm{font-size:12px}
+.rfoot .frow,.hero-sub{font-size:12px;letter-spacing:.22em}
+.ptile .pgo{font-size:12px;letter-spacing:.14em}
+nav a{font-size:.76rem;letter-spacing:.16em}
+h3+.scroll,h3+.tablewrap{margin-top:12px}

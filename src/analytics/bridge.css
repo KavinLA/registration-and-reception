@@ -100,3 +100,7 @@ html.retro #anRoot .master-upload-block{border-radius:6px}
 html.retro .opx .downloads-panel .checkbox-row input[type=checkbox]{accent-color:var(--ink)}
 /* option rows read as sentences, not field labels */
 #anRoot .checkbox-row{text-transform:none;letter-spacing:normal;margin-top:0}
+/* Readable small labels inside Analytics */
+#anRoot th{font-size:12.5px;letter-spacing:.12em}
+#anRoot .stat-card .stat-label{font-size:12px;letter-spacing:.1em}
+#anRoot .eyebrow{font-size:.8rem;letter-spacing:.24em}
