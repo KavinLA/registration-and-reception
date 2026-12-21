@@ -315,27 +315,16 @@ document.addEventListener('pointermove', e => {
 }, { passive: true });
 document.addEventListener('pointerleave', () => { if (hovered) { const s = state(hovered); s.tx = s.ty = s.tz = 0; hovered = null; kick(); } });
 
-// ---------- scrolling: smooth inertia (Lenis) + content rising into view ----------
+// ---------- scrolling: the browser's own (an eased smooth-scroll library made every wheel step lag behind) + content rising into view ----------
+{
+  // stop page scrolling while a popup is open; a new view starts at the top
+  const modal = document.querySelector('.modal');
+  if (modal) new MutationObserver(() => { R0.style.overflow = modal.classList.contains('on') ? 'hidden' : ''; }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('hashchange', () => scrollTo(0, 0));
+}
 if (!reduce) {
-  // smooth wheel scrolling, a soft, inertial feel (lerp 0.1)
-  const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js';
-  s.onload = () => {
-    if (!window.Lenis) return;
-    const lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
-    const loop = t => { lenis.raf(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    window.__lenis = lenis;
-    // popups, dropdowns and inner tables keep their own native scrolling
-    let pq = 0; const prevent = () => { pq = 0; document.querySelectorAll('.modal,.cb ul,.scroll,.dlg,textarea').forEach(el => { if (!el.hasAttribute('data-lenis-prevent')) el.setAttribute('data-lenis-prevent', ''); }); };
-    prevent(); new MutationObserver(() => { if (!pq) pq = requestAnimationFrame(prevent); }).observe(document.body, { childList: true, subtree: true });
-    // stop page scrolling while a popup is open
-    const modal = document.querySelector('.modal');
-    if (modal) new MutationObserver(() => modal.classList.contains('on') ? lenis.stop() : lenis.start()).observe(modal, { attributes: true, attributeFilter: ['class'] });
-    addEventListener('hashchange', () => lenis.scrollTo(0, { immediate: true }));
-  };
-  document.head.appendChild(s);
 
-  // reveal: panels below the fold start lowered and faded, then rise in as they scroll into view.
+  // reveal: panels below the fold start lowered and faded, then rise in once, just before they scroll into view.
   // Only panels, never table rows or list items: lists with hundreds of rows re-render often, and measuring
   // each row one by one froze the page for seconds. New nodes are gathered and measured once per frame,
   // all reads first, then all writes, so the browser lays the page out once.
@@ -346,15 +335,14 @@ if (!reduce) {
     batchT = 0; const list = batch.splice(0).filter(el => el.isConnected);
     const at = new Map(list.map(el => { const r = el.getBoundingClientRect(); return [el, r.top * 4000 + r.left]; }));
     list.sort((a, b) => at.get(a) - at.get(b));
-    list.forEach((el, i) => { const d = Math.min(i, 6) * 50; el.style.transitionDelay = d + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 750 + d); });
+    list.forEach((el, i) => { const d = Math.min(i, 4) * 30; el.style.transitionDelay = d + 'ms'; el.classList.add('in'); setTimeout(() => { el.style.transitionDelay = ''; if (el.classList.contains('in')) el.classList.add('done'); }, 400 + d); });
   };
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       const el = e.target;
       if (e.isIntersecting) { if (!el.classList.contains('in')) { batch.push(el); if (!batchT) batchT = requestAnimationFrame(flush); } }
-      else if (e.boundingClientRect.top > innerHeight) el.classList.remove('in', 'done'); // went back below: rise again next time
     }
-  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+  }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
   const seen = new WeakSet(); let roots = [], scanT = 0;
   const scanNow = () => {
     scanT = 0; const found = [];
