@@ -13,17 +13,14 @@
   <section class="page active" id="page-upload" data-page="upload">
     <div class="page-heading">
       <h2>Uploads</h2>
-      <p>Load your master sheets once, then upload the Internal/External registration files every time you want a fresh report.</p>
+      <p>Upload the master sheets once; upload the Internal / External registration files for each new report. </p>
     </div>
 
     <section class="card legacy-notice" id="legacyDataNotice" hidden>
       <h3>Saved data from a previous fest found in this browser</h3>
       <p class="hint" id="legacyDataDetail"></p>
       <p class="hint">
-        It is <strong>not</strong> being used &mdash; this version keeps its own separate storage, so none of it can reach
-        your reports. It is only still here in case you need it. Clearing it is permanent and affects this browser only;
-        your uploaded files are untouched either way.
-      </p>
+        Not used by this version. Clearing it is permanent, affects only this browser and leaves your uploaded files alone. </p>
       <div class="btn-row">
         <button class="btn btn-secondary" id="legacyDataClearBtn" type="button">Clear the previous fest&#39;s saved data</button>
         <button class="btn btn-secondary" id="legacyDataDismissBtn" type="button">Keep it, hide this notice</button>
@@ -42,15 +39,7 @@
         <div class="subsection">
           <h3>Master Sheets</h3>
           <p class="hint">
-            These decide each event's Category and (for the first two) supply Total Allotted and Amount (Excl. GST):
-            anything found in the Esports Master Sheet is categorized <strong>Esports</strong>, anything else found in the
-            Premium Events Master Sheet is <strong>Premium</strong>, and everything else is <strong>Normal</strong>.
-            The Esports Master Sheet only needs to list event names &mdash; capacity/fee for those events (if known) still
-            comes from the other two sheets, and the Paid/Total figures always come from the Internal/External
-            registration files, same as every other event. Upload each one once &mdash; it stays in use automatically
-            on this device until you upload a replacement. Only the Internal/External registration files need to be
-            uploaded every time.
-          </p>
+            Set each event's Category: in the Esports sheet = <strong>Esports</strong>, else in the Premium sheet = <strong>Premium</strong>, else <strong>Normal</strong>. The Normal and Premium sheets give Total Allotted and Amount (Excl. GST); the Esports sheet needs only event names. Paid / Total always come from the registration files. Each sheet stays in use for everyone until replaced. </p>
           <div class="three-col">
             <div class="master-upload-block">
               <label for="generalMasterInput">Normal Events Master Sheet</label>
@@ -94,13 +83,7 @@
         </div>
       </div>
       <p class="hint">
-        The <strong>Participant Details Sheet</strong> is the External User Details Report &mdash; one row per
-        participant profile with their GR No, name, email and college. Upload a fresh export alongside the
-        registration files each time: it supplies the colleges for the IIT/NIT Report and fills in participants'
-        email IDs in the External sheet of every Participant Mail download, including teammates who never
-        registered an event themselves. The last one you uploaded stays remembered on this device, so a report
-        still runs if you forget &mdash; the status above always tells you which file is in use.
-      </p>
+        The <strong>Participant Details Sheet</strong> is the External User Details Report (GR No, name, email, college). Upload a fresh one with the registration files: it gives colleges for the IIT/NIT Report and email IDs in Participant Mail. If skipped, the last one is used; the status above shows which. </p>
       <button class="btn btn-primary btn-block" id="generateReportBtn" type="button">Generate Report</button>
     </section>
   </section>
@@ -181,7 +164,7 @@
   <section class="page" id="page-committees" data-page="committees">
     <div class="page-heading">
       <h2>Other Committees Report</h2>
-      <p>A simplified, color-coded export for sharing outside your team, plus a ready-to-paste mail update matching the format already used for it.</p>
+      <p>A simple colour-coded export for other teams, with a mail update to paste. </p>
     </div>
 
     <div id="committeeEmptyState" class="empty-state">
@@ -207,7 +190,7 @@
           <button class="btn btn-secondary" id="downloadCommitteeReportBtn" type="button">&#8681; Download Report for Other Committees</button>
           <button class="btn btn-secondary" id="copyCommitteeMailBtn" type="button">Copy Mail</button>
         </div>
-        <p class="hint" style="margin-top: 0.9rem;">A common Subject line plus the "PFA updated until &hellip;" body your team already sends &mdash; the date uses the Report Date above. No sign-off included, since that's already part of your email signature.</p>
+        <p class="hint" style="margin-top: 0.9rem;">Subject line and the "PFA updated until &hellip;" body, dated by the Report Date above. No sign-off (your signature adds it). </p>
 
         <label for="committeeMailSubject">Subject</label>
         <div class="subject-row">
@@ -227,7 +210,7 @@
   <section class="page" id="page-clublookup" data-page="clublookup">
     <div class="page-heading">
       <h2>Club / Committee Email &mdash; Registration Status</h2>
-      <p>Type a club or association name to get every event it's hosting, formatted as a ready-to-send email update.</p>
+      <p>Pick a club or association to get all its events as an email update. </p>
     </div>
 
     <div id="clubLookupEmptyState" class="empty-state">
@@ -236,7 +219,7 @@
 
     <div id="clubLookupContent" hidden>
       <section class="card">
-        <p class="hint">Start typing for suggestions from your uploaded master sheets. Search by club/association on the left, or a single event name on the right &mdash; either way you'll get a copy-paste-ready email below.</p>
+        <p class="hint">Type for suggestions. Search a club on the left or one event on the right. </p>
         <div class="two-col">
           <div class="search-row">
             <input type="text" id="clubLookupInput" list="clubNamesDatalist" placeholder="Enter club/association name (e.g. Cubing)..." autocomplete="off" />
@@ -269,7 +252,7 @@
   <section class="page" id="page-participantmail" data-page="participantmail">
     <div class="page-heading">
       <h2>Participant Mail</h2>
-      <p>Find one event and get a participant-level Excel (Internal + External, on separate sheets) plus a ready mail draft for sending it out.</p>
+      <p>Pick an event to get its participant Excel (Internal and External sheets) and a mail draft. </p>
     </div>
 
     <div id="pmEmptyState" class="empty-state">
@@ -291,9 +274,7 @@
         <section class="card">
           <h3>Selected event: <span id="pmSelectedEventName"></span></h3>
           <p class="hint">
-            Internal sheet: Name, Reg No, Team Name, Team Reg Nos. External sheet: GR No, Name, Email ID,
-            Team GR Nos. Any column not found in your uploaded registration files is left blank rather than guessed.
-          </p>
+            Internal: Name, Reg No, Team Name, Team Reg Nos. External: GR No, Name, Email ID, Team GR Nos. Columns missing from the files are left blank. </p>
           <label class="checkbox-row">
             <input type="checkbox" id="pmIncludeUnpaidCheckbox" />
             <span>Include unpaid registrations (unchecked = paid registrations only)</span>
@@ -303,7 +284,7 @@
 
         <section class="card">
           <h3>Mail</h3>
-          <p class="hint">Runs entirely in your browser, so it can't attach the file for you &mdash; download the Excel above, then copy this text into your reply and attach the file yourself.</p>
+          <p class="hint">The file can't be attached for you: download the Excel, then paste this text into your reply and attach it. </p>
           <textarea id="pmMailText" class="summary-box" readonly rows="6"></textarea>
           <div class="btn-row">
             <button class="btn btn-secondary" id="pmCopyMailBtn" type="button">Copy Mail</button>
@@ -319,7 +300,7 @@
   <section class="page" id="page-cancelledevents" data-page="cancelledevents">
     <div class="page-heading">
       <h2>Cancelled Events</h2>
-      <p>Mark an event as cancelled here and it's automatically left out of the Overall Report, Other Committees Report, Participant Mail, and Club Email Lookup &mdash; no need to remember to exclude it by hand every time.</p>
+      <p>Cancelled events are left out of the Overall Report, Other Committees Report, Participant Mail and Club Email Lookup. </p>
     </div>
 
     <section class="card">
@@ -331,10 +312,7 @@
       </div>
       <div id="ceMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        marked, an event no longer shows up in this search (it's already on the list below), so it can't be
-        added twice.
-      </p>
+        Lists every event in the master sheets or with registrations. Events already marked are not listed. </p>
     </section>
 
     <section class="card">
@@ -351,11 +329,7 @@
     <section class="card">
       <h3>Reports that include cancelled events</h3>
       <p class="hint">
-        Every download elsewhere in the app leaves cancelled events out by default (each has its own
-        "Include cancelled events" checkbox if you need one back for a specific download). Use the shortcuts
-        below when you want the full picture &mdash; cancelled events included &mdash; without hunting for that
-        checkbox on the original page.
-      </p>
+        Other downloads leave cancelled events out unless you tick "Include cancelled events". These give the full picture in one click. </p>
       <div class="btn-row">
         <button class="btn btn-secondary" id="ceDownloadOverallBtn" type="button">&#8681; Download Overall Report (incl. cancelled)</button>
         <button class="btn btn-secondary" id="ceDownloadCommitteeBtn" type="button">&#8681; Download Other Committees Report (incl. cancelled)</button>
@@ -367,10 +341,7 @@
   <section class="page" id="page-teamcountevents" data-page="teamcountevents">
     <div class="page-heading">
       <h2>Team-Count Events</h2>
-      <p>For a team event, one registration is one team &mdash; but the registration files record the whole
-        team's headcount, so a 5-team event with 5 members each counts as 25. Add an event here and every count
-        for it becomes the number of <strong>teams</strong> instead, for Internal and External alike, on screen
-        and in every download.</p>
+      <p>Registration files count every team member, so 5 teams of 5 show as 25. Events added here count <strong>teams</strong> instead, Internal and External, on screen and in every download. </p>
     </div>
 
     <section class="card">
@@ -382,10 +353,7 @@
       </div>
       <div id="tcMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        added, an event no longer shows up in this search (it's already on the list below), so it can't be
-        added twice.
-      </p>
+        Lists every event in the master sheets or with registrations. Events already added are not listed. </p>
     </section>
 
     <section class="card">
@@ -398,11 +366,7 @@
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Affects Total Regs, Paid, Free and Pending everywhere &mdash; the Dashboard, the Event-wise Report, the
-        Other Committees Report, the Club/Event Email Lookup, and every downloaded file. <strong>Revenue is
-        never affected</strong> (it stays real money), and Participant Mail still lists every individual
-        person, since that's a mailing list rather than a count.
-      </p>
+        Changes Total Regs, Paid, Free and Pending on every page and download. <strong>Revenue is never changed</strong>, and Participant Mail still lists every person. </p>
     </section>
   </section>
 
@@ -410,11 +374,7 @@
   <section class="page" id="page-countadjustments" data-page="countadjustments">
     <div class="page-heading">
       <h2>Count Adjustments</h2>
-      <p>For an event whose real registration count needs a manual correction &mdash; e.g. registration closed
-        and the final count is a fixed number, or the real count should always run a few higher or lower than
-        what the files show. Add an event here as either a <strong>fixed</strong> total (always exactly this
-        number) or an <strong>offset</strong> (real count plus/minus N), and it applies to that event's combined
-        <strong>Total</strong> everywhere on screen and in every download.</p>
+      <p>Correct an event's count: a <strong>fixed</strong> total, or an <strong>offset</strong> (real count plus or minus N). It changes the event's <strong>Total</strong> on screen and in every download. </p>
     </div>
 
     <section class="card">
@@ -431,10 +391,7 @@
       </div>
       <div id="caMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        added, an event no longer shows up in this search (it's already on the list below) &mdash; remove it
-        there first if you need to change its value.
-      </p>
+        Lists every event in the master sheets or with registrations. To change an event already added, remove it below first. </p>
     </section>
 
     <section class="card">
@@ -447,13 +404,7 @@
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Affects only the combined <strong>Total Regs / Total Paid</strong> &mdash; on the Dashboard, the
-        Event-wise Report, the Other Committees Report, the Club/Event Email Lookup, and every downloaded file.
-        The <strong>Internal and External columns always keep showing the real, unadjusted numbers</strong> (there's
-        no way to know which source a manual correction belongs to), so for an adjusted event Internal + External
-        may legitimately not equal Total &mdash; every download that shows both explains this in its own footnote.
-        <strong>Revenue is never affected</strong> and Participant Mail still lists every individual person.
-      </p>
+        Changes only <strong>Total Regs / Total Paid</strong>, on every page and download. Internal and External stay as the real numbers, so they may not add up to Total; downloads say so in a footnote. <strong>Revenue is never changed</strong>, and Participant Mail still lists every person. </p>
     </section>
   </section>
 
@@ -461,10 +412,7 @@
   <section class="page" id="page-mergedevents" data-page="mergedevents">
     <div class="page-heading">
       <h2>Merged Events</h2>
-      <p>When an event gets renamed, the master sheet and the registration files disagree for a while &mdash; so
-        the same event shows up twice: one row with all the registrations and no capacity, another with the
-        capacity and zero registrations. Merge the two names here and they're treated as
-        <strong>one event everywhere</strong>, with their registrations added together under the name you keep.</p>
+      <p>A renamed event shows twice: one row with the registrations, one with the capacity. Merge the two names to count them as <strong>one event everywhere</strong>, under the name you keep. </p>
     </div>
 
     <section class="card">
@@ -477,17 +425,11 @@
       </div>
       <div id="meMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Both boxes autocomplete from every event in your master sheets plus every event with registrations.
-        The <strong>name to keep</strong> is the one the merged event is reported under everywhere; the other
-        name stops appearing on its own. Merging an event that's already part of a merge just adds it to that
-        same group.
-      </p>
+        Both boxes suggest every known event. The <strong>name to keep</strong> is used everywhere; the other name disappears. Merging into an existing merge adds to that group. </p>
       <div id="meSuggestionsWrap" hidden>
         <h4 style="margin-bottom: 0.4rem;">Possible renames spotted in your current data</h4>
         <p class="hint" style="margin-top: 0;">
-          Each of these is an event with registrations but no master-sheet entry, sitting next to a similarly-named
-          master event with no registrations &mdash; the usual signature of a rename. Nothing is merged until you say so.
-        </p>
+          Events with registrations but no master-sheet row, next to a similar master event with none: likely renames. Nothing merges until you choose. </p>
         <div id="meSuggestions" class="pm-match-list"></div>
       </div>
     </section>
@@ -502,12 +444,7 @@
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        A merged event counts as one event everywhere &mdash; the Dashboard, the Event-wise Report, the Other
-        Committees Report, the Club/Event Email Lookup, Participant Mail (one combined participant list) and every
-        download &mdash; and it picks up its capacity, fee, category and dates from whichever name the master sheet
-        knows. Cancelling, team-counting or adjusting the count of a merged event applies to the whole group.
-        Unmerging puts the names back to standing on their own.
-      </p>
+        A merged event counts as one on every page and download, with one participant list in Participant Mail. It takes capacity, fee, category and dates from the name the master sheet knows. Cancelling, team-counting or adjusting applies to the whole group. Unmerge to split them again. </p>
     </section>
   </section>
 
@@ -515,16 +452,13 @@
   <section class="page" id="page-iitnit" data-page="iitnit">
     <div class="page-heading">
       <h2>IIT/NIT Report</h2>
-      <p>Pulls every registrant and every profile from an IIT or an NIT (matched via the Participant Details Sheet you upload on the Uploads page) into one Excel of 8 sheets &mdash; IITs and NITs kept separate, each split by Paid 1 Event / Paid 2+ Events / Unpaid / Profile Only (created a profile but never registered).</p>
+      <p>Every IIT and NIT registrant and profile (colleges from the Participant Details Sheet) in one Excel of 8 sheets: IITs and NITs apart, each split into Paid 1 Event, Paid 2+ Events, Unpaid and Profile Only. </p>
     </div>
 
     <section class="card">
       <h3>Participant Details Sheet</h3>
       <p class="hint">
-        This report matches students to their college using the <strong>Participant Details Sheet</strong>,
-        which is now uploaded on the <strong>Uploads</strong> page alongside the Internal/External registration
-        files &mdash; there's nothing to upload here any more.
-      </p>
+        Colleges come from the <strong>Participant Details Sheet</strong>, uploaded on the <strong>Uploads</strong> page. </p>
       <div id="collegeMapStatusIitnit" class="master-status">No file loaded yet.</div>
     </section>
 
@@ -554,11 +488,7 @@
           <h3>Before you send these: some wording is still unconfirmed</h3>
           <p class="hint" id="iitnitConfigWarningDetail"></p>
           <p class="hint">
-            The drafts below are complete and correct in structure, and the report itself is unaffected &mdash; but every
-            unconfirmed item appears in them as a visible <strong>[TO BE CONFIRMED]</strong> line rather than as last
-            fest&#39;s wording. Fill them in once, in <code>EVENT_CONFIG</code> at the top of this file&#39;s script, and this
-            notice disappears.
-          </p>
+            Unconfirmed items show as <strong>[TO BE CONFIRMED]</strong> in the drafts; the report is not affected. Set them in <code>EVENT_CONFIG</code> and this notice goes away. </p>
         </section>
 
         <section class="card">
@@ -578,10 +508,7 @@
           </button>
           <div class="collapsible-body" id="iitMailDraftsBody">
           <p class="hint">
-            One draft per IIT sheet above, with the IIT Google Form link. Wording is fixed to the format
-            supplied for this &mdash; edit anything event-specific before sending, since these don't fill in
-            per-recipient details automatically.
-          </p>
+            One draft per IIT sheet, with the IIT Google Form link. Edit event details before sending. </p>
 
           <div class="subsection">
             <h4>IIT Unpaid sheet &mdash; registered, payment pending</h4>
@@ -628,10 +555,7 @@
           </button>
           <div class="collapsible-body" id="nitMailDraftsBody">
           <p class="hint">
-            One draft per NIT sheet above, with the NIT Google Form link and NIT-specific wording. Edit
-            anything event-specific before sending, since these don't fill in per-recipient details
-            automatically.
-          </p>
+            One draft per NIT sheet, with the NIT Google Form link. Edit event details before sending. </p>
 
           <div class="subsection">
             <h4>NIT Unpaid sheet &mdash; registered, payment pending</h4>

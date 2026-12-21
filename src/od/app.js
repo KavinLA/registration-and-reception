@@ -306,7 +306,7 @@ function openManual(pre){
   if(!a){n.innerHTML='<span class="chip pend">New</span> This event is not in the POC data for this club.';return}
   const st=pocStatus(a);
   if(st==='Issued'||st==='Manual'){n.innerHTML='<span class="chip bad">Already issued</span> This event\'s POC OD has already been given.';return}
-  n.innerHTML=a.regs.length?`<span class="chip add">In data</span> The data lists ${esc(a.name||a.odName)} (${esc(a.regs.join(' / '))}). If that is this student, close this and scan instead. Saving here uses up this event's POC OD.`:`<span class="chip man">In data</span> This event is in the data without a registration number${a.name?` (POC name: ${esc(a.name)})`:''}.`;
+  n.innerHTML=a.regs.length?`<span class="chip add">In data</span> The data lists ${esc(a.name||a.odName)} (${esc(a.regs.join(' / '))}). If that is this student, scan instead; saving here uses this event's POC OD.`:`<span class="chip man">In data</span> This event is in the data without a registration number${a.name?` (POC name: ${esc(a.name)})`:''}.`;
   if(a.name&&!$('#mfName').value)$('#mfName').value=a.name;if(a.mobile&&!$('#mfMob').value)$('#mfMob').value=a.mobile};
  $('#mfClub').addEventListener('input',fillEvents);$('#mfEvent').addEventListener('input',noteEvent);fillEvents();
 }
@@ -494,7 +494,7 @@ $('#limSave').addEventListener('click',async()=>{
 /* new expo */
 $('#edNew').addEventListener('click',()=>{
  openModal({title:'Start a new expo',cls:'neu',
-  body:`<p style="margin-top:0">Counters will start from zero with the new expo's POC data. <b>${esc(edName(ED))}</b> is archived: its records stay in the database and can be viewed and exported from Setup at any time.</p><p>Download this expo's workbook first so you have a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
+  body:`<p style="margin-top:0">Counters restart from zero. <b>${esc(edName(ED))}</b> is archived and stays viewable and exportable here. Download its workbook first for a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
   buttons:[{label:'Cancel',onClick:closeModal},{label:'Start new expo',cls:'pri',onClick:async btn=>{
    const name=norm($('#neName').value);if(!name){$('#neErr').textContent='Enter the new expo name.';return}
    btn.disabled=true;

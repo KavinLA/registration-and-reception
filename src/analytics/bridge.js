@@ -72,7 +72,7 @@ function anStatus(){
  const box=anEl('rrShared');if(!box)return;
  const line=(ck,label)=>anFileAt[ck]?`${label}: uploaded by <b>${esc(anFileBy[ck]||'')}</b>, ${esc(fmt(anFileAt[ck]))}`:`${label}: none uploaded yet`;
  box.innerHTML=[line('file:internal','Internal'),line('file:external','External'),line('file:college_map','Participant Details')].join('<br>')
-  +(isOrg()?'<br>Files you upload here are kept for every organiser and manager. Pick only the file you want to replace; the others stay.':'<br>Only organisers upload files. The report is built from their latest upload.');
+  +(isOrg()?'<br>Uploads are shared with every organiser and manager. Pick only the files to replace.':'<br>Only organisers upload files. The report is built from their latest upload.');
 }
 
 /* ---- notice when someone else saves something ---- */

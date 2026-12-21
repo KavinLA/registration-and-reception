@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registration and Reception</title>
-<script>try{var t=localStorage.getItem("od_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>try{var t=localStorage.getItem("od_theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;if(localStorage.getItem("od_fx")==="off")document.documentElement.classList.add("retro","fx-off")}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="description" content="Registration and Reception (R&R) committee portal: R&R Analytics, EXPO OD, Thanksgiving and Admin, behind one sign-in.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%272%27 y=%272%27 width=%2760%27 height=%2760%27 rx=%2714%27 fill=%27%2306020f%27 stroke=%27%2300f5ff%27 stroke-width=%274%27/%3E%3Ctext x=%2732%27 y=%2741%27 text-anchor=%27middle%27 font-family=%27Arial,sans-serif%27 font-weight=%27700%27 font-size=%2722%27 fill=%27%23fff%27%3ER%26amp;R%3C/text%3E%3C/svg%3E">
@@ -552,6 +552,156 @@ th{background:transparent}
 :root[data-theme=light] header{background:linear-gradient(180deg,rgba(20,7,48,.93),rgba(14,5,36,.9))}
 :root[data-theme=light] nav a{color:rgba(255,255,255,.78)}
 :root[data-theme=light] nav a:hover,:root[data-theme=light] nav a.on{color:#00f5ff}
+
+/* ===================================================================
+   Retro: the look when 3D is off. Paper, ink and brown; a serif for headings and text, a typewriter face for
+   numbers and labels; flat panels with a hard ink shadow; no glow, blur, light show or decorations.
+   Light = cream paper with black ink, dark = near-black with cream ink. Statuses keep their meaning in muted
+   olive (done), ochre (extra / warning), rust (refused) and brown (manual). fx.js sets html.retro. */
+html.retro[data-theme]{
+ --f-body:"Libre Baskerville",Georgia,"Times New Roman",serif;--f-disp:"Libre Baskerville",Georgia,serif;--f-mono:"Courier Prime","Courier New",ui-monospace,monospace;
+ --r:6px;--gb:none;--gb-strong:none;--shadow:none}
+html.retro[data-theme=light]{color-scheme:light;
+ --bg:#f2eadb;--page:#efe5d2;--paper:#fbf7ee;--paper2:#f5eee0;--ink:#1d1812;--ink2:rgba(29,24,18,.8);--mute:#6e604f;--line:rgba(29,24,18,.16);--edge:#1d1812;--hard:#1d1812;
+ --br:#7a4a26;--br2:#a5683a;--ok:#5f6e2f;--add:#a8741f;--bad:#9b3b25;--man:#6b4426;--onc:#fbf7ee;
+ --cy:#7a4a26;--pk:#9b3b25;--lm:#5f6e2f;--yl:#a8741f;--or:#9b3b25;--pu:#6b4426;--accent:#7a4a26;--accent2:#7a4a26;
+ --hover:rgba(122,74,38,.07);--hover2:rgba(122,74,38,.1)}
+html.retro[data-theme=dark]{color-scheme:dark;
+ --bg:#16120e;--page:#110e0b;--paper:#211b15;--paper2:#2a221a;--ink:#efe6d4;--ink2:rgba(239,230,212,.82);--mute:#a8987f;--line:rgba(239,230,212,.14);--edge:#5c4632;--hard:#000;
+ --br:#c48a55;--br2:#d9a36f;--ok:#9aa75c;--add:#d1a24a;--bad:#cf6a4c;--man:#b3825a;--onc:#16120e;
+ --cy:#c48a55;--pk:#cf6a4c;--lm:#9aa75c;--yl:#d1a24a;--or:#cf6a4c;--pu:#b3825a;--accent:#c48a55;--accent2:#c48a55;
+ --hover:rgba(196,138,85,.08);--hover2:rgba(196,138,85,.12)}
+html.retro[data-theme]{
+ --gl:var(--paper);--gl-strong:var(--paper);--gl-in:var(--paper2);--gl-in2:var(--paper2);--gl-edge:var(--edge);--gl-shine:0 0 0 0 transparent;--gl-shadow:0 0 0 0 transparent;
+ --glass:var(--paper);--glass-edge:var(--edge);--surface:var(--paper);--btn:var(--paper);--menu:var(--paper);--modalbg:var(--paper);--scanbg:var(--paper);--scanoff:var(--paper2);
+ --g-brand:linear-gradient(var(--ink),var(--ink));--g-btn:var(--br);--g-ok:var(--ok);--g-add:var(--add);--g-bad:var(--bad);--g-man:var(--man);--g-soft:var(--paper2);
+ --em:var(--ok);--emd:var(--ok);--amb:var(--add);--red:var(--bad);--blue:var(--man);--grey:var(--mute);--head:var(--ink);
+ --tc0:var(--br);--tc1:var(--ok);--tc2:var(--bad);--tc3:var(--add)}
+/* everything flat: no glow, blur or light show */
+html.retro *,html.retro *::before,html.retro *::after{text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.retro .deco,html.retro #fx3d,html.retro .zap,html.retro .tile::before,html.retro .tile::after,html.retro .rmark::before,html.retro .rmark::after{display:none!important}
+html.retro body{background:var(--bg)!important;color:var(--ink)}
+html.retro body::before{display:none}
+html.retro ::selection{background:var(--br);color:var(--onc)}
+html.retro .view.on{animation:retroIn .3s ease both}
+@keyframes retroIn{from{opacity:0}to{opacity:1}}
+html.retro.rv-on .rv{transform:none!important;transition:opacity .35s ease!important}
+html.retro .magnet,html.retro .rmark,html.retro .tile,html.retro .fopt{will-change:auto}
+/* letters */
+html.retro h1,html.retro h2,html.retro h3,html.retro h4{font-family:var(--f-disp);letter-spacing:-.01em;color:var(--ink);font-weight:700}
+html.retro h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.05}
+html.retro .gw,html.retro .big{color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
+html.retro .eyebrow,html.retro .brand .eyebrow{color:var(--br)!important;letter-spacing:.24em}
+html.retro .eyebrow .ln,html.retro .hero-sub .ln{background:var(--br)!important;box-shadow:none!important;height:1px}
+html.retro a{color:var(--br)}
+html.retro label,html.retro th,html.retro .chip,html.retro button,html.retro nav a,html.retro .conn,html.retro .mono{font-family:var(--f-mono)}
+html.retro button,html.retro nav a,html.retro .chip{letter-spacing:.1em}
+/* header: an ink band in both themes */
+html.retro header{background:#1d1812!important;border-bottom:3px double #a5683a!important;box-shadow:none!important}
+html.retro[data-theme=dark] header{background:#0c0a08!important}
+html.retro header,html.retro .brand h1{color:#f2eadb}
+html.retro .brand h1{font-family:var(--f-disp);letter-spacing:0}
+html.retro .rmark{border:1.5px solid #f2eadb!important;border-radius:4px!important;background:transparent!important;box-shadow:none!important;color:#f2eadb!important;font-family:var(--f-disp)}
+html.retro .bsep{background:rgba(242,234,219,.35)!important}
+html.retro .brand .eyebrow{color:#d9a36f!important}
+html.retro nav a{color:rgba(242,234,219,.72)!important}
+html.retro nav a:hover,html.retro nav a.on{color:#f2eadb!important}
+html.retro nav a::after{background:#d9a36f!important;box-shadow:none!important;height:1px}
+html.retro .navrow,html.retro nav{border-top-color:rgba(242,234,219,.14)!important}
+html.retro .conn,html.retro .tsw,html.retro #fxBtn,html.retro .homeb,html.retro #roleT,html.retro #signOut{background:transparent!important;border:1px solid rgba(242,234,219,.35)!important;color:#f2eadb!important;box-shadow:none!important;border-radius:4px!important}
+html.retro #fxBtn[aria-pressed=false]{border-color:#d9a36f!important;color:#d9a36f!important}
+html.retro .conn.on i{background:#9aa75c!important;box-shadow:none!important}html.retro .conn.off i{background:#cf6a4c!important;box-shadow:none!important}html.retro .conn.warn i{background:#d1a24a!important;box-shadow:none!important}
+html.retro .tsw i{background:#f2eadb!important;box-shadow:none!important;border-radius:3px}
+html.retro .tsw button{color:#f2eadb!important}html.retro .tsw button[aria-pressed=true]{color:#1d1812!important}
+html.retro .op input{background:transparent;border-color:rgba(242,234,219,.35);color:#f2eadb}
+/* banners */
+html.retro .banner,html.retro #bSheet,html.retro #bDB,html.retro #bArch,html.retro #bRO{background:var(--paper2)!important;color:var(--ink)!important;border-bottom:1px solid var(--edge)}
+html.retro #bSheet{border-left:6px solid var(--add)}html.retro #bDB{border-left:6px solid var(--bad)}html.retro #bArch{border-left:6px solid var(--man)}
+/* panels: paper cards with a hard ink shadow */
+html.retro .pane,html.retro .card,html.retro .upbar,html.retro .lk,html.retro .scroll:has(table),html.retro .result,html.retro .ptile,html.retro .toast,html.retro .dlg,html.retro .fopt{
+ background:var(--paper)!important;border:1.5px solid var(--edge)!important;border-radius:var(--r)!important;box-shadow:4px 4px 0 var(--hard)!important;color:var(--ink)}
+html.retro .card .card,html.retro .card .pane,html.retro .pane .card,html.retro .card .scroll:has(table),html.retro .pane .scroll:has(table),html.retro .card .result,html.retro .pane .result,html.retro .card .lk,html.retro .pane .lk,html.retro .lkres li{background:var(--paper2)!important;box-shadow:none!important;border:1px solid var(--line)!important}
+html.retro .upbar{border-left:6px solid var(--add)!important}html.retro .upbar.ok{border-left-color:var(--ok)!important}
+html.retro #v-setup .card{border-top:1.5px solid var(--edge)!important}
+html.retro .fopt:has(input:checked){border-color:var(--br)!important;box-shadow:4px 4px 0 var(--br)!important}
+html.retro .fopt:has(input:checked) b{color:var(--br)!important}
+html.retro .fopt input{accent-color:var(--br)}
+/* numbers: plain ruled boxes instead of neon rings */
+html.retro .tiles{perspective:none}
+html.retro .tiles .tile,html.retro .tiles .tile.em,html.retro .tiles .tile.pk,html.retro .tiles .tile.bl{--c:var(--ink)!important;aspect-ratio:auto;max-width:none;border-radius:var(--r)!important;background:var(--paper)!important;border:1.5px solid var(--edge)!important;box-shadow:4px 4px 0 var(--hard)!important;padding:18px 14px;transform:none!important}
+html.retro .tile b,html.retro .tile b.mono{font-family:var(--f-mono)!important;font-weight:700;letter-spacing:0;color:var(--ink)!important}
+html.retro .tile span{color:var(--mute)!important;border-top:1px solid var(--line);padding-top:8px;width:100%}
+/* portal tiles on Home */
+html.retro .ptile{--c:var(--br)!important;transform:none}
+html.retro .ptile:hover{box-shadow:6px 6px 0 var(--hard)!important;transform:translate(-2px,-2px)}
+html.retro .ptile .pic{filter:none!important;color:var(--br)}
+html.retro .ptile .pgo{color:var(--br);border-color:var(--br);border-radius:3px}
+/* buttons and fields */
+html.retro button{border-radius:4px;border:1.5px solid var(--edge);background:var(--paper);color:var(--ink);box-shadow:2px 2px 0 var(--hard)!important;transition:transform .12s,box-shadow .12s}
+html.retro button:hover:not(:disabled){transform:translate(-1px,-1px)!important;border-color:var(--edge);box-shadow:3px 3px 0 var(--hard)!important}
+html.retro button:active:not(:disabled){transform:translate(2px,2px)!important;box-shadow:0 0 0 var(--hard)!important}
+html.retro button.pri,html.retro[data-theme=light] button.pri{background:var(--ink)!important;color:var(--onc)!important;border-color:var(--ink)!important;padding:9px 20px}
+html.retro[data-theme=dark] button.pri{background:var(--br)!important;border-color:var(--br)!important;color:#16120e!important}
+html.retro button.pri::after{display:none}
+html.retro button.warn{background:var(--add)!important;color:#fbf7ee!important;border-color:var(--add)!important}
+html.retro button.dan{background:transparent!important;color:var(--bad)!important;border-color:var(--bad)!important}
+html.retro button.dan:hover:not(:disabled){background:var(--bad)!important;color:var(--onc)!important}
+html.retro button.ghost,html.retro .rtabs button{background:transparent}
+html.retro .rtabs button,html.retro .rtabs button+button{border-radius:4px!important;border:1.5px solid var(--edge)!important}
+html.retro .rtabs button[aria-selected=true]{background:var(--ink)!important;color:var(--onc)!important;border-color:var(--ink)!important;box-shadow:2px 2px 0 var(--br)!important}
+html.retro input,html.retro select,html.retro textarea{border-radius:4px;border:1.5px solid var(--edge)!important;background:var(--paper)!important;color:var(--ink);box-shadow:none!important}
+html.retro input:focus,html.retro select:focus,html.retro textarea:focus{border-color:var(--br)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--br) 30%,transparent)!important}
+html.retro :focus-visible{outline-color:var(--br)}
+html.retro input.scanin,html.retro #v-scan-rep input.scanin{border:2px solid var(--ink)!important;border-radius:6px;font-family:var(--f-mono);box-shadow:4px 4px 0 var(--br)!important}
+html.retro input.scanin:disabled{background:var(--paper2)!important;box-shadow:none!important;border-color:var(--line)!important}
+html.retro input[type=file]::file-selector-button{background:var(--ink);color:var(--onc);border-radius:3px;font-family:var(--f-mono)}
+html.retro[data-theme=dark] input[type=file]::file-selector-button{background:var(--br)}
+html.retro select option{background:var(--paper);color:var(--ink)}
+/* scan answers: solid muted colours, kept big and clear for the counter */
+html.retro .result.ok,html.retro .result.veg{background:var(--ok)!important;color:#fbf7ee!important;border-color:var(--ink)!important}
+html.retro .result.add{background:var(--add)!important;color:#fbf7ee!important;border-color:var(--ink)!important}
+html.retro .result.bad,html.retro .result.nonveg{background:var(--bad)!important;color:#fbf7ee!important;border-color:var(--ink)!important}
+html.retro .result.man{background:var(--man)!important;color:#fbf7ee!important;border-color:var(--ink)!important}
+html.retro .result.ok *,html.retro .result.add *,html.retro .result.bad *,html.retro .result.man *,html.retro .result.veg *,html.retro .result.nonveg *{color:inherit!important}
+html.retro .result.pop{animation:retroIn .25s ease}
+html.retro .result.bad.pop{animation:retroShake .3s ease}
+@keyframes retroShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+html.retro .result button{background:#fbf7ee!important;color:#1d1812!important;border-color:#1d1812!important}
+/* chips */
+html.retro .chip{border-radius:3px;box-shadow:none!important;border:1px solid transparent}
+html.retro .chip.ok,html.retro .chip.veg{background:var(--ok)!important;color:#fbf7ee!important}
+html.retro .chip.add{background:var(--add)!important;color:#fbf7ee!important}
+html.retro .chip.bad,html.retro .chip.nonveg{background:var(--bad)!important;color:#fbf7ee!important}
+html.retro .chip.man{background:var(--man)!important;color:#fbf7ee!important}
+html.retro .chip.pend{background:transparent!important;color:var(--ink)!important;border-color:var(--mute)!important}
+/* tables: ruled ledger */
+html.retro th{color:var(--br)!important;border-bottom:1.5px solid var(--edge)!important;background:var(--paper)!important}
+html.retro td{border-bottom:1px dotted var(--line)}
+html.retro tr.click:hover td:first-child{color:var(--br)}
+html.retro .bar{background:var(--paper2)!important;border:1px solid var(--edge);border-radius:3px}
+html.retro .bar i{background:var(--br)!important;box-shadow:none!important}
+/* menus, popups */
+html.retro .cb ul{background:var(--paper)!important;border:1.5px solid var(--edge)!important;border-radius:4px;box-shadow:4px 4px 0 var(--hard)!important}
+html.retro .cb li[aria-selected=true]{background:var(--hover2);box-shadow:inset 3px 0 0 var(--br)}
+html.retro .modal{background:rgba(29,24,18,.55)!important}
+html.retro .modal.on .dlg{animation:retroIn .2s ease both}
+html.retro .dlg .hd,html.retro .dlg .hd.neu{background:var(--ink)!important;color:var(--onc)!important;font-family:var(--f-disp)}
+html.retro .dlg .hd.add{background:var(--add)!important;color:#fbf7ee!important}html.retro .dlg .hd.bad{background:var(--bad)!important;color:#fbf7ee!important}html.retro .dlg .hd.man{background:var(--man)!important;color:#fbf7ee!important}
+html.retro .toast{border-color:var(--ink)!important;font-family:var(--f-mono)}
+html.retro details summary{color:var(--br)}
+/* hero and footer: a printed masthead */
+html.retro .hero{height:auto!important;margin:0 0 26px;padding:6px 0 18px;border-bottom:3px double var(--edge)}
+html.retro .hero-tag,html.retro .hero-tag .e1,html.retro .hero-tag .e2,html.retro .hero-tag .e3{font-family:var(--f-disp);color:var(--ink)!important;letter-spacing:.12em}
+html.retro .hero-tag .e2{font-style:italic;color:var(--br)!important;text-transform:lowercase;letter-spacing:.04em}
+html.retro .hero-tag .e3{font-size:1.15em}
+html.retro .hero-sub{background:transparent!important;border:1px solid var(--edge)!important;border-radius:3px;color:var(--br)!important;box-shadow:none!important}
+html.retro .rfoot{border-top:3px double var(--edge)}
+html.retro .rfoot .frow{color:var(--br)}
+html.retro .rfoot .fbig{font-family:var(--f-disp);letter-spacing:-.02em}
+html.retro .rfoot .fbig .o{-webkit-text-stroke:1.5px var(--ink)!important;filter:none!important}
+html.retro .rfoot .fbig .f{color:var(--br)!important}
+html.retro .rfoot .ftag,html.retro .rfoot .ftag b{color:var(--br)!important;font-family:var(--f-disp);font-style:italic}
+html.retro .food{font-family:var(--f-mono)}
 
 html #anRoot{
   
@@ -1378,6 +1528,40 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
 .opx .downloads-toggle{background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .rrbar{background:var(--gl-strong);-webkit-backdrop-filter:var(--gb-strong);backdrop-filter:var(--gb-strong);color:var(--ink)}
 
+/* retro (3D off): the same paper, ink and brown as the other portals (end of theme.css) */
+html.retro[data-theme] #anRoot{--f-body:"Libre Baskerville",Georgia,serif;--f-disp:"Libre Baskerville",Georgia,serif;--f-mono:"Courier Prime","Courier New",monospace;
+ --bg:var(--bg);--bg-elevated:var(--paper);--card-bg:var(--paper);--card-bg-alt:var(--paper2);--text:var(--ink);--text-muted:var(--mute);--text-faint:var(--mute);
+ --border:var(--edge);--border-soft:var(--line);--primary:var(--br);--primary-hover:var(--br2);--primary-soft:var(--br);--primary-text-on:var(--onc);
+ --secondary-bg:var(--hover);--secondary-text:var(--br);--secondary-border:var(--edge);
+ --success-bg:var(--paper2);--success-text:var(--ok);--warn-bg:var(--paper2);--warn-text:var(--add);--error-bg:var(--paper2);--error-text:var(--bad);--shadow:none;--radius:6px}
+html.retro #anRoot{font-family:var(--f-body)}
+html.retro #anRoot .page-heading h2,html.retro #anRoot .card h2,html.retro #anRoot .card h3,html.retro #anRoot .upload-box h3,html.retro #anRoot .config-warning h3{font-family:var(--f-disp);letter-spacing:-.01em;font-weight:700}
+html.retro #anRoot .gw{color:var(--ink)!important;background:none!important;-webkit-text-fill-color:currentColor}
+html.retro #anRoot .eyebrow{color:var(--br)!important}
+html.retro #anRoot .eyebrow .ln{background:var(--br)!important;box-shadow:none!important;height:1px}
+html.retro #anRoot .card,html.retro #anRoot .upload-box,html.retro #anRoot .empty-state,html.retro #anRoot .config-warning,html.retro #anRoot .banner{background:var(--paper)!important;border:1.5px solid var(--edge)!important;border-radius:6px!important;box-shadow:4px 4px 0 var(--hard)!important;color:var(--ink)}
+html.retro #anRoot .upload-box{border-left:6px solid var(--add)!important}
+html.retro #anRoot .banner-error{border-left:6px solid var(--bad)!important}html.retro #anRoot .banner-success{border-left:6px solid var(--ok)!important}html.retro #anRoot .banner-warning,html.retro #anRoot .banner-warn{border-left:6px solid var(--add)!important}
+html.retro #anRoot .card .card,html.retro #anRoot .summary-box,html.retro #anRoot .master-upload-block,html.retro #anRoot .table-scroll,html.retro #anRoot .pm-match-list,html.retro #anRoot .card .empty-state{background:var(--paper2)!important;box-shadow:none!important;border:1px solid var(--line)!important}
+html.retro #anRoot .stat-card,html.retro #anRoot .card .stat-card{--c:var(--ink)!important;background:var(--paper)!important;border:1.5px solid var(--edge)!important;border-radius:6px!important;box-shadow:3px 3px 0 var(--hard)!important}
+html.retro #anRoot .stat-card .stat-value{font-family:var(--f-mono);font-weight:700;letter-spacing:0;color:var(--ink)!important}
+html.retro #anRoot th{background:var(--paper)!important;color:var(--br)!important;font-family:var(--f-mono);border-bottom:1.5px solid var(--edge)}
+html.retro #anRoot tbody tr:hover{background:var(--hover)}
+html.retro #anRoot .btn{font-family:var(--f-mono);border-radius:4px;letter-spacing:.08em;box-shadow:2px 2px 0 var(--hard)!important;transition:transform .12s}
+html.retro #anRoot .btn:hover:not(:disabled){transform:translate(-1px,-1px)}
+html.retro #anRoot .btn-primary{background:var(--ink)!important;color:var(--onc)!important;border:1.5px solid var(--ink)!important}
+html.retro[data-theme=dark] #anRoot .btn-primary{background:var(--br)!important;border-color:var(--br)!important;color:#16120e!important}
+html.retro #anRoot .btn-primary::after{display:none}
+html.retro #anRoot .btn-secondary{background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--edge)!important}
+html.retro #anRoot textarea,html.retro #anRoot input,html.retro #anRoot select{background:var(--paper)!important;border:1.5px solid var(--edge)!important;border-radius:4px;color:var(--ink);box-shadow:none!important}
+html.retro #anRoot input[type=file]::file-selector-button{background:var(--ink);color:var(--onc);border:0;border-radius:3px;font-family:var(--f-mono)}
+html.retro .opx .downloads-toggle{background:transparent!important;border:1px solid rgba(242,234,219,.35)!important;color:#f2eadb!important;border-radius:4px;box-shadow:none!important}
+html.retro .opx .downloads-panel{background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--edge)!important;border-radius:6px;box-shadow:4px 4px 0 var(--hard)!important}
+html.retro .opx .downloads-panel .hint{color:var(--mute)}
+html.retro .rrbar{background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--edge)!important;border-radius:6px;box-shadow:4px 4px 0 var(--hard)!important}
+html.retro .rrbar button{background:var(--paper2);color:var(--ink);border:1px solid var(--edge);border-radius:4px}
+html.retro .anload{color:var(--br)}
+
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1407,7 +1591,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
 <section class="view" id="v-sign-in">
  <div class="lk">
   <h2>Sign in</h2>
-  <p class="mute">Enter your code. Organisers and managers have a personal code; coordinators use the coordinator code and type their name when they open a portal. Each laptop stays signed in for 30 days.</p>
+  <p class="mute">Enter your code. Coordinators also type their name when opening a portal. Stays signed in for 30 days.</p>
   <p class="ferr" id="siWhy"></p>
   <label for="siPass">Code</label>
   <input id="siPass" type="password" autocomplete="current-password" style="font-size:20px;letter-spacing:.1em;text-transform:none">
@@ -1524,24 +1708,24 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
     <div id="srcFile">
    <label for="upFile">Upload the POC Excel file (.xlsx, .xls or .csv)</label>
    <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
-   <p class="small mute">Needs club name, event name, POC name and POC registration number columns; mobile number and OD name / OD reg are optional. Upload a fresh file whenever the list changes: issued ODs are kept for every event that is still in the file, and counters get the new list within seconds.</p>
+   <p class="small mute">Needs club, event, POC name and POC reg. no. columns (mobile and OD name / reg optional). Re-upload when the list changes: issued ODs stay for events still in the file.</p>
   </div>
   <div id="tabRow" hidden><label for="tabSel">Worksheet / tab</label><select id="tabSel"></select></div>
   <div id="mapBox" hidden>
    <h3 style="margin-top:20px">Which column is which</h3>
-   <p class="small mute" style="margin:0">Detected from the header row. Change any that look wrong. Optional columns can stay as "Not in data".</p>
+   <p class="small mute" style="margin:0">Detected from the header row; correct any that are wrong.</p>
    <div class="maprow" id="mapRow"></div>
    <div id="srcPrev"></div>
   </div>
   <p class="small" id="srcMsg"></p>
   <p class="small" id="sdStatus"></p>
-  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Their POC can't be scanned until the Excel has the number. Use "Add a POC manually" at the counter meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Can't be scanned until the Excel has the number; add them manually meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
   <details style="margin-top:6px"><summary class="small" id="sdIgnT">Rows not used</summary><div class="scroll"><table class="stack" id="sdIgn"><thead><tr><th>Row</th><th>Reason</th><th>Club</th><th>Event</th></tr></thead><tbody></tbody></table></div></details>
  </div>
 
  <div class="card">
   <h3>Club volunteer OD allotment</h3>
-  <p class="small mute" style="margin:0">n = the number of events a club has in the uploaded Excel (each event gets one POC OD). m = the number you type below. Volunteer scans within the allotment are issued straight away; any scan past it shows a popup and is issued only on Confirm.</p>
+  <p class="small mute" style="margin:0">n = the club's events in the Excel (one POC OD each), m = the number below. Scans past the allotment need Confirm.</p>
   <div class="fopts" role="radiogroup" aria-label="Formula">
    <label class="fopt"><input type="radio" name="rmode" value="fixed"><span><b>n + m</b><small>Every club gets m volunteer ODs, however many events it has.</small></span></label>
    <label class="fopt"><input type="radio" name="rmode" value="perEvent"><span><b>n + (n × m)</b><small>m volunteer ODs for every event the club has.</small></span></label>
@@ -1557,12 +1741,12 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <h3>Expo</h3>
   <div class="toolbar" style="margin-top:4px"><div><label for="edName">Current expo name (used in exports and the student lookup)</label><input id="edName" maxlength="60"></div><button class="pri" id="edSave">Save name</button></div>
   <div class="scroll"><table class="stack" id="edTbl"><thead><tr><th>Expo</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Use this before each expo: counters start from zero for the new expo. Earlier expos are kept and can still be viewed and exported here.</span></div>
+  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Counters start from zero; earlier expos stay viewable and exportable here.</span></div>
  </div>
 
 <div class="card">
   <h3>Student OD lookup</h3>
-  <p class="small" style="margin:0">Students open the link below; no code is needed. Typing a registration number shows the ODs recorded for it (club, event and time only, no phone numbers). Registers stay behind the passcode.</p>
+  <p class="small" style="margin:0">No code needed. Shows a reg. no.'s ODs: club, event and time only.</p>
   <p class="mono" id="lkLink" style="word-break:break-all"></p>
  </div>
 </section>
@@ -1643,7 +1827,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
  <h2 style="margin-bottom:14px">Settings</h2>
  <div class="card">
   <h3>Upload the Thanksgiving list</h3>
-  <p class="small mute" style="margin:0">One Excel workbook; every sheet is read (for example SO/SM, POCs, SC, faculty). On every sheet: column A = Name, B = Reg. no., C = Position, D = Vegetarian / Non-Vegetarian. Heading rows above the first reg. no. are skipped. Uploading again replaces the list for this meal; people already served stay served.</p>
+  <p class="small mute" style="margin:0">One workbook, every sheet read. Columns: A Name, B Reg. no., C Position, D Vegetarian / Non-Vegetarian. Re-uploading replaces this meal's list; servings stay.</p>
   <label for="tuFile">Workbook (.xlsx, .xls or .csv)</label>
   <input type="file" id="tuFile" accept=".xlsx,.xls,.csv">
   <div id="tuPrev"></div>
@@ -1654,7 +1838,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <h3>Meal</h3>
   <div class="toolbar" style="margin-top:4px"><div><label for="tmName">Current meal name</label><input id="tmName" maxlength="60"></div><button class="pri" id="tmSave">Save name</button></div>
   <div class="scroll"><table class="stack" id="tmTbl"><thead><tr><th>Meal</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="rowbtn"><button class="ghost" id="tmNew">Start a new meal</button><span class="small mute">Counters start from zero for the new meal. Earlier meals stay read only and can still be viewed and downloaded.</span></div>
+  <div class="rowbtn"><button class="ghost" id="tmNew">Start a new meal</button><span class="small mute">Counters start from zero; earlier meals stay viewable, read only.</span></div>
  </div>
 </section>
 </main>
@@ -1671,14 +1855,14 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
 
 <section class="view" id="v-people">
  <div class="toolbar" style="margin:0"><h2 style="flex:1 1 auto">People and codes</h2><button class="pri" id="ppAdd">Add a person</button></div>
- <p class="small mute">Organisers and managers each have a personal code, so their name goes on everything they do. Coordinators share one code and type their name each time they open a portal. Manager and coordinator codes are shown here; organiser codes are never shown, only changed. Changing or switching off a code signs out every laptop using it.</p>
+ <p class="small mute">Personal codes put the person's name on their actions; coordinators share one code and type their name. Organiser codes are never shown. Changing or switching off a code signs out every laptop using it.</p>
  <div class="scroll"><table class="stack" id="ppTbl"><thead><tr><th>Name</th><th>Role</th><th>Code</th><th>Status</th><th>Code set</th><th>Signed in</th><th></th></tr></thead><tbody></tbody></table></div>
  <p class="small" id="ppMsg"></p>
 </section>
 
 <section class="view" id="v-log">
  <h2>Activity log</h2>
- <p class="small mute">Every sign-in, scan, removal, upload, setting change, code change and download in every portal. Nobody can edit or delete entries, organisers included.</p>
+ <p class="small mute">Every action in every portal. Entries can't be edited or deleted.</p>
  <div id="lgBox"></div>
 </section>
 </main>
@@ -1739,17 +1923,14 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page active" id="page-upload" data-page="upload">
     <div class="page-heading">
       <h2>Uploads</h2>
-      <p>Load your master sheets once, then upload the Internal/External registration files every time you want a fresh report.</p>
+      <p>Upload the master sheets once; upload the Internal / External registration files for each new report. </p>
     </div>
 
     <section class="card legacy-notice" id="legacyDataNotice" hidden>
       <h3>Saved data from a previous fest found in this browser</h3>
       <p class="hint" id="legacyDataDetail"></p>
       <p class="hint">
-        It is <strong>not</strong> being used &mdash; this version keeps its own separate storage, so none of it can reach
-        your reports. It is only still here in case you need it. Clearing it is permanent and affects this browser only;
-        your uploaded files are untouched either way.
-      </p>
+        Not used by this version. Clearing it is permanent, affects only this browser and leaves your uploaded files alone. </p>
       <div class="btn-row">
         <button class="btn btn-secondary" id="legacyDataClearBtn" type="button">Clear the previous fest&#39;s saved data</button>
         <button class="btn btn-secondary" id="legacyDataDismissBtn" type="button">Keep it, hide this notice</button>
@@ -1768,15 +1949,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         <div class="subsection">
           <h3>Master Sheets</h3>
           <p class="hint">
-            These decide each event's Category and (for the first two) supply Total Allotted and Amount (Excl. GST):
-            anything found in the Esports Master Sheet is categorized <strong>Esports</strong>, anything else found in the
-            Premium Events Master Sheet is <strong>Premium</strong>, and everything else is <strong>Normal</strong>.
-            The Esports Master Sheet only needs to list event names &mdash; capacity/fee for those events (if known) still
-            comes from the other two sheets, and the Paid/Total figures always come from the Internal/External
-            registration files, same as every other event. Upload each one once &mdash; it stays in use automatically
-            on this device until you upload a replacement. Only the Internal/External registration files need to be
-            uploaded every time.
-          </p>
+            Set each event's Category: in the Esports sheet = <strong>Esports</strong>, else in the Premium sheet = <strong>Premium</strong>, else <strong>Normal</strong>. The Normal and Premium sheets give Total Allotted and Amount (Excl. GST); the Esports sheet needs only event names. Paid / Total always come from the registration files. Each sheet stays in use for everyone until replaced. </p>
           <div class="three-col">
             <div class="master-upload-block">
               <label for="generalMasterInput">Normal Events Master Sheet</label>
@@ -1820,13 +1993,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         </div>
       </div>
       <p class="hint">
-        The <strong>Participant Details Sheet</strong> is the External User Details Report &mdash; one row per
-        participant profile with their GR No, name, email and college. Upload a fresh export alongside the
-        registration files each time: it supplies the colleges for the IIT/NIT Report and fills in participants'
-        email IDs in the External sheet of every Participant Mail download, including teammates who never
-        registered an event themselves. The last one you uploaded stays remembered on this device, so a report
-        still runs if you forget &mdash; the status above always tells you which file is in use.
-      </p>
+        The <strong>Participant Details Sheet</strong> is the External User Details Report (GR No, name, email, college). Upload a fresh one with the registration files: it gives colleges for the IIT/NIT Report and email IDs in Participant Mail. If skipped, the last one is used; the status above shows which. </p>
       <button class="btn btn-primary btn-block" id="generateReportBtn" type="button">Generate Report</button>
     </section>
   </section>
@@ -1907,7 +2074,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-committees" data-page="committees">
     <div class="page-heading">
       <h2>Other Committees Report</h2>
-      <p>A simplified, color-coded export for sharing outside your team, plus a ready-to-paste mail update matching the format already used for it.</p>
+      <p>A simple colour-coded export for other teams, with a mail update to paste. </p>
     </div>
 
     <div id="committeeEmptyState" class="empty-state">
@@ -1933,7 +2100,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
           <button class="btn btn-secondary" id="downloadCommitteeReportBtn" type="button">&#8681; Download Report for Other Committees</button>
           <button class="btn btn-secondary" id="copyCommitteeMailBtn" type="button">Copy Mail</button>
         </div>
-        <p class="hint" style="margin-top: 0.9rem;">A common Subject line plus the "PFA updated until &hellip;" body your team already sends &mdash; the date uses the Report Date above. No sign-off included, since that's already part of your email signature.</p>
+        <p class="hint" style="margin-top: 0.9rem;">Subject line and the "PFA updated until &hellip;" body, dated by the Report Date above. No sign-off (your signature adds it). </p>
 
         <label for="committeeMailSubject">Subject</label>
         <div class="subject-row">
@@ -1953,7 +2120,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-clublookup" data-page="clublookup">
     <div class="page-heading">
       <h2>Club / Committee Email &mdash; Registration Status</h2>
-      <p>Type a club or association name to get every event it's hosting, formatted as a ready-to-send email update.</p>
+      <p>Pick a club or association to get all its events as an email update. </p>
     </div>
 
     <div id="clubLookupEmptyState" class="empty-state">
@@ -1962,7 +2129,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
 
     <div id="clubLookupContent" hidden>
       <section class="card">
-        <p class="hint">Start typing for suggestions from your uploaded master sheets. Search by club/association on the left, or a single event name on the right &mdash; either way you'll get a copy-paste-ready email below.</p>
+        <p class="hint">Type for suggestions. Search a club on the left or one event on the right. </p>
         <div class="two-col">
           <div class="search-row">
             <input type="text" id="clubLookupInput" list="clubNamesDatalist" placeholder="Enter club/association name (e.g. Cubing)..." autocomplete="off" />
@@ -1995,7 +2162,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-participantmail" data-page="participantmail">
     <div class="page-heading">
       <h2>Participant Mail</h2>
-      <p>Find one event and get a participant-level Excel (Internal + External, on separate sheets) plus a ready mail draft for sending it out.</p>
+      <p>Pick an event to get its participant Excel (Internal and External sheets) and a mail draft. </p>
     </div>
 
     <div id="pmEmptyState" class="empty-state">
@@ -2017,9 +2184,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         <section class="card">
           <h3>Selected event: <span id="pmSelectedEventName"></span></h3>
           <p class="hint">
-            Internal sheet: Name, Reg No, Team Name, Team Reg Nos. External sheet: GR No, Name, Email ID,
-            Team GR Nos. Any column not found in your uploaded registration files is left blank rather than guessed.
-          </p>
+            Internal: Name, Reg No, Team Name, Team Reg Nos. External: GR No, Name, Email ID, Team GR Nos. Columns missing from the files are left blank. </p>
           <label class="checkbox-row">
             <input type="checkbox" id="pmIncludeUnpaidCheckbox" />
             <span>Include unpaid registrations (unchecked = paid registrations only)</span>
@@ -2029,7 +2194,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
 
         <section class="card">
           <h3>Mail</h3>
-          <p class="hint">Runs entirely in your browser, so it can't attach the file for you &mdash; download the Excel above, then copy this text into your reply and attach the file yourself.</p>
+          <p class="hint">The file can't be attached for you: download the Excel, then paste this text into your reply and attach it. </p>
           <textarea id="pmMailText" class="summary-box" readonly rows="6"></textarea>
           <div class="btn-row">
             <button class="btn btn-secondary" id="pmCopyMailBtn" type="button">Copy Mail</button>
@@ -2045,7 +2210,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-cancelledevents" data-page="cancelledevents">
     <div class="page-heading">
       <h2>Cancelled Events</h2>
-      <p>Mark an event as cancelled here and it's automatically left out of the Overall Report, Other Committees Report, Participant Mail, and Club Email Lookup &mdash; no need to remember to exclude it by hand every time.</p>
+      <p>Cancelled events are left out of the Overall Report, Other Committees Report, Participant Mail and Club Email Lookup. </p>
     </div>
 
     <section class="card">
@@ -2057,10 +2222,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
       </div>
       <div id="ceMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        marked, an event no longer shows up in this search (it's already on the list below), so it can't be
-        added twice.
-      </p>
+        Lists every event in the master sheets or with registrations. Events already marked are not listed. </p>
     </section>
 
     <section class="card">
@@ -2077,11 +2239,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
     <section class="card">
       <h3>Reports that include cancelled events</h3>
       <p class="hint">
-        Every download elsewhere in the app leaves cancelled events out by default (each has its own
-        "Include cancelled events" checkbox if you need one back for a specific download). Use the shortcuts
-        below when you want the full picture &mdash; cancelled events included &mdash; without hunting for that
-        checkbox on the original page.
-      </p>
+        Other downloads leave cancelled events out unless you tick "Include cancelled events". These give the full picture in one click. </p>
       <div class="btn-row">
         <button class="btn btn-secondary" id="ceDownloadOverallBtn" type="button">&#8681; Download Overall Report (incl. cancelled)</button>
         <button class="btn btn-secondary" id="ceDownloadCommitteeBtn" type="button">&#8681; Download Other Committees Report (incl. cancelled)</button>
@@ -2093,10 +2251,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-teamcountevents" data-page="teamcountevents">
     <div class="page-heading">
       <h2>Team-Count Events</h2>
-      <p>For a team event, one registration is one team &mdash; but the registration files record the whole
-        team's headcount, so a 5-team event with 5 members each counts as 25. Add an event here and every count
-        for it becomes the number of <strong>teams</strong> instead, for Internal and External alike, on screen
-        and in every download.</p>
+      <p>Registration files count every team member, so 5 teams of 5 show as 25. Events added here count <strong>teams</strong> instead, Internal and External, on screen and in every download. </p>
     </div>
 
     <section class="card">
@@ -2108,10 +2263,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
       </div>
       <div id="tcMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        added, an event no longer shows up in this search (it's already on the list below), so it can't be
-        added twice.
-      </p>
+        Lists every event in the master sheets or with registrations. Events already added are not listed. </p>
     </section>
 
     <section class="card">
@@ -2124,11 +2276,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Affects Total Regs, Paid, Free and Pending everywhere &mdash; the Dashboard, the Event-wise Report, the
-        Other Committees Report, the Club/Event Email Lookup, and every downloaded file. <strong>Revenue is
-        never affected</strong> (it stays real money), and Participant Mail still lists every individual
-        person, since that's a mailing list rather than a count.
-      </p>
+        Changes Total Regs, Paid, Free and Pending on every page and download. <strong>Revenue is never changed</strong>, and Participant Mail still lists every person. </p>
     </section>
   </section>
 
@@ -2136,11 +2284,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-countadjustments" data-page="countadjustments">
     <div class="page-heading">
       <h2>Count Adjustments</h2>
-      <p>For an event whose real registration count needs a manual correction &mdash; e.g. registration closed
-        and the final count is a fixed number, or the real count should always run a few higher or lower than
-        what the files show. Add an event here as either a <strong>fixed</strong> total (always exactly this
-        number) or an <strong>offset</strong> (real count plus/minus N), and it applies to that event's combined
-        <strong>Total</strong> everywhere on screen and in every download.</p>
+      <p>Correct an event's count: a <strong>fixed</strong> total, or an <strong>offset</strong> (real count plus or minus N). It changes the event's <strong>Total</strong> on screen and in every download. </p>
     </div>
 
     <section class="card">
@@ -2157,10 +2301,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
       </div>
       <div id="caMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Searches every event in your uploaded master sheets plus every event with registrations so far. Once
-        added, an event no longer shows up in this search (it's already on the list below) &mdash; remove it
-        there first if you need to change its value.
-      </p>
+        Lists every event in the master sheets or with registrations. To change an event already added, remove it below first. </p>
     </section>
 
     <section class="card">
@@ -2173,13 +2314,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Affects only the combined <strong>Total Regs / Total Paid</strong> &mdash; on the Dashboard, the
-        Event-wise Report, the Other Committees Report, the Club/Event Email Lookup, and every downloaded file.
-        The <strong>Internal and External columns always keep showing the real, unadjusted numbers</strong> (there's
-        no way to know which source a manual correction belongs to), so for an adjusted event Internal + External
-        may legitimately not equal Total &mdash; every download that shows both explains this in its own footnote.
-        <strong>Revenue is never affected</strong> and Participant Mail still lists every individual person.
-      </p>
+        Changes only <strong>Total Regs / Total Paid</strong>, on every page and download. Internal and External stay as the real numbers, so they may not add up to Total; downloads say so in a footnote. <strong>Revenue is never changed</strong>, and Participant Mail still lists every person. </p>
     </section>
   </section>
 
@@ -2187,10 +2322,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-mergedevents" data-page="mergedevents">
     <div class="page-heading">
       <h2>Merged Events</h2>
-      <p>When an event gets renamed, the master sheet and the registration files disagree for a while &mdash; so
-        the same event shows up twice: one row with all the registrations and no capacity, another with the
-        capacity and zero registrations. Merge the two names here and they're treated as
-        <strong>one event everywhere</strong>, with their registrations added together under the name you keep.</p>
+      <p>A renamed event shows twice: one row with the registrations, one with the capacity. Merge the two names to count them as <strong>one event everywhere</strong>, under the name you keep. </p>
     </div>
 
     <section class="card">
@@ -2203,17 +2335,11 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
       </div>
       <div id="meMatchList" class="pm-match-list" hidden></div>
       <p class="hint" style="margin-top: 0.8rem;">
-        Both boxes autocomplete from every event in your master sheets plus every event with registrations.
-        The <strong>name to keep</strong> is the one the merged event is reported under everywhere; the other
-        name stops appearing on its own. Merging an event that's already part of a merge just adds it to that
-        same group.
-      </p>
+        Both boxes suggest every known event. The <strong>name to keep</strong> is used everywhere; the other name disappears. Merging into an existing merge adds to that group. </p>
       <div id="meSuggestionsWrap" hidden>
         <h4 style="margin-bottom: 0.4rem;">Possible renames spotted in your current data</h4>
         <p class="hint" style="margin-top: 0;">
-          Each of these is an event with registrations but no master-sheet entry, sitting next to a similarly-named
-          master event with no registrations &mdash; the usual signature of a rename. Nothing is merged until you say so.
-        </p>
+          Events with registrations but no master-sheet row, next to a similar master event with none: likely renames. Nothing merges until you choose. </p>
         <div id="meSuggestions" class="pm-match-list"></div>
       </div>
     </section>
@@ -2228,12 +2354,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
         </table>
       </div>
       <p class="hint" style="margin-top: 0.8rem;">
-        A merged event counts as one event everywhere &mdash; the Dashboard, the Event-wise Report, the Other
-        Committees Report, the Club/Event Email Lookup, Participant Mail (one combined participant list) and every
-        download &mdash; and it picks up its capacity, fee, category and dates from whichever name the master sheet
-        knows. Cancelling, team-counting or adjusting the count of a merged event applies to the whole group.
-        Unmerging puts the names back to standing on their own.
-      </p>
+        A merged event counts as one on every page and download, with one participant list in Participant Mail. It takes capacity, fee, category and dates from the name the master sheet knows. Cancelling, team-counting or adjusting applies to the whole group. Unmerge to split them again. </p>
     </section>
   </section>
 
@@ -2241,16 +2362,13 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
   <section class="page" id="page-iitnit" data-page="iitnit">
     <div class="page-heading">
       <h2>IIT/NIT Report</h2>
-      <p>Pulls every registrant and every profile from an IIT or an NIT (matched via the Participant Details Sheet you upload on the Uploads page) into one Excel of 8 sheets &mdash; IITs and NITs kept separate, each split by Paid 1 Event / Paid 2+ Events / Unpaid / Profile Only (created a profile but never registered).</p>
+      <p>Every IIT and NIT registrant and profile (colleges from the Participant Details Sheet) in one Excel of 8 sheets: IITs and NITs apart, each split into Paid 1 Event, Paid 2+ Events, Unpaid and Profile Only. </p>
     </div>
 
     <section class="card">
       <h3>Participant Details Sheet</h3>
       <p class="hint">
-        This report matches students to their college using the <strong>Participant Details Sheet</strong>,
-        which is now uploaded on the <strong>Uploads</strong> page alongside the Internal/External registration
-        files &mdash; there's nothing to upload here any more.
-      </p>
+        Colleges come from the <strong>Participant Details Sheet</strong>, uploaded on the <strong>Uploads</strong> page. </p>
       <div id="collegeMapStatusIitnit" class="master-status">No file loaded yet.</div>
     </section>
 
@@ -2280,11 +2398,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
           <h3>Before you send these: some wording is still unconfirmed</h3>
           <p class="hint" id="iitnitConfigWarningDetail"></p>
           <p class="hint">
-            The drafts below are complete and correct in structure, and the report itself is unaffected &mdash; but every
-            unconfirmed item appears in them as a visible <strong>[TO BE CONFIRMED]</strong> line rather than as last
-            fest&#39;s wording. Fill them in once, in <code>EVENT_CONFIG</code> at the top of this file&#39;s script, and this
-            notice disappears.
-          </p>
+            Unconfirmed items show as <strong>[TO BE CONFIRMED]</strong> in the drafts; the report is not affected. Set them in <code>EVENT_CONFIG</code> and this notice goes away. </p>
         </section>
 
         <section class="card">
@@ -2304,10 +2418,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
           </button>
           <div class="collapsible-body" id="iitMailDraftsBody">
           <p class="hint">
-            One draft per IIT sheet above, with the IIT Google Form link. Wording is fixed to the format
-            supplied for this &mdash; edit anything event-specific before sending, since these don't fill in
-            per-recipient details automatically.
-          </p>
+            One draft per IIT sheet, with the IIT Google Form link. Edit event details before sending. </p>
 
           <div class="subsection">
             <h4>IIT Unpaid sheet &mdash; registered, payment pending</h4>
@@ -2354,10 +2465,7 @@ html[data-theme=light] #anRoot .btn-primary{background:linear-gradient(150deg,rg
           </button>
           <div class="collapsible-body" id="nitMailDraftsBody">
           <p class="hint">
-            One draft per NIT sheet above, with the NIT Google Form link and NIT-specific wording. Edit
-            anything event-specific before sending, since these don't fill in per-recipient details
-            automatically.
-          </p>
+            One draft per NIT sheet, with the NIT Google Form link. Edit event details before sending. </p>
 
           <div class="subsection">
             <h4>NIT Unpaid sheet &mdash; registered, payment pending</h4>
@@ -2498,7 +2606,7 @@ function askName(again){
   const done=()=>{const v=nrm($('#gateName').value);if(v.length<2){$('#gateErr').textContent='Type your name (at least 2 letters).';return}
    WHO=v.slice(0,40);closeModal();nameWait=null;showMe();res(WHO)};
   openModal({title:again&&WHO?'Type your name again':'Who is at this counter?',cls:'neu',locked:true,
-   body:`<p style="margin-top:0">You signed in with the coordinator code. Type your name: it goes on every scan and record you make while this portal is open. You will be asked again next time you open a portal.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
+   body:`<p style="margin-top:0">Your name goes on every scan and record while this portal is open.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
    buttons:[{label:'Sign out',cls:'ghost',onClick:()=>{closeModal();signOut()}},{label:'Continue',cls:'pri',onClick:done}]});
   $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
  });
@@ -3082,7 +3190,7 @@ function openManual(pre){
   if(!a){n.innerHTML='<span class="chip pend">New</span> This event is not in the POC data for this club.';return}
   const st=pocStatus(a);
   if(st==='Issued'||st==='Manual'){n.innerHTML='<span class="chip bad">Already issued</span> This event\'s POC OD has already been given.';return}
-  n.innerHTML=a.regs.length?`<span class="chip add">In data</span> The data lists ${esc(a.name||a.odName)} (${esc(a.regs.join(' / '))}). If that is this student, close this and scan instead. Saving here uses up this event's POC OD.`:`<span class="chip man">In data</span> This event is in the data without a registration number${a.name?` (POC name: ${esc(a.name)})`:''}.`;
+  n.innerHTML=a.regs.length?`<span class="chip add">In data</span> The data lists ${esc(a.name||a.odName)} (${esc(a.regs.join(' / '))}). If that is this student, scan instead; saving here uses this event's POC OD.`:`<span class="chip man">In data</span> This event is in the data without a registration number${a.name?` (POC name: ${esc(a.name)})`:''}.`;
   if(a.name&&!$('#mfName').value)$('#mfName').value=a.name;if(a.mobile&&!$('#mfMob').value)$('#mfMob').value=a.mobile};
  $('#mfClub').addEventListener('input',fillEvents);$('#mfEvent').addEventListener('input',noteEvent);fillEvents();
 }
@@ -3270,7 +3378,7 @@ $('#limSave').addEventListener('click',async()=>{
 /* new expo */
 $('#edNew').addEventListener('click',()=>{
  openModal({title:'Start a new expo',cls:'neu',
-  body:`<p style="margin-top:0">Counters will start from zero with the new expo's POC data. <b>${esc(edName(ED))}</b> is archived: its records stay in the database and can be viewed and exported from Setup at any time.</p><p>Download this expo's workbook first so you have a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
+  body:`<p style="margin-top:0">Counters restart from zero. <b>${esc(edName(ED))}</b> is archived and stays viewable and exportable here. Download its workbook first for a copy outside the site.</p><div class="rowbtn" style="margin-top:0"><button class="ghost" id="neDl">Download ${esc(edName(ED))} workbook</button><span class="small" id="neDlMsg"></span></div><label for="neName">New expo name</label><input id="neName" data-autofocus placeholder="e.g. Expo 2" maxlength="60"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="neKeep" checked>Keep the same allotment (upload the new POC Excel file after starting)</label><p class="ferr" id="neErr"></p>`,
   buttons:[{label:'Cancel',onClick:closeModal},{label:'Start new expo',cls:'pri',onClick:async btn=>{
    const name=norm($('#neName').value);if(!name){$('#neErr').textContent='Enter the new expo name.';return}
    btn.disabled=true;
@@ -3630,7 +3738,7 @@ $('#tmTbl').addEventListener('click',e=>{const b=e.target.closest('[data-view-me
 $('#tmSave').addEventListener('click',async()=>{const n=nrm($('#tmName').value);if(!n)return toast('Enter a name');try{await rpc('tg_rename',{p_token:TOKEN,p_meal:MEAL,p_name:n,p_who:WHO});setupFor=null;nudge();poll();toast('Name saved')}catch(e){toast('Could not save: '+e.message)}});
 $('#tmNew').addEventListener('click',()=>{
  openModal({title:'Start a new meal',cls:'neu',
-  body:`<p style="margin-top:0">Counters start from zero for the new meal. <b>${esc(mealName(MEAL))}</b> becomes read only; its records can still be viewed and downloaded here.</p><label for="nmName">New meal name</label><input id="nmName" data-autofocus maxlength="60" placeholder="e.g. Thanksgiving dinner, day 2"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" id="nmCopy" checked>Use the same list (otherwise upload a new one after starting)</label><p class="ferr" id="nmErr"></p>`,
+  body:`<p style="margin-top:0">Counters restart from zero. <b>${esc(mealName(MEAL))}</b> becomes read only and stays viewable here.</p><label for="nmName">New meal name</label><input id="nmName" data-autofocus maxlength="60" placeholder="e.g. Thanksgiving dinner, day 2"><label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0"><input type="checkbox" id="nmCopy" checked>Use the same list (otherwise upload a new one after starting)</label><p class="ferr" id="nmErr"></p>`,
   buttons:[{label:'Cancel',onClick:closeModal},{label:'Start new meal',cls:'pri',onClick:async btn=>{const n=nrm($('#nmName').value);if(!n){$('#nmErr').textContent='Enter the new meal name.';return}
    btn.disabled=true;try{await rpc('tg_new_meal',{p_token:TOKEN,p_name:n,p_copy:$('#nmCopy').checked,p_who:WHO});closeModal();viewMeal=null;MEAL=null;resetState();toast(n+' started. The previous meal is read only.',4500);nudge();await poll()}
    catch(e){btn.disabled=false;$('#nmErr').textContent=e.message}}}]});
@@ -3768,7 +3876,7 @@ function anStatus(){
  const box=anEl('rrShared');if(!box)return;
  const line=(ck,label)=>anFileAt[ck]?`${label}: uploaded by <b>${esc(anFileBy[ck]||'')}</b>, ${esc(fmt(anFileAt[ck]))}`:`${label}: none uploaded yet`;
  box.innerHTML=[line('file:internal','Internal'),line('file:external','External'),line('file:college_map','Participant Details')].join('<br>')
-  +(isOrg()?'<br>Files you upload here are kept for every organiser and manager. Pick only the file you want to replace; the others stay.':'<br>Only organisers upload files. The report is built from their latest upload.');
+  +(isOrg()?'<br>Uploads are shared with every organiser and manager. Pick only the files to replace.':'<br>Only organisers upload files. The report is built from their latest upload.');
 }
 
 /* ---- notice when someone else saves something ---- */
@@ -6007,7 +6115,7 @@ function runApp(){
     const statusEl = el(statusElId);
     const btn = el(btnElId);
     if (data) {
-      statusEl.textContent = `In use: ${data.meta.fileName} — ${data.meta.rowCount} events (loaded ${formatDisplayDateTime(new Date(data.meta.uploadedAt))}). You don't need to upload this again — it'll keep being used until you replace it.`;
+      statusEl.textContent = `In use: ${data.meta.fileName} — ${data.meta.rowCount} events (loaded ${formatDisplayDateTime(new Date(data.meta.uploadedAt))}) Stays in use until replaced.`;
       statusEl.classList.add("loaded");
       btn.textContent = "Replace File";
     } else {
@@ -6856,7 +6964,7 @@ function runApp(){
 
     if (!state.masterGeneral && !state.masterPremium) {
       warnings.push(
-        "No master sheet is loaded yet, so Total Allotted and Amount (Excl. GST) will be blank/zero for every event, and every event will show as Normal category. Upload the master sheets under Events Master Sheets."
+        "No master sheet loaded: Total Allotted and Amount (Excl. GST) will be 0 and every event Normal. Upload the master sheets under Events Master Sheets."
       );
     }
 
@@ -7939,7 +8047,7 @@ function runApp(){
     if (!matches.length) {
       el("caMatchList").hidden = true;
       showBanner(
-        `No event found matching "${query}" (or it already has a Count Adjustment — remove it below first to change the value).`,
+        `No event found matching "${query}" (or it already has a Count Adjustment; remove that below to change it).`,
         "warn"
       );
       return;
@@ -8809,7 +8917,7 @@ function runApp(){
       caveatParts.push(`${result.skippedNoGrNo} External registration(s) had no GR No at all (primary or team) and couldn't be checked.`);
     }
     if (result.unmappedGrNos) {
-      caveatParts.push(`${result.unmappedGrNos} distinct GR No(s) referenced by a registration (registrants and team members alike) weren't found in the uploaded College Mapping file, so their college couldn't be checked — re-upload a fresher export if you expect them to be there.`);
+      caveatParts.push(`${result.unmappedGrNos} GR No(s) in registrations are not in the Participant Details Sheet, so their college is unknown. Upload a newer export if they should be there.`);
     }
     el("iitnitCaveats").textContent = caveatParts.join(" ");
     renderIitNitConfigWarning();
@@ -8833,7 +8941,7 @@ function runApp(){
     detail.textContent =
       `Not yet set for ${EVENT_CONFIG.eventName}: ${missing.join("; ")}. ` +
       (missing.some((m) => m.indexOf("Google Form") === 0)
-        ? "A draft with no form link configured simply leaves the Google Form paragraph out, rather than pointing students at a previous fest's form. "
+        ? "Drafts without a form link leave the Google Form paragraph out. "
         : "");
     card.hidden = false;
   }
@@ -9149,7 +9257,7 @@ const glassLite = () => { if (R0.classList.contains('glass-lite')) return; R0.cl
 })();
 let scene3 = null, loading = null;
 
-function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn the 3D background off (saves battery on slow laptops)' : 'Turn the 3D background on'; }
+function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn 3D off: the plain retro look (lighter on slow laptops)' : 'Turn 3D on: back to the neon look'; }
 
 async function build() {
   const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
@@ -9397,8 +9505,13 @@ async function build() {
   return { cv, start, stop };
 }
 
+// 3D off = the retro look: paper, ink and brown, serif and typewriter letters, no light show (see the end of theme.css)
+const RETRO_FONTS = 'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap';
+const retro = () => R0.classList.contains('retro');
+function retroFonts() { if (document.getElementById('retroFonts')) return; const l = document.createElement('link'); l.id = 'retroFonts'; l.rel = 'stylesheet'; l.href = RETRO_FONTS; l.onload = () => document.fonts && document.fonts.ready.then(() => dispatchEvent(new Event('resize'))); document.head.appendChild(l); }
 async function apply() {
-  label(); document.documentElement.classList.toggle('fx-off', !on);
+  label(); R0.classList.toggle('fx-off', !on); R0.classList.toggle('retro', !on); if (!on) retroFonts();
+  dispatchEvent(new Event('resize')); // the footer word and big numbers are sized for the letters in use
   if (on) {
     if (!scene3) { loading = loading || build().catch(() => null); scene3 = await loading; if (!scene3) { on = false; label(); return; } }
     if (!on) return;
@@ -9426,7 +9539,7 @@ function tiltLoop(now) {
 const kick = () => { for (const el of tilts.keys()) if (!el.isConnected) tilts.delete(el); if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop); };
 const state = el => { let s = tilts.get(el); if (!s) { s = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 }; tilts.set(el, s); } return s; };
 document.addEventListener('pointermove', e => {
-  if (reduce || e.pointerType === 'touch') return;
+  if (reduce || e.pointerType === 'touch' || retro()) return;
   const el = e.target.closest && e.target.closest(TILT);
   if (hovered && hovered !== el) { const s = state(hovered); s.tx = s.ty = s.tz = 0; }
   hovered = el;
@@ -9578,7 +9691,7 @@ if (!reduce) {
   let zi = 0;
   addEventListener('pointerdown', e => {
     if (e.button && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('input,select,textarea,.modal,.scanin')) return;
+    if (retro() || e.target.closest && e.target.closest('input,select,textarea,.modal,.scanin')) return;
     const c = ZC[zi++ % ZC.length], frag = document.createDocumentFragment();
     const ring = document.createElement('i'); ring.className = 'zap'; ring.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--zc:${c}`; frag.appendChild(ring);
     const made = [ring];
@@ -9603,7 +9716,7 @@ if (!reduce) {
     const magKick = () => { if (!magRaf) magRaf = requestAnimationFrame(magLoop); };
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      const el = e.target.closest && e.target.closest(MAG);
+      const el = retro() ? null : e.target.closest && e.target.closest(MAG);
       if (magEl && magEl !== el) { const s = mags.get(magEl); if (s) { s.tx = 0; s.ty = 0; } magEl = null; magKick(); }
       if (!el || el.disabled) return;
       magEl = el; let s = mags.get(el); if (!s) { s = { x: 0, y: 0, tx: 0, ty: 0 }; mags.set(el, s); }
@@ -9619,7 +9732,7 @@ if (!reduce) {
     addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; small = innerWidth <= 760; }, { passive: true });
     const dLoop = now => {
       dRaf = 0;
-      if (document.documentElement.classList.contains('deco-off') || document.hidden) { dLast = 0; return; }
+      if (document.documentElement.classList.contains('deco-off') || retro() || document.hidden) { dLast = 0; return; }
       const dt = dLast ? Math.min(now - dLast, 50) : 16.7; dLast = now; const k = 1 - Math.pow(0.002, dt / 1000);
       const cx = vw / 2, cy = vh / 2, par = -(window.scrollY || 0) * 0.06; let moving = false;
       for (const it of items) {

@@ -2203,7 +2203,7 @@
     const statusEl = el(statusElId);
     const btn = el(btnElId);
     if (data) {
-      statusEl.textContent = `In use: ${data.meta.fileName} — ${data.meta.rowCount} events (loaded ${formatDisplayDateTime(new Date(data.meta.uploadedAt))}). You don't need to upload this again — it'll keep being used until you replace it.`;
+      statusEl.textContent = `In use: ${data.meta.fileName} — ${data.meta.rowCount} events (loaded ${formatDisplayDateTime(new Date(data.meta.uploadedAt))}) Stays in use until replaced.`;
       statusEl.classList.add("loaded");
       btn.textContent = "Replace File";
     } else {
@@ -3052,7 +3052,7 @@
 
     if (!state.masterGeneral && !state.masterPremium) {
       warnings.push(
-        "No master sheet is loaded yet, so Total Allotted and Amount (Excl. GST) will be blank/zero for every event, and every event will show as Normal category. Upload the master sheets under Events Master Sheets."
+        "No master sheet loaded: Total Allotted and Amount (Excl. GST) will be 0 and every event Normal. Upload the master sheets under Events Master Sheets."
       );
     }
 
@@ -4135,7 +4135,7 @@
     if (!matches.length) {
       el("caMatchList").hidden = true;
       showBanner(
-        `No event found matching "${query}" (or it already has a Count Adjustment — remove it below first to change the value).`,
+        `No event found matching "${query}" (or it already has a Count Adjustment; remove that below to change it).`,
         "warn"
       );
       return;
@@ -5005,7 +5005,7 @@
       caveatParts.push(`${result.skippedNoGrNo} External registration(s) had no GR No at all (primary or team) and couldn't be checked.`);
     }
     if (result.unmappedGrNos) {
-      caveatParts.push(`${result.unmappedGrNos} distinct GR No(s) referenced by a registration (registrants and team members alike) weren't found in the uploaded College Mapping file, so their college couldn't be checked — re-upload a fresher export if you expect them to be there.`);
+      caveatParts.push(`${result.unmappedGrNos} GR No(s) in registrations are not in the Participant Details Sheet, so their college is unknown. Upload a newer export if they should be there.`);
     }
     el("iitnitCaveats").textContent = caveatParts.join(" ");
     renderIitNitConfigWarning();
@@ -5029,7 +5029,7 @@
     detail.textContent =
       `Not yet set for ${EVENT_CONFIG.eventName}: ${missing.join("; ")}. ` +
       (missing.some((m) => m.indexOf("Google Form") === 0)
-        ? "A draft with no form link configured simply leaves the Google Form paragraph out, rather than pointing students at a previous fest's form. "
+        ? "Drafts without a form link leave the Google Form paragraph out. "
         : "");
     card.hidden = false;
   }

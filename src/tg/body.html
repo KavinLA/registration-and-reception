@@ -52,7 +52,7 @@
  <h2 style="margin-bottom:14px">Settings</h2>
  <div class="card">
   <h3>Upload the Thanksgiving list</h3>
-  <p class="small mute" style="margin:0">One Excel workbook; every sheet is read (for example SO/SM, POCs, SC, faculty). On every sheet: column A = Name, B = Reg. no., C = Position, D = Vegetarian / Non-Vegetarian. Heading rows above the first reg. no. are skipped. Uploading again replaces the list for this meal; people already served stay served.</p>
+  <p class="small mute" style="margin:0">One workbook, every sheet read. Columns: A Name, B Reg. no., C Position, D Vegetarian / Non-Vegetarian. Re-uploading replaces this meal's list; servings stay.</p>
   <label for="tuFile">Workbook (.xlsx, .xls or .csv)</label>
   <input type="file" id="tuFile" accept=".xlsx,.xls,.csv">
   <div id="tuPrev"></div>
@@ -63,7 +63,7 @@
   <h3>Meal</h3>
   <div class="toolbar" style="margin-top:4px"><div><label for="tmName">Current meal name</label><input id="tmName" maxlength="60"></div><button class="pri" id="tmSave">Save name</button></div>
   <div class="scroll"><table class="stack" id="tmTbl"><thead><tr><th>Meal</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="rowbtn"><button class="ghost" id="tmNew">Start a new meal</button><span class="small mute">Counters start from zero for the new meal. Earlier meals stay read only and can still be viewed and downloaded.</span></div>
+  <div class="rowbtn"><button class="ghost" id="tmNew">Start a new meal</button><span class="small mute">Counters start from zero; earlier meals stay viewable, read only.</span></div>
  </div>
 </section>
 </main>

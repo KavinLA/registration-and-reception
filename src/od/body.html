@@ -75,24 +75,24 @@
     <div id="srcFile">
    <label for="upFile">Upload the POC Excel file (.xlsx, .xls or .csv)</label>
    <input type="file" id="upFile" accept=".xlsx,.xls,.csv">
-   <p class="small mute">Needs club name, event name, POC name and POC registration number columns; mobile number and OD name / OD reg are optional. Upload a fresh file whenever the list changes: issued ODs are kept for every event that is still in the file, and counters get the new list within seconds.</p>
+   <p class="small mute">Needs club, event, POC name and POC reg. no. columns (mobile and OD name / reg optional). Re-upload when the list changes: issued ODs stay for events still in the file.</p>
   </div>
   <div id="tabRow" hidden><label for="tabSel">Worksheet / tab</label><select id="tabSel"></select></div>
   <div id="mapBox" hidden>
    <h3 style="margin-top:20px">Which column is which</h3>
-   <p class="small mute" style="margin:0">Detected from the header row. Change any that look wrong. Optional columns can stay as "Not in data".</p>
+   <p class="small mute" style="margin:0">Detected from the header row; correct any that are wrong.</p>
    <div class="maprow" id="mapRow"></div>
    <div id="srcPrev"></div>
   </div>
   <p class="small" id="srcMsg"></p>
   <p class="small" id="sdStatus"></p>
-  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Their POC can't be scanned until the Excel has the number. Use "Add a POC manually" at the counter meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
+  <details style="margin-top:6px"><summary class="small" id="sdMissT">Events without a registration number</summary><p class="small mute">Can't be scanned until the Excel has the number; add them manually meanwhile.</p><div class="scroll"><table class="stack" id="sdMiss"><thead><tr><th>Row</th><th>Club</th><th>Event</th><th>POC name</th></tr></thead><tbody></tbody></table></div></details>
   <details style="margin-top:6px"><summary class="small" id="sdIgnT">Rows not used</summary><div class="scroll"><table class="stack" id="sdIgn"><thead><tr><th>Row</th><th>Reason</th><th>Club</th><th>Event</th></tr></thead><tbody></tbody></table></div></details>
  </div>
 
  <div class="card">
   <h3>Club volunteer OD allotment</h3>
-  <p class="small mute" style="margin:0">n = the number of events a club has in the uploaded Excel (each event gets one POC OD). m = the number you type below. Volunteer scans within the allotment are issued straight away; any scan past it shows a popup and is issued only on Confirm.</p>
+  <p class="small mute" style="margin:0">n = the club's events in the Excel (one POC OD each), m = the number below. Scans past the allotment need Confirm.</p>
   <div class="fopts" role="radiogroup" aria-label="Formula">
    <label class="fopt"><input type="radio" name="rmode" value="fixed"><span><b>n + m</b><small>Every club gets m volunteer ODs, however many events it has.</small></span></label>
    <label class="fopt"><input type="radio" name="rmode" value="perEvent"><span><b>n + (n × m)</b><small>m volunteer ODs for every event the club has.</small></span></label>
@@ -108,12 +108,12 @@
   <h3>Expo</h3>
   <div class="toolbar" style="margin-top:4px"><div><label for="edName">Current expo name (used in exports and the student lookup)</label><input id="edName" maxlength="60"></div><button class="pri" id="edSave">Save name</button></div>
   <div class="scroll"><table class="stack" id="edTbl"><thead><tr><th>Expo</th><th>Started</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Use this before each expo: counters start from zero for the new expo. Earlier expos are kept and can still be viewed and exported here.</span></div>
+  <div class="rowbtn"><button class="ghost" id="edNew">Start a new expo</button><span class="small mute">Counters start from zero; earlier expos stay viewable and exportable here.</span></div>
  </div>
 
 <div class="card">
   <h3>Student OD lookup</h3>
-  <p class="small" style="margin:0">Students open the link below; no code is needed. Typing a registration number shows the ODs recorded for it (club, event and time only, no phone numbers). Registers stay behind the passcode.</p>
+  <p class="small" style="margin:0">No code needed. Shows a reg. no.'s ODs: club, event and time only.</p>
   <p class="mono" id="lkLink" style="word-break:break-all"></p>
  </div>
 </section>

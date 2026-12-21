@@ -24,7 +24,7 @@ const glassLite = () => { if (R0.classList.contains('glass-lite')) return; R0.cl
 })();
 let scene3 = null, loading = null;
 
-function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn the 3D background off (saves battery on slow laptops)' : 'Turn the 3D background on'; }
+function label() { if (!btn) return; btn.setAttribute('aria-pressed', String(on)); btn.textContent = on ? '3D on' : '3D off'; btn.title = on ? 'Turn 3D off: the plain retro look (lighter on slow laptops)' : 'Turn 3D on: back to the neon look'; }
 
 async function build() {
   const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
@@ -272,8 +272,13 @@ async function build() {
   return { cv, start, stop };
 }
 
+// 3D off = the retro look: paper, ink and brown, serif and typewriter letters, no light show (see the end of theme.css)
+const RETRO_FONTS = 'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap';
+const retro = () => R0.classList.contains('retro');
+function retroFonts() { if (document.getElementById('retroFonts')) return; const l = document.createElement('link'); l.id = 'retroFonts'; l.rel = 'stylesheet'; l.href = RETRO_FONTS; l.onload = () => document.fonts && document.fonts.ready.then(() => dispatchEvent(new Event('resize'))); document.head.appendChild(l); }
 async function apply() {
-  label(); document.documentElement.classList.toggle('fx-off', !on);
+  label(); R0.classList.toggle('fx-off', !on); R0.classList.toggle('retro', !on); if (!on) retroFonts();
+  dispatchEvent(new Event('resize')); // the footer word and big numbers are sized for the letters in use
   if (on) {
     if (!scene3) { loading = loading || build().catch(() => null); scene3 = await loading; if (!scene3) { on = false; label(); return; } }
     if (!on) return;
@@ -301,7 +306,7 @@ function tiltLoop(now) {
 const kick = () => { for (const el of tilts.keys()) if (!el.isConnected) tilts.delete(el); if (!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop); };
 const state = el => { let s = tilts.get(el); if (!s) { s = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 }; tilts.set(el, s); } return s; };
 document.addEventListener('pointermove', e => {
-  if (reduce || e.pointerType === 'touch') return;
+  if (reduce || e.pointerType === 'touch' || retro()) return;
   const el = e.target.closest && e.target.closest(TILT);
   if (hovered && hovered !== el) { const s = state(hovered); s.tx = s.ty = s.tz = 0; }
   hovered = el;
@@ -453,7 +458,7 @@ if (!reduce) {
   let zi = 0;
   addEventListener('pointerdown', e => {
     if (e.button && e.button !== 0) return;
-    if (e.target.closest && e.target.closest('input,select,textarea,.modal,.scanin')) return;
+    if (retro() || e.target.closest && e.target.closest('input,select,textarea,.modal,.scanin')) return;
     const c = ZC[zi++ % ZC.length], frag = document.createDocumentFragment();
     const ring = document.createElement('i'); ring.className = 'zap'; ring.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--zc:${c}`; frag.appendChild(ring);
     const made = [ring];
@@ -478,7 +483,7 @@ if (!reduce) {
     const magKick = () => { if (!magRaf) magRaf = requestAnimationFrame(magLoop); };
     document.addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
-      const el = e.target.closest && e.target.closest(MAG);
+      const el = retro() ? null : e.target.closest && e.target.closest(MAG);
       if (magEl && magEl !== el) { const s = mags.get(magEl); if (s) { s.tx = 0; s.ty = 0; } magEl = null; magKick(); }
       if (!el || el.disabled) return;
       magEl = el; let s = mags.get(el); if (!s) { s = { x: 0, y: 0, tx: 0, ty: 0 }; mags.set(el, s); }
@@ -494,7 +499,7 @@ if (!reduce) {
     addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; small = innerWidth <= 760; }, { passive: true });
     const dLoop = now => {
       dRaf = 0;
-      if (document.documentElement.classList.contains('deco-off') || document.hidden) { dLast = 0; return; }
+      if (document.documentElement.classList.contains('deco-off') || retro() || document.hidden) { dLast = 0; return; }
       const dt = dLast ? Math.min(now - dLast, 50) : 16.7; dLast = now; const k = 1 - Math.pow(0.002, dt / 1000);
       const cx = vw / 2, cy = vh / 2, par = -(window.scrollY || 0) * 0.06; let moving = false;
       for (const it of items) {

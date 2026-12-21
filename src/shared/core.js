@@ -82,7 +82,7 @@ function askName(again){
   const done=()=>{const v=nrm($('#gateName').value);if(v.length<2){$('#gateErr').textContent='Type your name (at least 2 letters).';return}
    WHO=v.slice(0,40);closeModal();nameWait=null;showMe();res(WHO)};
   openModal({title:again&&WHO?'Type your name again':'Who is at this counter?',cls:'neu',locked:true,
-   body:`<p style="margin-top:0">You signed in with the coordinator code. Type your name: it goes on every scan and record you make while this portal is open. You will be asked again next time you open a portal.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
+   body:`<p style="margin-top:0">Your name goes on every scan and record while this portal is open.</p><label for="gateName">Your name</label><input id="gateName" data-autofocus maxlength="40" autocomplete="off" value="${esc(WHO)}"><p class="ferr" id="gateErr"></p>`,
    buttons:[{label:'Sign out',cls:'ghost',onClick:()=>{closeModal();signOut()}},{label:'Continue',cls:'pri',onClick:done}]});
   $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done()}});
  });
